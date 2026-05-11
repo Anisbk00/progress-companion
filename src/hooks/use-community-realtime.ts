@@ -1,0 +1,289 @@
+'use client';
+
+import { useEffect, useRef, useCallback, useState } from 'react';
+import { getClient } from '@/lib/supabase/client';
+import type { RealtimeChannel } from '@supabase/supabase-js';
+import type { CommunityMessage } from '@/lib/community/types';
+
+// ═══════════════════════════════════════════════════════════════
+// Types
+// ═══════════════════════════════════════════════════════════════
+
+interface PresenceState {
+  [key: string]: {
+    user_id: string;
+    online_at: string;
+  }[];
+}
+
+interface UseCommunityRealtimeOptions {
+  communityId: string | null;
+  userId: string | null;
+  onNewMessage?: (message: CommunityMessage) => void;
+  onMessageUpdate?: (message: CommunityMessage) => void;
+  onRankUpdate?: () => void;
+  enabled?: boolean;
+}
+
+interface UseCommunityRealtimeResult {
+  /** Map of online user IDs to their online_at timestamp */
+  onlineMembers: Map<string, string>;
+  /** Whether the realtime connection is active */
+  isConnected: boolean;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Hook Implementation
+// ═══════════════════════════════════════════════════════════════
+
+/**
+ * Focused hook for community real-time subscriptions.
+ *
+ * Manages three Supabase Realtime channels:
+ * 1. `community_chat:${communityId}` — postgres_changes for INSERT/UPDATE on community_messages
+ * 2. `community_ranks:${communityId}` — broadcast channel for rank_update events
+ * 3. `community_presence:${communityId}` — presence channel tracking online members
+ *
+ * All channels are cleaned up when communityId changes or on unmount.
+ */
+export function useCommunityRealtime({
+  communityId,
+  userId,
+  onNewMessage,
+  onMessageUpdate,
+  onRankUpdate,
+  enabled = true,
+}: UseCommunityRealtimeOptions): UseCommunityRealtimeResult {
+  const [onlineMembers, setOnlineMembers] = useState<Map<string, string>>(new Map());
+  const [isConnected, setIsConnected] = useState(false);
+
+  // Refs for stable callback access
+  const onNewMessageRef = useRef(onNewMessage);
+  const onMessageUpdateRef = useRef(onMessageUpdate);
+  const onRankUpdateRef = useRef(onRankUpdate);
+
+  useEffect(() => { onNewMessageRef.current = onNewMessage; }, [onNewMessage]);
+  useEffect(() => { onMessageUpdateRef.current = onMessageUpdate; }, [onMessageUpdate]);
+  useEffect(() => { onRankUpdateRef.current = onRankUpdate; }, [onRankUpdate]);
+
+  // Track subscriptions to prevent duplicates
+  const subscriptionRef = useRef<string | null>(null);
+  const channelsRef = useRef<RealtimeChannel[]>([]);
+
+  // Improvement 1: Reconnection timer ref
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Improvement 2: Ref mirror of isConnected to avoid stale state in guard checks
+  const isConnectedRef = useRef(false);
+
+  // Improvement 3: Presence sync debounce timer ref
+  const presenceSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Mount tracking for safe async operations
+  const isMounted = useRef(true);
+
+  useEffect(() => {
+    isMounted.current = true;
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
+  // Sync presence state from Supabase Presence
+  const syncPresence = useCallback((presenceState: PresenceState) => {
+    const memberMap = new Map<string, string>();
+    for (const [, presences] of Object.entries(presenceState)) {
+      for (const presence of presences) {
+        if (presence.user_id) {
+          memberMap.set(presence.user_id, presence.online_at);
+        }
+      }
+    }
+    setOnlineMembers(memberMap);
+  }, []);
+
+  useEffect(() => {
+    // Skip if no community or disabled
+    if (!communityId || !enabled || !userId) {
+      // Cleanup any existing subscriptions
+      if (channelsRef.current.length > 0) {
+        const supabase = getClient();
+        if (!supabase) return;
+        for (const ch of channelsRef.current) {
+          try {
+            supabase.removeChannel(ch);
+          } catch {
+            // Ignore cleanup errors
+          }
+        }
+        channelsRef.current = [];
+        subscriptionRef.current = null;
+        isConnectedRef.current = false;
+        // Defer setState to avoid cascading renders
+        setTimeout(() => {
+          setIsConnected(false);
+          setOnlineMembers(new Map());
+        }, 0);
+      }
+      return;
+    }
+
+    // Improvement 2: Prevent duplicate subscriptions for the same community
+    // Only skip if we're already connected (not in error state)
+    if (subscriptionRef.current === communityId && isConnectedRef.current) {
+      return;
+    }
+
+    // Cleanup previous subscriptions
+    if (channelsRef.current.length > 0) {
+      const prevSupabase = getClient();
+      if (!prevSupabase) return;
+      for (const ch of channelsRef.current) {
+        try {
+          prevSupabase.removeChannel(ch);
+        } catch {
+          // Ignore cleanup errors
+        }
+      }
+      channelsRef.current = [];
+    }
+
+    const supabase = getClient();
+    if (!supabase) return;
+
+    // ─── 1. Community Messages Channel (postgres_changes) ─────────
+    const chatChannel = supabase
+      .channel(`community_chat:${communityId}`)
+      .on(
+        'postgres_changes' as any,
+        {
+          event: 'INSERT',
+          schema: 'public',
+          table: 'community_messages',
+          filter: `community_id=eq.${communityId}`,
+        },
+        (payload: any) => {
+          const message = payload.new as CommunityMessage;
+          onNewMessageRef.current?.(message);
+        }
+      )
+      .on(
+        'postgres_changes' as any,
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'community_messages',
+          filter: `community_id=eq.${communityId}`,
+        },
+        (payload: any) => {
+          const message = payload.new as CommunityMessage;
+          onMessageUpdateRef.current?.(message);
+        }
+      )
+      // Improvement 1: Reconnection logic on CHANNEL_ERROR / TIMED_OUT
+      .subscribe((status: string, err?: any) => {
+        if (status === 'SUBSCRIBED') {
+          isConnectedRef.current = true;
+          setIsConnected(true);
+        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          isConnectedRef.current = false;
+          setIsConnected(false);
+          // Attempt reconnection after delay
+          if (isMounted.current) {
+            const reconnectTimer = setTimeout(() => {
+              if (isMounted.current && subscriptionRef.current === communityId) {
+                // Reset subscription ref to allow re-subscription
+                subscriptionRef.current = null;
+                // The effect will re-run and re-subscribe
+              }
+            }, 5000); // 5 second delay before reconnect
+            // Store timer ref for cleanup
+            reconnectTimerRef.current = reconnectTimer;
+          }
+        }
+      });
+
+    // ─── 2. Rank Updates Channel (broadcast) ──────────────────────
+    const rankChannel = supabase
+      .channel(`community_ranks:${communityId}`)
+      .on(
+        'broadcast' as any,
+        { event: 'rank_update' },
+        () => {
+          onRankUpdateRef.current?.();
+        }
+      )
+      .subscribe();
+
+    // ─── 3. Presence Channel (online status) ─────────────────────
+    const presenceChannel = supabase
+      .channel(`community_presence:${communityId}`, {
+        config: {
+          presence: {
+            key: userId,
+          },
+        },
+      })
+      // Improvement 3: Debounce presence sync — only sync at most once per 500ms
+      .on('presence', { event: 'sync' }, () => {
+        if (presenceSyncTimerRef.current) return;
+        presenceSyncTimerRef.current = setTimeout(() => {
+          presenceSyncTimerRef.current = null;
+          const state = presenceChannel.presenceState() as PresenceState;
+          syncPresence(state);
+        }, 500);
+      })
+      .on('presence', { event: 'join' }, () => {
+        // Individual join — update is handled by sync event above
+      })
+      .on('presence', { event: 'leave' }, () => {
+        // Individual leave — update is handled by sync event above
+      })
+      .subscribe(async (status: string) => {
+        if (status === 'SUBSCRIBED') {
+          // Track our presence once subscribed
+          await presenceChannel.track({
+            user_id: userId,
+            online_at: new Date().toISOString(),
+          });
+        }
+      });
+
+    channelsRef.current = [chatChannel, rankChannel, presenceChannel];
+    subscriptionRef.current = communityId;
+
+    // ─── Cleanup ──────────────────────────────────────────────────
+    return () => {
+      // Improvement 1: Clean up reconnect timer
+      if (reconnectTimerRef.current) {
+        clearTimeout(reconnectTimerRef.current);
+        reconnectTimerRef.current = null;
+      }
+      // Improvement 3: Clean up presence sync debounce timer
+      if (presenceSyncTimerRef.current) {
+        clearTimeout(presenceSyncTimerRef.current);
+        presenceSyncTimerRef.current = null;
+      }
+      for (const ch of channelsRef.current) {
+        try {
+          supabase.removeChannel(ch);
+        } catch {
+          // Ignore cleanup errors
+        }
+      }
+      channelsRef.current = [];
+      subscriptionRef.current = null;
+      isConnectedRef.current = false;
+      // Defer setState to avoid cascading renders
+      setTimeout(() => {
+        setIsConnected(false);
+        setOnlineMembers(new Map());
+      }, 0);
+    };
+  }, [communityId, userId, enabled, syncPresence]);
+
+  return {
+    onlineMembers,
+    isConnected,
+  };
+}

@@ -1,0 +1,41 @@
+{
+  "key": "gymgirl",
+  "display_name": "Gymsis",
+  "description": "Midnight elegance. Royal blue meets glowy pink — a luxurious dark theme with luminous pink-violet accents and soft neon warmth.",
+  "tokens": {
+    "bg": "#12102B",
+    "surface": "#1A1740",
+    "surfaceSoft": "#1F1B4B",
+    "textPrimary": "#E4E0F5",
+    "textMuted": "#8B85B5",
+    "accentPrimary": "#6B7BF7",
+    "accent2": "#4F6BF7",
+    "accent3": "#8B9CF8",
+    "accentSoft": "#252050",
+    "pearl": "#2D2858",
+    "roseGlow": "rgba(232, 67, 147, 0.12)",
+    "glass": "rgba(31, 27, 75, 0.88)",
+    "shadowSoft": "0 8px 24px rgba(107, 123, 247, 0.12), 0 0 40px rgba(232, 67, 147, 0.06)",
+    "shadowGlow": "0 0 30px rgba(79, 107, 247, 0.12), 0 0 50px rgba(232, 67, 147, 0.08)",
+    "focusRing": "rgba(107, 123, 247, 0.35)",
+    "success": "#34D399",
+    "gradientPink": "linear-gradient(135deg, #E84393 0%, #D946A8 50%, #F472B6 100%)",
+    "gradientBlue": "linear-gradient(135deg, #6B7BF7 0%, #4F6BF7 50%, #3B5BF6 100%)",
+    "gradientPinkBlue": "linear-gradient(135deg, #E84393 0%, #6B7BF7 50%, #4F6BF7 100%)",
+    "gradientSoft": "linear-gradient(180deg, #1A1740 0%, #1F1B4B 100%)",
+    "pink": "#E84393",
+    "pinkSoft": "#F472B6",
+    "pinkHot": "#F43F7A",
+    "pinkGlow": "rgba(232, 67, 147, 0.15)",
+    "pinkBorder": "rgba(232, 67, 147, 0.25)"
+  },
+  "typography": {
+    "ui": "Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial",
+    "display": "Inter Rounded, 'SF Pro Rounded'"
+  },
+  "assets": {
+    "emblem": "/assets/themes/gymgirl/emblem-48.png",
+    "preview_thumbnail": "/assets/themes/gymgirl/preview.png",
+    "micro_lottie": "/assets/themes/gymgirl/micro.json"
+  }
+}

@@ -1,0 +1,339 @@
+name,brand,barcode,category,serving_size,serving_unit,calories_per_serving,protein_per_serving,carbs_per_serving,fat_per_serving,vitamin_a_mcg,vitamin_c_mg,vitamin_d_mcg,vitamin_e_mg,vitamin_k_mcg,thiamin_mg,riboflavin_mg,niacin_mg,b6_mg,folate_mcg,b12_mcg,biotin_mcg,pantothenic_acid_mg,calcium_mg,iron_mg,magnesium_mg,zinc_mg,selenium_mcg,potassium_mg,omega3_mg,source,verified,notes
+Whey Protein Isolate,Generic,,protein powder,30,g,90,25,1,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,50,0,0,0,0,120,0,manual,false,"Pure isolate, minimal lactose"
+Whey Protein Concentrate,Generic,,protein powder,30,g,120,24,3,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,60,0,0,0,0,130,0,manual,false,Standard whey concentrate
+Whey Protein Chocolate,Generic,,protein powder,30,g,130,24,4,2,0,0,0,0,0,0,0,0,0,0,0,0,0,55,1.2,0,0,0,125,0,manual,false,Chocolate flavored whey
+Whey Protein Vanilla,Generic,,protein powder,30,g,125,24,3.5,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,55,0,0,0,0,125,0,manual,false,Vanilla flavored whey
+Whey Protein Strawberry,Generic,,protein powder,30,g,128,24,4,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,55,0,0,0,0,125,0,manual,false,Strawberry flavored whey
+Whey Protein Banana,Generic,,protein powder,30,g,132,24,4.5,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,55,0,0,0,0,125,0,manual,false,Banana flavored whey
+Whey Protein Cookies & Cream,Generic,,protein powder,30,g,135,24,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,55,0,0,0,0,125,0,manual,false,Cookies and cream whey
+Whey Protein Hydrolyzed,Generic,,protein powder,30,g,100,26,1,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,50,0,0,0,0,100,0,manual,false,Hydrolyzed whey for fast absorption
+Whey Protein Unflavored,Generic,,protein powder,30,g,110,24,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,55,0,0,0,0,120,0,manual,false,No artificial sweeteners
+Gold Standard Whey Double Chocolate,Optimum Nutrition,,protein powder,30.4,g,120,24,3,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,80,1,0,0,0,140,0,manual,false,Double Rich Chocolate
+Gold Standard Whey Vanilla Ice Cream,Optimum Nutrition,,protein powder,30.4,g,120,24,3,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,80,1,0,0,0,140,0,manual,false,Vanilla Ice Cream
+Gold Standard Whey Extreme Milk Chocolate,Optimum Nutrition,,protein powder,30.4,g,120,24,3,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,80,1,0,0,0,140,0,manual,false,Extreme Milk Chocolate
+Impact Whey Isolate Unflavored,MyProtein,,protein powder,25,g,92,22,1,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,50,0,0,0,0,80,0,manual,false,Unflavored whey isolate
+Impact Whey Isolate Chocolate,MyProtein,,protein powder,25,g,98,22,1.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,50,0,0,0,0,80,0,manual,false,Chocolate flavor
+Impact Whey Protein Chocolate,MyProtein,,protein powder,25,g,103,21,3,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,60,0,0,0,0,110,0,manual,false,Chocolate whey concentrate
+ISO100 Hydrolyzed Chocolate,Dymatize,,protein powder,30,g,110,25,2,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,60,0,0,0,0,120,0,manual,false,Hydrolyzed 100% whey isolate
+ISO100 Hydrolyzed Vanilla,Dymatize,,protein powder,30,g,110,25,2,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,60,0,0,0,0,120,0,manual,false,Vanilla isolate
+Syntha-6 Chocolate,BSN,,protein powder,36,g,200,22,15,6,0,0,0,0,0,0,0,0,0,0,0,0,0,100,0,0,0,0,180,0,manual,false,Protein blend matrix
+Syntha-6 Vanilla,BSN,,protein powder,36,g,200,22,15,6,0,0,0,0,0,0,0,0,0,0,0,0,0,100,0,0,0,0,180,0,manual,false,Vanilla protein blend
+Syntha-6 Strawberry,BSN,,protein powder,36,g,200,22,15,6,0,0,0,0,0,0,0,0,0,0,0,0,0,100,0,0,0,0,180,0,manual,false,Strawberry protein blend
+NitroTech Whey Gold Chocolate,MuscleTech,,protein powder,36,g,130,30,4,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,80,2.7,0,0,0,130,0,manual,false,Whey isolate + peptides
+NitroTech Whey Gold Vanilla,MuscleTech,,protein powder,36,g,130,30,4,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,80,2.7,0,0,0,130,0,manual,false,Vanilla whey isolate
+Ghost Whey Chips Ahoy,Ghost,,protein powder,34,g,130,25,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,70,0,0,0,0,130,0,manual,false,Chips Ahoy flavor
+Ghost Whey Cocoa Cereal,Ghost,,protein powder,34,g,130,25,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,70,0,0,0,0,130,0,manual,false,Cocoa Cereal flavor
+Ryse Loaded Whey Chocolate,Ryse,,protein powder,28,g,120,24,3,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,60,0,0,0,0,110,0,manual,false,Chocolate loaded whey
+Rule One Proteins Whey Blend,Rule1,,protein powder,30,g,130,24,4,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,80,0,0,0,0,120,0,manual,false,Whey protein blend
+Casein Protein,Generic,,protein powder,30,g,120,24,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,600,0,0,0,0,180,0,manual,false,Slow-release micellar casein
+Casein Protein Chocolate,Generic,,protein powder,30,g,130,24,4,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,600,0,0,0,0,180,0,manual,false,Chocolate casein
+Gold Standard 100% Casein Chocolate,Optimum Nutrition,,protein powder,34,g,120,24,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,500,0,0,0,0,160,0,manual,false,Micellar casein
+Dymatize Elite Casein Chocolate,Dymatize,,protein powder,33,g,120,24,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,500,0,0,0,0,150,0,manual,false,100% casein protein
+MyProtein Micellar Casein Unflavored,MyProtein,,protein powder,30,g,110,23,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,600,0,0,0,0,180,0,manual,false,Slow-digesting casein
+Soy Protein Isolate,Generic,,protein powder,30,g,95,22,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,60,3,0,0,0,300,0,manual,false,Plant-based soy isolate
+Pea Protein,Generic,,protein powder,30,g,100,21,2,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,200,0,manual,false,Plant-based pea protein
+Rice Protein,Generic,,protein powder,30,g,110,20,3,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,manual,false,Plant-based rice protein
+Hemp Protein,Generic,,protein powder,30,g,120,15,6,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3.5,120,3,0,0,1200,manual,false,Hemp seed protein with omega-3
+Mixed Plant Protein Chocolate,Generic,,protein powder,30,g,120,22,4,2,0,0,0,0,0,0,0,0,0,0,0,0,0,80,4,0,0,0,180,0,manual,false,Pea + rice + hemp blend
+Vega One All-in-One Vanilla,Vega,,protein powder,33,g,120,20,8,3,0,0,0,0,0,0,0,0,0,0,0,0,0,200,4,60,4,0,200,500,manual,false,Plant-based all-in-one shake
+Vega Sport Protein Chocolate,Vega,,protein powder,30,g,130,25,4,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,50,3,0,0,0,150,0,manual,false,Sport performance plant protein
+Garden of Life Raw Organic Protein Vanilla,Garden of Life,,protein powder,22,g,100,22,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,40,2,0,0,0,100,0,manual,false,Raw sprouted protein
+Orgain Organic Protein Chocolate,Orgain,,protein powder,36,g,150,21,15,5,0,0,0,0,0,0,0,0,0,0,0,0,0,150,3,60,0,0,200,0,manual,false,Organic plant protein + greens
+Sunwarrior Warrior Blend Vanilla,Sunwarrior,,protein powder,25,g,100,19,4,2,0,0,0,0,0,0,0,0,0,0,0,0,0,40,3,0,0,0,100,300,manual,false,Pea + hemp + goji protein
+Egg White Protein,Generic,,protein powder,30,g,100,24,2,0,0,0,0,0,0,0,0.8,0,0,0,0,0,0,0,0,0,0,0,200,0,manual,false,Dairy-free egg protein
+Beef Protein Isolate,Generic,,protein powder,30,g,105,24,1.5,0.5,0,0,0,0,0,0,0,0,0,0,1.5,0,0,0,2.5,0,3,0,0,0,manual,false,Hydrolyzed beef protein
+Collagen Peptides Unflavored,Generic,,protein powder,10,g,35,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Hydrolyzed collagen type I & III
+Collagen Peptides Flavored,Generic,,protein powder,10,g,40,9,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Flavored collagen peptides
+Bone Broth Protein Vanilla,Generic,,protein powder,20,g,80,18,3,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,30,0,0,0,0,150,0,manual,false,Hydrolyzed bone broth protein
+Vital Proteins Collagen Peptides,Vital Proteins,,protein powder,10,g,35,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Grass-fed pasture-raised collagen
+Vital Proteins Collagen Peptides Unflavored,Vital Proteins,,protein powder,20,g,70,18,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,20g serving collagen
+Sports Research Collagen Peptides,Sports Research,,protein powder,11,g,40,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Type I & III collagen peptides
+Further Food Collagen Peptides,Further Food,,protein powder,10,g,35,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Unflavored multi-type collagen
+Ancient Nutrition Multi Collagen,Ancient Nutrition,,protein powder,9,g,35,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,5 type collagen from 4 sources
+NeoCell Super Collagen C,NeoCell,,protein powder,6,tablets,10,3,1,0,0,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Collagen + vitamin C
+Neocell Collagen Powder Unflavored,NeoCell,,protein powder,11,g,40,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Type 1 & 3 hydrolyzed collagen
+Vital Proteins Beauty Collagen,Vital Proteins,,protein powder,10,g,35,9,1,0,0,30,0,0,0,0,0,0,0,0,0,150,0,0,0,0,0,0,0,0,manual,false,Collagen + biotin + vitamin C
+Mass Gainer Chocolate,Generic,,mass gainer,150,g,600,25,88,8,0,0,0,0,0,0,0,0,0,0,0,0,0,200,4,0,0,0,400,0,manual,false,High-calorie mass builder
+Mass Gainer Vanilla,Generic,,mass gainer,150,g,580,25,85,8,0,0,0,0,0,0,0,0,0,0,0,0,0,200,4,0,0,0,400,0,manual,false,Vanilla mass gainer
+Lean Mass Gainer,Generic,,mass gainer,100,g,380,30,42,6,0,0,0,0,0,0,0,0,0,0,0,0,0,150,0,0,0,0,300,0,manual,false,Higher protein ratio mass gainer
+Serious Mass Chocolate,Optimum Nutrition,,mass gainer,334,g,1250,50,252,4,0,0,0,0,0,0,0,0,0,0,0,0,0,750,6,0,0,0,1000,0,manual,false,High-calorie weight gainer
+True Mass Vanilla,BSN,,mass gainer,145,g,700,30,90,12,0,0,0,0,0,0,0,0,0,0,0,0,0,200,4,0,0,0,500,0,manual,false,Ultra-premium mass gainer
+Super Mass Gainer Chocolate,Dymatize,,mass gainer,332,g,1280,52,246,6,0,0,0,0,0,0,0,0,0,0,0,0,0,600,8,0,0,0,800,0,manual,false,Maximum mass gainer
+Huel Powder Vanilla,Huel,,meal replacement,100,g,400,30,46,13,0,0,0,0,0,0,0,0,0,0,0,0,0,200,8,100,4,0,500,0,manual,false,Complete nutrition meal
+Soylent Powder Original,Soylent,,meal replacement,100,g,400,20,48,21,0,0,0,0,0,0,0,0,0,0,0,0,0,100,3,40,0,0,280,0,manual,false,Complete meal replacement
+Ensure Original Vanilla,Ensure,,meal replacement,237,ml,220,9,31,6,0,0,0,0,0,0,0,0,0,0,0,0,0,300,4.5,100,0,0,450,0,manual,false,Nutritional shake
+Labrada Lean Body Vanilla,Labrada,,meal replacement,64,g,280,40,22,6,0,0,0,0,0,0,0,0,0,0,0,0,0,350,4.5,0,0,0,250,0,manual,false,High-protein meal replacement
+SlimFast Original Vanilla,SlimFast,,meal replacement,32,g,110,10,18,3,0,0,0,0,0,0,0,0,0,0,0,0,0,200,5,80,0,0,350,0,manual,false,Weight management shake
+BCAA Powder 2:1:1,Generic,,amino acids,7,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Leucine:Isoleucine:Valine 2:1:1
+BCAA Powder 4:1:1,Generic,,amino acids,7,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,High leucine BCAA ratio
+BCAA with Calories,Generic,,amino acids,10,g,40,8,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,BCAA with added carbs
+EAA Powder,Generic,,amino acids,10,g,15,8,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Essential amino acids blend
+Xtend BCAAs Mango,Scivation,,amino acids,7,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50,0,0,150,0,manual,false,7g BCAA + electrolytes + glutamine
+BCAA 5000 Powder,Optimum Nutrition,,amino acids,6,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Instantized BCAA blend
+Cellucor BCAA Sport Watermelon,Cellucor,,amino acids,9.5,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,BCAA + glutamine + citrulline
+Amino Energy Grape,Optimum Nutrition,,amino acids,8,g,10,0.5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Green tea extract + BCAA + caffeine
+Essential Amino Energy,Optimum Nutrition,,amino acids,9,g,15,5,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Natural amino energy support
+Kaged EAA Fruit Punch,Kaged,,amino acids,10,g,10,7,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Fermented EAAs with hydration
+EAA Hydration,Kaged,,amino acids,12,g,15,7,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,80,0,0,200,0,manual,false,Amino acids + electrolytes
+BCAA Recovery,Generic,,amino acids,8,g,20,5,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50,0,0,120,0,manual,false,BCAA with glutamine + electrolytes
+L-Glutamine Powder,Generic,,amino acids,5,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,L-Glutamine for recovery
+Citrulline Malate 2:1,Generic,,amino acids,6,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,2:1 Citrulline Malate for pumps
+Beta-Alanine,Generic,,amino acids,3.2,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Beta-alanine for endurance
+Arginine AKG,Generic,,amino acids,3,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Arginine alpha-ketoglutarate
+L-Carnitine Tartrate,Generic,,amino acids,2,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,L-Carnitine for fat metabolism
+L-Carnitine Liquid,Generic,,amino acids,15,ml,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Liquid carnitine 1000mg
+NAC 600mg,Generic,,amino acids,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,N-Acetyl Cysteine for antioxidant support
+L-Tyrosine 500mg,Generic,,amino acids,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,L-Tyrosine for focus support
+Taurine 1000mg,Generic,,amino acids,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Taurine for cardiovascular support
+L-Lysine 1000mg,Generic,,amino acids,2,tablets,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,L-Lysine for immune support
+Creatine Monohydrate,Generic,,creatine,5,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Micronized creatine monohydrate
+Creatine HCL,Generic,,creatine,2,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,"Creatine hydrochloride, more concentrated"
+Creatine Monohydrate Micronized,Optimum Nutrition,,creatine,5,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Micronized creatine 60 servings
+Creatine HCL Capsules,MuscleTech,,creatine,2,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Concentrated creatine HCL
+Creatine Powder Unflavored,MyProtein,,creatine,5,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,100% creatine monohydrate
+Creatine Monohydrate Powder,NOW Foods,,creatine,5,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Creapure creatine monohydrate
+CreaClear 10 Creatine,Kaged,,creatine,5,g,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Micronized creatine with betaine
+Creatine Blend,Generic,,creatine,5,g,5,0.5,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Creatine monohydrate + HCL blend
+Pre-Workout Supplement,Generic,,pre-workout,10,g,10,0,2,0,0,0,0,0,0,0,0,30,2,0,12,0,0,0,0,0,0,0,0,0,manual,false,Caffeine + beta-alanine pre-workout
+Caffeine Pills 200mg,Generic,,pre-workout,1,pill,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,200mg caffeine anhydrous per pill
+Caffeine Pills 100mg,Generic,,pre-workout,1,pill,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,100mg caffeine per pill
+Nitric Oxide Booster,Generic,,pre-workout,8,g,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Citrulline + arginine NO booster
+C4 Original Fruit Punch,Cellucor,,pre-workout,6,g,5,0,1,0,0,250,0,0,0,0,0,30,2,0,6,0,0,0,0,0,0,0,0,0,manual,false,Explosive energy pre-workout
+C4 Sport Blue Raspberry,Cellucor,,pre-workout,7.5,g,5,0,1,0,0,135,0,0,0,0,0,10,1,0,1,0,0,0,0,0,0,0,0,0,manual,false,NSF certified sport pre-workout
+C4 Extreme Strawberry,Cellucor,,pre-workout,8,g,5,0,1,0,0,200,0,0,0,0,0,30,2,0,6,0,0,0,0,0,0,0,0,0,manual,false,High stimulant pre-workout
+NO-Xplode Grape,BSN,,pre-workout,11,g,10,0,2,0,0,0,0,0,0,0,0,25,2,0,6,0,0,0,0,0,0,0,0,0,manual,false,Pre-workout igniter
+Gold Standard Pre-Workout Watermelon,Optimum Nutrition,,pre-workout,8.5,g,5,0,1,0,0,175,0,0,0,0,0,25,0,0,3,0,0,0,0,0,0,0,0,0,manual,false,Caffeine + creatine pre-workout
+Pre-Kaged Pink Lemonade,Kaged,,pre-workout,14.4,g,10,0,2,0,0,188,0,0,0,0,0,30,0,0,5,0,0,0,0,0,0,0,0,0,manual,false,Pre-workout with purcaf caffeine
+Gorilla Mode Strawberry,Gorilla Mind,,pre-workout,17.5,g,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,High stimulant + nootropics pre-workout
+Ghost Legend V2 Blue Raspberry,Ghost,,pre-workout,9,g,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Ghost pre-workout energy
+Total War Watermelon,Redcon1,,pre-workout,8.3,g,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,High energy pre-workout
+Bucked Up Rocket Pop,Bucked Up,,pre-workout,10,g,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,High stim pre-workout + nootropics
+Ryse Godzilla Mango,Ryse,,pre-workout,10,g,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Citrulline-heavy pre-workout
+N.O. Ignite Black,Force Factor,,pre-workout,14,g,10,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Nitric oxide + energy pre-workout
+JYM Pre JYM Pink Lemonade,JYM,,pre-workout,20,g,15,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Science-based pre-workout
+Mr. Hyde NitroX Cherry,ProSupps,,pre-workout,10,g,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,High stimulant pre-workout
+Wrecked Enraged,Huge Supplements,,pre-workout,15,g,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Maximum energy pre-workout
+Pre-Workout Powder Fruit Punch,Generic,,pre-workout,12,g,10,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Budget pre-workout with caffeine + BCAA
+Intra-Workout BCAA + Carbs,Generic,,intra-workout,20,g,80,5,18,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Intra-workout energy + recovery
+Post-Workout Recovery Shake,Generic,,post-workout,30,g,120,20,15,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Post-workout protein + carbs
+Intra-Kaged Watermelon,Kaged,,intra-workout,20,g,40,5,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,100,0,100,0,0,250,0,manual,false,Intra-workout EAAs + electrolytes
+Amino Build Fruit Punch,MuscleTech,,intra-workout,12,g,15,5,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,BCAA + creatine intra-workout
+Transparent Labs Intra-Workout,Generic,,intra-workout,25,g,60,8,12,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,120,0,0,300,0,manual,false,Clean intra-workout fuel
+BCAA + Glutamine Recovery,Generic,,post-workout,10,g,15,5,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Recovery amino blend
+Daily Multivitamin,Generic,,multivitamin,1,tablet,2,0,0.5,0,800,60,10,10,0,1.2,1.4,16,1.5,200,2.5,30,5,200,8,80,10,25,30,0,manual,false,Complete daily multivitamin
+Men's Multivitamin,Generic,,multivitamin,1,tablet,2,0,0.5,0,900,90,15,15,0,1.5,1.7,20,2,400,6,30,10,200,0,100,15,55,40,0,manual,false,Men's daily multivitamin (no iron)
+Women's Multivitamin,Generic,,multivitamin,1,tablet,2,0,0.5,0,700,60,15,10,0,1.2,1.4,14,1.5,400,2.4,30,5,300,18,100,10,30,40,0,manual,false,Women's daily multivitamin (with iron)
+Prenatal Multivitamin,Generic,,multivitamin,1,tablet,5,0,1,0,800,85,15,12,0,1.4,1.4,18,1.9,600,2.6,30,10,250,27,100,15,30,40,0,manual,false,Prenatal vitamins (high folate & iron)
+Senior Multivitamin 50+,Generic,,multivitamin,1,tablet,2,0,0.5,0,600,90,20,15,0,1.5,1.7,20,2,400,12,30,10,300,0,120,12,40,50,0,manual,false,"50+ multivitamin (high B12, no iron)"
+Kids Multivitamin Gummy,Generic,,multivitamin,2,gummies,8,0,2,0,200,30,5,4,0,0.4,0.5,6,0.5,100,1,6,2,50,0,20,2.5,0,0,0,manual,false,Children's gummy multivitamin ages 4+
+Centrum Adults Multivitamin,Centrum,,multivitamin,1,tablet,2,0,0.5,0,900,60,10,15,0,1.5,1.7,20,2,400,6,30,10,200,8,50,11,55,80,0,manual,false,A to Zinc multivitamin
+One A Day Men's 50+,One A Day,,multivitamin,1,tablet,2,0,0.5,0,900,90,25,30,0,2.3,2.6,35,4,400,25,30,10,220,0,50,15,100,40,0,manual,false,Men's 50+ multivitamin
+One A Day Women's,One A Day,,multivitamin,1,tablet,2,0,0.5,0,900,60,15,11,0,1.5,1.7,18,2,400,8,30,10,300,18,50,15,55,40,0,manual,false,Women's daily multivitamin
+GNC Mega Men Sport,GNC,,multivitamin,2,tablets,4,0,1,0,1800,180,25,30,0,3,3.4,40,4,400,12,30,10,400,0,200,15,50,60,0,manual,false,Sport multivitamin for active men
+GNC Mega Women,GNC,,multivitamin,2,tablets,4,0,1,0,1200,120,20,15,0,1.5,1.7,20,2,400,12,30,10,600,18,100,15,100,60,0,manual,false,Women's multivitamin
+Garden of Life Vitamin Code Men,Garden of Life,,multivitamin,4,capsules,6,0.5,1,0.1,1200,120,12,15,0,2,2,20,2,400,4,30,10,200,4,200,10,40,80,0,manual,false,Raw whole food multivitamin for men
+Garden of Life Vitamin Code Women,Garden of Life,,multivitamin,4,capsules,6,0.5,1,0.1,900,120,12,15,0,2,2,20,2,400,4,30,10,300,9,200,10,40,80,0,manual,false,Raw whole food multivitamin for women
+SmartyPants Men's Complete,SmartyPants,,multivitamin,4,gummies,30,0,6,0,720,90,12,15,0,1.5,1.7,20,2,400,15,30,10,200,0,100,11,55,40,100,manual,false,Men's gummy multivitamin + omega-3
+SmartyPants Women's Complete,SmartyPants,,multivitamin,4,gummies,30,0,6,0,720,90,12,15,0,1.5,1.7,20,2,800,15,30,10,300,18,100,11,55,40,100,manual,false,Women's gummy multivitamin + omega-3
+SmartyPants Kids Complete,SmartyPants,,multivitamin,4,gummies,15,0,3,0,600,45,8,6,0,0.8,1,8,0.8,200,5,30,5,100,0,40,3,20,40,50,manual,false,Kids gummy multivitamin
+Ritual Essential for Men,Ritual,,multivitamin,2,capsules,2,0,0,0.2,0,0,25,13.5,0,0.8,1,15,1.5,400,8,30,5,200,0,50,11,55,0,0,manual,false,Vegan men's multivitamin
+Ritual Essential for Women,Ritual,,multivitamin,2,capsules,2,0,0,0.2,0,0,25,13.5,0,0.8,1,15,1.5,400,8,30,5,200,18,50,11,55,0,0,manual,false,Vegan women's multivitamin
+Rainbow Light Men's One,Rainbow Light,,multivitamin,1,tablet,5,0,1,0,1000,250,20,30,0,7.5,8.5,50,5,400,25,30,10,400,0,100,15,100,40,0,manual,false,Food-based men's multivitamin
+Thorne Basic Nutrients,Thorne,,multivitamin,3,capsules,3,0,0.5,0,750,90,12.5,15,0,3.5,3,20,2,200,25,15,5,50,0,70,15,55,10,0,manual,false,Hypoallergenic multivitamin
+Vitamin D3 1000 IU,Generic,,vitamin,1,softgel,1,0,0,0.1,0,0,25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Vitamin D3 (cholecalciferol) 1000 IU
+Vitamin D3 2000 IU,Generic,,vitamin,1,softgel,1,0,0,0.1,0,0,50,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Vitamin D3 2000 IU
+Vitamin D3 5000 IU,Generic,,vitamin,1,softgel,1,0,0,0.1,0,0,125,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Vitamin D3 5000 IU (high dose)
+Vitamin D3 10000 IU,Generic,,vitamin,1,softgel,1,0,0,0.1,0,0,250,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Vitamin D3 10000 IU (therapeutic)
+Vitamin C 500mg,Generic,,vitamin,1,tablet,0,0,0,0,0,500,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Ascorbic acid 500mg
+Vitamin C 1000mg,Generic,,vitamin,1,tablet,0,0,0,0,0,1000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Ascorbic acid 1000mg
+Vitamin C 500mg Rose Hips,Generic,,vitamin,1,tablet,0,0,0,0,0,500,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Vitamin C with rose hips
+Vitamin B12 1000mcg,Generic,,vitamin,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1000,0,0,0,0,0,0,0,0,0,manual,false,Methylcobalamin B12 sublingual
+Vitamin B12 5000mcg,Generic,,vitamin,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5000,0,0,0,0,0,0,0,0,0,manual,false,High-dose B12 methylcobalamin
+B-Complex 50,Generic,,vitamin,1,tablet,1,0,0,0,0,0,0,0,0,50,50,50,50,400,50,50,50,0,0,0,0,0,0,0,manual,false,High-potency B-complex
+B-Complex 100,Generic,,vitamin,1,capsule,1,0,0,0,0,0,0,0,0,100,100,100,100,400,100,100,100,0,0,0,0,0,0,0,manual,false,Ultra high-potency B-complex
+B-Complex Stress,Generic,,vitamin,1,tablet,1,0,0,0,0,500,0,0,0,10,10,50,10,400,25,50,25,0,0,0,0,0,0,0,manual,false,B-complex with vitamin C for stress
+Vitamin E 400 IU,Generic,,vitamin,1,softgel,3,0,0,0.5,0,0,0,270,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,d-Alpha tocopherol 400 IU
+Vitamin E 1000 IU,Generic,,vitamin,1,softgel,5,0,0,0.5,0,0,0,670,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,High-dose vitamin E
+Vitamin K2 MK-7 100mcg,Generic,,vitamin,1,capsule,0,0,0,0,0,0,0,0,90,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Menaquinone-7 100mcg
+Vitamin K2 MK-7 200mcg,Generic,,vitamin,1,capsule,0,0,0,0,0,0,0,0,180,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Menaquinone-7 200mcg
+Biotin 1000mcg,Generic,,vitamin,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1000,0,0,0,0,0,0,0,0,manual,false,Biotin 1000mcg for hair/nails
+Biotin 5000mcg,Generic,,vitamin,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5000,0,0,0,0,0,0,0,0,manual,false,High-dose biotin for hair/nails
+Biotin 10000mcg,Generic,,vitamin,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10000,0,0,0,0,0,0,0,0,manual,false,Ultra-high biotin for hair growth
+Folic Acid 400mcg,Generic,,vitamin,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,400,0,0,0,0,0,0,0,0,0,0,manual,false,Folic acid supplement
+Folic Acid 800mcg,Generic,,vitamin,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,800,0,0,0,0,0,0,0,0,0,0,manual,false,Prenatal folic acid
+Vitamin A 10000 IU,Generic,,vitamin,1,softgel,3,0,0,0.5,3000,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Beta-carotene & retinyl palmitate
+Vitamin A 25000 IU,Generic,,vitamin,1,softgel,5,0,0,0.5,7500,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,High-dose vitamin A from fish oil
+Niacin 500mg Flush Free,Generic,,vitamin,1,capsule,0,0,0,0,0,0,0,0,0,0,0,500,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Niacinamide 500mg no-flush
+Vitamin D3 + K2,Generic,,vitamin,1,softgel,1,0,0,0.1,0,0,125,0,90,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,D3 5000 IU + K2 MK-7 100mcg
+Nature Made Vitamin D3 1000 IU,Nature Made,,vitamin,1,softgel,0,0,0,0,0,0,25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Vitamin D3 1000 IU
+Calcium 500mg,Generic,,mineral,1,tablet,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,500,0,0,0,0,0,0,manual,false,Calcium carbonate with D3
+Calcium 600mg + D3,Generic,,mineral,2,tablets,0,0,0,0,0,0,10,0,0,0,0,0,0,0,0,0,0,600,0,0,0,0,0,0,manual,false,Calcium citrate + D3
+Magnesium 200mg,Generic,,mineral,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,200,0,0,0,0,manual,false,Magnesium oxide
+Magnesium Glycinate 400mg,Generic,,mineral,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,400,0,0,0,0,manual,false,Highly bioavailable magnesium glycinate
+Magnesium Citrate 200mg,Generic,,mineral,2,tablets,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,200,0,0,0,0,manual,false,Magnesium citrate
+Magnesium L-Threonate,Generic,,mineral,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,144,0,0,0,0,manual,false,Magnesium for brain/cognitive support
+Zinc 50mg,Generic,,mineral,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,50,0,0,0,manual,false,Zinc picolinate
+Zinc 30mg,Generic,,mineral,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,30,0,0,0,manual,false,Zinc gluconate
+Zinc 15mg Picolinate,Generic,,mineral,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,15,0,0,0,manual,false,Zinc picolinate
+Iron 65mg,Generic,,mineral,1,tablet,0,0,0,0,0,60,0,0,0,0,0,0,0,0,0,0,0,0,65,0,0,0,0,0,manual,false,Ferrous sulfate with vitamin C
+Iron 25mg Bisglycinate,Generic,,mineral,1,capsule,0,0,0,0,0,50,0,0,0,0,0,0,0,0,0,0,0,0,25,0,0,0,0,0,manual,false,Gentle iron bisglycinate
+Selenium 100mcg,Generic,,mineral,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,100,0,0,manual,false,Selenium yeast
+Selenium 200mcg,Generic,,mineral,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,200,0,0,manual,false,High-dose selenium
+Potassium 99mg,Generic,,mineral,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,99,0,manual,false,Potassium gluconate
+Iodine 150mcg,Generic,,mineral,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Kelp-based iodine
+Chromium Picolinate 200mcg,Generic,,mineral,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Chromium picolinate for blood sugar
+Copper 2mg,Generic,,mineral,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Copper sebacate
+Manganese 8mg,Generic,,mineral,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Manganese gluconate
+ZMA (Zinc Magnesium Aspartate),Generic,,mineral,3,capsules,0,0,0,0,0,0,0,0,0,0,0,0,10.5,0,0,0,0,0,0,450,30,0,0,0,manual,false,ZMA for sleep and recovery
+Cal-Mag-Zinc,Generic,,mineral,3,tablets,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,333,0,133,10,0,0,0,manual,false,Calcium + Magnesium + Zinc combo
+Fish Oil 1000mg,Generic,,omega-3,3,softgels,9,0,0,1,15,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,900,manual,false,EPA 360mg + DHA 240mg per serving
+Omega-3 Fish Oil 1200mg,Generic,,omega-3,2,softgels,12,0,0,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1200,manual,false,High-concentration EPA/DHA
+Fish Oil Enteric Coated,Generic,,omega-3,2,softgels,10,0,0,1.2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1000,manual,false,Enteric coated no fishy aftertaste
+Krill Oil 500mg,Generic,,omega-3,2,softgels,6,0.5,0.2,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,300,manual,false,Krill oil with phospholipids + astaxanthin
+Flaxseed Oil 1000mg,Generic,,omega-3,3,softgels,15,0,1,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1500,manual,false,Plant-based ALA omega-3
+Algae Oil Vegan DHA,Generic,,omega-3,2,softgels,10,0,0.5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,600,manual,false,Vegan DHA from algae
+Cod Liver Oil,Generic,,omega-3,5,ml,40,0,0,4.5,450,0,4.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,800,manual,false,Traditional cod liver oil
+Nordic Naturals Ultimate Omega,Nordic Naturals,,omega-3,2,softgels,12,0,0,1.5,0,0,8,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1200,manual,false,High-potency EPA/DHA
+Nordic Naturals Omega-3,Nordic Naturals,,omega-3,3,softgels,10,0,0,1,0,0,4,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,690,manual,false,Wild-caught fish oil
+Carlson Labs Fish Oil,Carlson,,omega-3,2,softgels,12,0,0,1.5,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1100,manual,false,Norwegian fish oil
+NOW Foods Omega-3 1000mg,NOW Foods,,omega-3,3,softgels,10,0,0,1,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1000,manual,false,Molecularly distilled fish oil
+Sports Research Omega-3,Sports Research,,omega-3,3,softgels,15,0,0,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2400,manual,false,Triple-strength fish oil
+Viva Naturals Omega-3,Viva Naturals,,omega-3,3,softgels,15,0,0,1.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2200,manual,false,Burpless fish oil
+Nature Made Fish Oil 1200mg,Nature Made,,omega-3,2,softgels,10,0,0,1,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,720,manual,false,Purified fish oil
+Garden of Life Omega-3,Garden of Life,,omega-3,3,softgels,10,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,640,manual,false,Algae-based omega-3 vegan
+Glucosamine Chondroitin,Generic,,joint health,3,capsules,2,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Glucosamine 1500mg + Chondroitin 1200mg
+MSM 1000mg,Generic,,joint health,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Methylsulfonylmethane for joint flexibility
+Collagen Type 2,Generic,,joint health,2,capsules,5,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Undenatured type II collagen
+Boswellia Extract 500mg,Generic,,joint health,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Boswellia serrata for joint comfort
+Turmeric Curcumin 500mg,Generic,,joint health,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Turmeric extract with bioperine
+Turmeric Curcumin 1000mg,Generic,,joint health,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,High-dose turmeric with black pepper
+Hyaluronic Acid 100mg,Generic,,joint health,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Hyaluronic acid for joints and skin
+Move Free Advanced,Schiff,,joint health,3,tablets,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Glucosamine + chondroitin + MSM + HA
+Osteo Bi-Flex Triple Strength,Osteo Bi-Flex,,joint health,3,tablets,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Joint comfort + cartilage support
+Doctor's Best Glucosamine,Doctor's Best,,joint health,2,capsules,2,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Glucosamine sulfate potassium-free
+Joint Support Complex,Generic,,joint health,3,capsules,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Multi-ingredient joint formula
+Devil's Claw 500mg,Generic,,joint health,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Devil's claw for back/joint pain
+Melatonin 1mg,Generic,,sleep aid,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Low-dose melatonin for mild sleep support
+Melatonin 3mg,Generic,,sleep aid,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Melatonin 3mg for sleep support
+Melatonin 5mg,Generic,,sleep aid,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Melatonin 5mg fast-dissolve
+Melatonin 10mg,Generic,,sleep aid,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,High-dose melatonin for jet lag
+Valerian Root 300mg,Generic,,sleep aid,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Valerian root for natural sleep
+Passionflower 400mg,Generic,,sleep aid,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Passionflower for relaxation
+GABA 500mg,Generic,,sleep aid,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,GABA for calming neurotransmitter support
+5-HTP 100mg,Generic,,sleep aid,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,5-Hydroxytryptophan for mood + sleep
+L-Theanine 200mg,Generic,,sleep aid,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,L-Theanine for relaxation without drowsiness
+Magnesium Glycinate Sleep,Generic,,sleep aid,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,200,0,0,0,0,manual,false,Magnesium + L-Theanine for sleep
+Ashwagandha KSM-66 600mg,Generic,,adaptogen,2,capsules,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,KSM-66 ashwagandha root extract
+Rhodiola Rosea 400mg,Generic,,adaptogen,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Standardized 3% rosavins for stress
+Panax Ginseng 500mg,Generic,,adaptogen,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Panax ginseng for energy and stamina
+American Ginseng 500mg,Generic,,adaptogen,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,American ginseng for adaptogen support
+Maca Root 500mg,Generic,,adaptogen,2,capsules,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Gelatinized maca for energy and libido
+Probiotic 10 Billion CFU,Generic,,probiotic,1,capsule,2,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Multi-strain probiotic 10 billion CFU
+Probiotic 30 Billion CFU,Generic,,probiotic,1,capsule,2,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,30 billion CFU probiotic
+Probiotic 50 Billion CFU,Generic,,probiotic,1,capsule,2,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,50 billion CFU high-potency probiotic
+Probiotic 100 Billion CFU,Generic,,probiotic,1,capsule,2,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,100 billion CFU therapeutic probiotic
+Saccharomyces Boulardii 5 Billion,Generic,,probiotic,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Beneficial yeast for diarrhea
+Culturelle Digestive Health,Culturelle,,probiotic,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Lactobacillus GG 10 billion CFU
+Align Digestive Support,Align,,probiotic,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Bifidobacterium 35624 for IBS
+Renew Life Ultimate Flora 50 Billion,Renew Life,,probiotic,1,capsule,2,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,50 billion CFU 12 strain probiotic
+Garden of Life Dr. Formulated Probiotics,Garden of Life,,probiotic,1,capsule,2,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,50 billion CFU raw probiotic
+Digestive Enzymes Broad Spectrum,Generic,,digestive,1,capsule,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Amylase protease lipase enzyme blend
+Lactase 3000 FCC,Generic,,digestive,1,tablet,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Lactase enzyme for lactose intolerance
+Betaine HCl 650mg,Generic,,digestive,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Betaine HCl with pepsin for digestion
+Psyllium Husk 5g,Generic,,fiber,1,scoop,15,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Soluble fiber for digestive health
+Apple Cider Vinegar 500mg,Generic,,digestive,2,capsules,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Unfiltered ACV with the mother
+L-Glutamine Gut Health 5g,Generic,,digestive,1,scoop,10,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,L-Glutamine powder for gut lining repair
+Elderberry Sambucus,Generic,,immune support,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Black elderberry extract for immune
+Zinc + Vitamin C + D3,Generic,,immune support,1,tablet,0,0,0,0,0,500,15,0,0,0,0,0,0,0,0,0,0,0,0,0,11,0,0,0,manual,false,Immune triple defense
+Echinacea 400mg,Generic,,immune support,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Echinacea purpurea for immune support
+Vitamin C + Zinc + Elderberry,Generic,,immune support,2,gummies,10,0,2,0,0,250,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,0,0,0,manual,false,Immune gummies
+Reishi Mushroom 600mg,Generic,,immune support,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Reishi mushroom extract for immune
+Turkey Tail Mushroom 500mg,Generic,,immune support,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Turkey tail for immune modulation
+Lion's Mane Mushroom 500mg,Generic,,immune support,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Lion's mane for immune + cognitive
+AHCC 500mg,Generic,,immune support,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Active hexose correlated compound
+Beta-Glucan 250mg,Generic,,immune support,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,"Beta 1,3/1,6 glucan for immune"
+Oregano Oil 500mg,Generic,,immune support,1,softgel,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Wild oregano oil for immune + antimicrobial
+CLA 1000mg,Generic,,fat burner,2,softgels,10,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Conjugated linoleic acid from safflower
+Green Tea Extract 500mg,Generic,,fat burner,1,capsule,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,50% EGCG green tea catechins
+Green Tea Extract 725mg,Generic,,fat burner,2,capsules,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,High-potency EGCG
+Green Coffee Bean Extract 800mg,Generic,,fat burner,2,capsules,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,50% chlorogenic acid green coffee
+Garcinia Cambogia 1500mg,Generic,,fat burner,3,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,60% HCA garcinia cambogia
+L-Carnitine Liquid 1500mg,Generic,,fat burner,15,ml,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Liquid L-carnitine for fat metabolism
+Raspberry Ketones 200mg,Generic,,fat burner,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Raspberry ketones for fat loss
+Cayenne Pepper 500mg,Generic,,fat burner,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Capsaicin for thermogenesis
+Forskolin 250mg,Generic,,fat burner,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Coleus forskohlii extract 10%
+Yohimbine 5mg,Generic,,fat burner,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Yohimbine HCL for stubborn fat
+Caffeine + Green Tea Extract,Generic,,fat burner,2,capsules,0,0,0,0,0,200,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Thermogenic fat burner combo
+Dietary Fiber Glucomannan 1000mg,Generic,,fat burner,3,capsules,5,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Glucomannan for appetite suppression
+Alpha GPC 300mg,Generic,,nootropic,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Alpha-glycerophosphocholine for cognitive support
+Citicoline 250mg,Generic,,nootropic,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,CDP-Choline for brain function
+Phosphatidylserine 100mg,Generic,,nootropic,1,softgel,3,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Phosphatidylserine for memory
+Bacopa Monnieri 500mg,Generic,,nootropic,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Bacopa for memory and focus
+Ginkgo Biloba 120mg,Generic,,nootropic,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Ginkgo for circulation and cognition
+Lion's Mane 500mg,Generic,,nootropic,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Lion's mane mushroom for nerve growth
+L-Theanine 200mg + Caffeine 100mg,Generic,,nootropic,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Calm focused energy combo
+Acetyl-L-Carnitine 1000mg,Generic,,nootropic,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,ALCAR for brain energy
+CoQ10 100mg,Generic,,nootropic,1,softgel,3,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Coenzyme Q10 for cellular energy
+CoQ10 200mg Ubiquinol,Generic,,nootropic,1,softgel,3,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Ubiquinol active form CoQ10
+PQQ 20mg,Generic,,nootropic,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Pyrroloquinoline quinone for mitochondria
+Rhodiola Rosea for Focus,Generic,,nootropic,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Rhodiola for cognitive performance
+CoQ10 200mg Heart Health,Generic,,heart health,1,softgel,3,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,CoQ10 for cardiovascular support
+Omega-3 for Heart,Generic,,heart health,3,softgels,10,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1500,manual,false,High EPA/DHA for heart
+Garlic Extract 600mg,Generic,,heart health,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Aged garlic extract for cholesterol
+Hawthorn Berry 500mg,Generic,,heart health,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Hawthorn for heart function
+Red Yeast Rice 600mg,Generic,,heart health,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Red yeast rice for cholesterol support
+Nattokinase 2000 FU,Generic,,heart health,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Nattokinase for blood flow support
+Berberine 500mg,Generic,,heart health,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Berberine for blood sugar + cholesterol
+Plant Sterols 400mg,Generic,,heart health,2,tablets,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Plant sterols for cholesterol lowering
+Biotin 10000mcg Hair Growth,Generic,,hair skin nails,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,10000,0,0,0,0,0,0,0,0,manual,false,Ultra-high biotin for hair growth
+MSM for Skin 1000mg,Generic,,hair skin nails,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,MSM for skin health
+Hyaluronic Acid for Skin 100mg,Generic,,hair skin nails,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Hyaluronic acid skin hydration
+Saw Palmetto 450mg,Generic,,hair skin nails,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Saw palmetto for hair loss prevention
+Keratin 500mg,Generic,,hair skin nails,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Keratin for hair and nail strength
+Collagen Beauty Blend,Generic,,hair skin nails,10,g,35,9,0,0,0,60,0,0,0,0,0,0,0,0,0,150,0,0,0,0,0,0,0,0,manual,false,Collagen + biotin + vitamin C
+Nature's Bounty Hair Skin Nails,Nature's Bounty,,hair skin nails,3,tablets,5,0,1,0,150,120,0,0,0,0,0,0,0,0,0,3000,0,0,0,0,0,0,0,0,manual,false,Biotin + arginine + vitamin C
+SugarBearHair Vitamins,SugarBearHair,,hair skin nails,2,gummies,15,0,3,0,0,60,0,5,0,0,0,0,0,0,5,5000,0,0,0,0,0,0,0,0,manual,false,Gummy hair vitamins with biotin
+Lutein + Zeaxanthin 20mg,Generic,,eye health,1,softgel,3,0,0,0.5,300,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Lutein 20mg + Zeaxanthin for macular health
+Bilberry Extract 500mg,Generic,,eye health,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Bilberry for night vision
+Astaxanthin 12mg,Generic,,eye health,1,softgel,3,0,0,0.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Astaxanthin antioxidant for eyes
+Eye Vitamins A-Z,Generic,,eye health,2,tablets,2,0,0.5,0,600,250,10,15,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Complete eye health multivitamin
+PreserVision AREDS 2 Formula,Generic,,eye health,2,softgels,4,0,0,0.5,286,452,18,13.5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,AREDS 2 formula for AMD prevention
+Berberine 500mg,Generic,,blood sugar,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Berberine HCL for blood sugar support
+Chromium Picolinate 1000mcg,Generic,,blood sugar,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,High-dose chromium for glucose metabolism
+Alpha Lipoic Acid 600mg,Generic,,blood sugar,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,ALA antioxidant for blood sugar
+Gymnema Sylvestre 400mg,Generic,,blood sugar,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Gymnema for sugar cravings
+Cinnamon Extract 500mg,Generic,,blood sugar,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Cinnamon for blood sugar regulation
+Fenugreek 500mg,Generic,,blood sugar,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Fenugreek for glucose metabolism
+Milk Thistle 150mg,Generic,,liver health,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Silymarin 80% milk thistle extract
+Milk Thistle 1000mg,Generic,,liver health,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,High-dose milk thistle extract
+NAC 600mg Liver,Generic,,liver health,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,NAC for liver detox support
+Dandelion Root 500mg,Generic,,liver health,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Dandelion root for liver + kidney
+TUDCA 250mg,Generic,,liver health,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Tauroursodeoxycholic acid for liver
+Electrolyte Powder,Generic,,electrolyte,1,scoop,10,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,100,0,100,2,0,200,0,manual,false,Electrolyte blend for hydration
+Magnesium + Potassium,Generic,,electrolyte,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,200,0,0,99,0,manual,false,Electrolyte mineral combo
+Sodium Chloride Salt Tablet,Generic,,electrolyte,1,tablet,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,670mg sodium for hydration
+LMNT Electrolyte Mix,LMNT,,electrolyte,1,stick,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,200,0,0,1000,0,manual,false,1g sodium + no sugar electrolytes
+Nuun Hydration Tablet,Nuun,,electrolyte,1,tablet,10,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,80,0,50,1,0,200,0,manual,false,Effervescent hydration tablet
+Liquid I.V. Lemon Lime,Liquid I.V.,,electrolyte,1,stick,45,0,11,0,0,0,0,0,0,0,0,0,0,0,0,0,0,500,0,200,0,0,370,0,manual,false,Hydration multiplier
+Key Nutrients Electrolytes,Generic,,electrolyte,1,scoop,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,100,0,200,0,0,500,0,manual,false,Zero-sugar electrolyte powder
+Electrolyte Capsules,Generic,,electrolyte,4,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,100,0,100,0,0,300,0,manual,false,On-the-go electrolyte capsules
+Tongkat Ali 400mg,Generic,,testosterone booster,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Eurycoma longifolia 200:1 extract
+Tribulus Terrestris 500mg,Generic,,testosterone booster,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,90% saponins tribulus extract
+Saw Palmetto Berry 450mg,Generic,,men's health,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Saw palmetto for prostate health
+Zinc + Magnesium + B6 Men's,Generic,,men's health,3,capsules,0,0,0,0,0,0,0,0,0,0,0,0,10.5,0,0,0,0,0,0,450,30,0,0,0,manual,false,Men's mineral support
+D-Aspartic Acid 3000mg,Generic,,testosterone booster,3,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,DAA for natural testosterone support
+Cranberry Extract 500mg,Generic,,women's health,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Cranberry for UTI prevention
+Evening Primrose Oil 1000mg,Generic,,women's health,2,softgels,10,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Evening primrose oil for PMS
+Iron Bisglycinate 25mg,Generic,,women's health,1,capsule,0,0,0,0,0,50,0,0,0,0,0,0,0,0,0,0,0,0,25,0,0,0,0,0,manual,false,Gentle iron for women
+Vitex Chasteberry 400mg,Generic,,women's health,1,capsule,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Vitex agnus-castus for hormonal balance
+Dong Quai 520mg,Generic,,women's health,2,capsules,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Dong Quai for women's health
+MuscleTech Mass Tech Chocolate,MuscleTech,,mass gainer,217,g,1080,32,194,6,0,0,0,0,0,0,0,0,0,0,0,0,0,600,8,0,0,0,800,0,manual,false,Advanced mass gainer
+Nature's Bounty Fish Oil 1200mg,Nature's Bounty,,omega-3,2,softgels,10,0,0,1,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,720,manual,false,Odorless fish oil
+Vitafusion Vitamin D3 2000 IU,Vitafusion,,vitamin,2,gummies,15,0,3,0,0,0,50,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Vitamin D3 gummies
+Vitafusion Biotin 5000mcg,Vitafusion,,vitamin,2,gummies,15,0,3,0,0,0,0,0,0,0,0,0,0,0,0,5000,0,0,0,0,0,0,0,0,manual,false,Biotin hair skin nails gummies
+Olly Undeniable Beauty,Olly,,hair skin nails,2,gummies,15,0,3,0,0,60,0,5,0,0,0,0,0,0,0,2500,0,0,0,0,0,0,0,0,manual,false,Beauty gummy with biotin + keratin
+Olly Sleep,Olly,,sleep aid,2,gummies,10,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Sleep gummy with melatonin + L-theanine
+Solaray Vitamin D3 5000 IU,Solaray,,vitamin,1,capsule,0,0,0,0,0,0,125,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,manual,false,Vitamin D3 5000 IU
+Jarrow Formulas B-Right,Jarrow,,vitamin,1,capsule,1,0,0,0,0,0,0,0,0,12.5,12.5,50,25,400,500,200,100,0,0,0,0,0,0,0,manual,false,Optimized B-complex
+Life Extension Mix,Life Extension,,multivitamin,3,tablets,10,1,1,0.5,800,520,20,134,0,15,15,100,25,400,100,300,25,200,0,400,15,100,99,0,manual,false,Multi-nutrient formula
+Pure Encapsulations O.N.E. Multivitamin,Pure Encapsulations,,multivitamin,2,capsules,2,0,0.5,0,900,200,12.5,67,0,5,3,50,5,400,25,100,10,200,0,200,15,110,20,0,manual,false,Ortho Molecular multi
