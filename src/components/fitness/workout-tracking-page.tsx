@@ -228,7 +228,7 @@ function LiveMetricsStrip({
             >
               <div className="flex items-center justify-center gap-0.5 text-muted-foreground mb-0.5">
                 {metric.icon}
-                <span className="text-[9px] uppercase tracking-wider">{metric.label}</span>
+                <span className="text-[11px] uppercase tracking-wider">{metric.label}</span>
               </div>
               <div className="text-base sm:text-xl font-bold">
                 {metric.value}

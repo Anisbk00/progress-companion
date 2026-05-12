@@ -198,7 +198,7 @@ function RPEScale({ value, onChange }: { value: string; onChange: (v: string) =>
           type="button"
           onClick={() => onChange(String(n))}
           className={cn(
-            "flex-1 h-6 rounded-sm text-[9px] font-bold transition-all",
+            "flex-1 h-6 rounded-sm text-[11px] font-bold transition-all",
             n <= rpe
               ? n <= 3 ? "bg-emerald-500 text-white"
                 : n <= 5 ? "bg-yellow-500 text-white"
@@ -231,7 +231,7 @@ function PRBadge({ prType, t }: { prType: string | null; t: (key: any) => string
     <motion.span
       initial={{ scale: 0 }}
       animate={{ scale: 1 }}
-      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[9px] font-bold"
+      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/30 text-amber-400 text-[11px] font-bold"
     >
       <Trophy className="w-2.5 h-2.5" />
       {labels[prType] || "PR"}
@@ -565,7 +565,7 @@ export function WeightProgressTracker({ theme }: WeightProgressTrackerProps) {
                 <s.icon className={cn("w-3.5 h-3.5 shrink-0", s.color)} />
                 <div>
                   <p className={cn("text-sm font-bold leading-tight", isDark ? "text-white" : "text-zinc-900")}>{s.value}</p>
-                  <p className="text-[9px] text-muted-foreground">{s.label}{s.subtitle ? ` · ${s.subtitle}` : ''}</p>
+                  <p className="text-[11px] text-muted-foreground">{s.label}{s.subtitle ? ` · ${s.subtitle}` : ''}</p>
                 </div>
               </div>
             ))}
@@ -617,7 +617,7 @@ export function WeightProgressTracker({ theme }: WeightProgressTrackerProps) {
                 <div key={pr.id} className={cn("shrink-0 px-3 py-2 rounded-lg", isDark ? "bg-black/20" : "bg-white/40")}>
                   <p className={cn("text-[10px] font-semibold truncate max-w-[120px]", isDark ? "text-amber-300" : "text-amber-800")}>{pr.exercise_name}</p>
                   <p className={cn("text-sm font-bold", isDark ? "text-amber-400" : "text-amber-700")}>{pr.max_weight_kg || pr.weight_kg}kg</p>
-                  <p className={cn("text-[9px]", isDark ? "text-amber-300/60" : "text-amber-600/70")}>{format(new Date(pr.logged_at), "MMM d")}</p>
+                  <p className={cn("text-[11px]", isDark ? "text-amber-300/60" : "text-amber-600/70")}>{format(new Date(pr.logged_at), "MMM d")}</p>
                 </div>
               ))}
             </div>
@@ -692,15 +692,15 @@ export function WeightProgressTracker({ theme }: WeightProgressTrackerProps) {
                   {/* Best Stats Row */}
                   <div className="flex border-t border-border/30">
                     <div className="flex-1 px-3 py-2 text-center border-r border-border/30">
-                      <p className="text-[9px] text-muted-foreground">{t('progress.maxWeight')}</p>
+                      <p className="text-[11px] text-muted-foreground">{t('progress.maxWeight')}</p>
                       <p className={cn("text-sm font-bold", styles.accent)}>{maxWeight}kg</p>
                     </div>
                     <div className="flex-1 px-3 py-2 text-center border-r border-border/30">
-                      <p className="text-[9px] text-muted-foreground">{t('progress.est1rm')}</p>
+                      <p className="text-[11px] text-muted-foreground">{t('progress.est1rm')}</p>
                       <p className={cn("text-sm font-bold", styles.accent)}>{best1RM > 0 ? best1RM : "–"}</p>
                     </div>
                     <div className="flex-1 px-3 py-2 text-center">
-                      <p className="text-[9px] text-muted-foreground">{t('progress.totalSets')}</p>
+                      <p className="text-[11px] text-muted-foreground">{t('progress.totalSets')}</p>
                       <p className={cn("text-sm font-bold", styles.accent)}>{exerciseLogs.reduce((s, l) => s + l.sets, 0)}</p>
                     </div>
                   </div>
@@ -715,7 +715,7 @@ export function WeightProgressTracker({ theme }: WeightProgressTrackerProps) {
                             <span className="text-[10px] text-muted-foreground">× {log.reps} reps × {log.sets} sets</span>
                             {log.rpe && (
                               <span className={cn(
-                                "text-[9px] px-1 py-0.5 rounded font-medium",
+                                "text-[11px] px-1 py-0.5 rounded font-medium",
                                 log.rpe <= 3 ? isDark ? "bg-emerald-500/10 text-emerald-400" : "bg-emerald-500/15 text-emerald-700"
                                   : log.rpe <= 5 ? isDark ? "bg-yellow-500/10 text-yellow-400" : "bg-yellow-500/15 text-yellow-700"
                                   : log.rpe <= 7 ? isDark ? "bg-orange-500/10 text-orange-400" : "bg-orange-500/15 text-orange-700"
@@ -725,7 +725,7 @@ export function WeightProgressTracker({ theme }: WeightProgressTrackerProps) {
                               </span>
                             )}
                             {log.effort_level && (
-                              <span className={cn("text-[9px]", isDark ? EFFORT_LEVELS.find(e => e.value === log.effort_level)?.color : EFFORT_LEVELS.find(e => e.value === log.effort_level)?.colorLight)}>
+                              <span className={cn("text-[11px]", isDark ? EFFORT_LEVELS.find(e => e.value === log.effort_level)?.color : EFFORT_LEVELS.find(e => e.value === log.effort_level)?.colorLight)}>
                                 {t((EFFORT_LEVELS.find(e => e.value === log.effort_level)?.labelKey) || 'progress.effort.hard')}
                               </span>
                             )}
@@ -734,7 +734,7 @@ export function WeightProgressTracker({ theme }: WeightProgressTrackerProps) {
                             <p className="text-[10px] text-muted-foreground mt-0.5 truncate">{log.notes}</p>
                           )}
                         </div>
-                        <p className="text-[9px] text-muted-foreground shrink-0">
+                        <p className="text-[11px] text-muted-foreground shrink-0">
                           {format(new Date(log.logged_at), "E")}
                         </p>
                         <button
@@ -907,7 +907,7 @@ export function WeightProgressTracker({ theme }: WeightProgressTrackerProps) {
                         )}
                       />
                       {validationErrors.weightKg && (
-                        <p className="text-[9px] text-red-400 mt-1 font-medium text-center">{validationErrors.weightKg}</p>
+                        <p className="text-[11px] text-red-400 mt-1 font-medium text-center">{validationErrors.weightKg}</p>
                       )}
                     </div>
                     <div>
@@ -930,7 +930,7 @@ export function WeightProgressTracker({ theme }: WeightProgressTrackerProps) {
                         )}
                       />
                       {validationErrors.sets && (
-                        <p className="text-[9px] text-red-400 mt-1 font-medium text-center">{validationErrors.sets}</p>
+                        <p className="text-[11px] text-red-400 mt-1 font-medium text-center">{validationErrors.sets}</p>
                       )}
                     </div>
                     <div>
@@ -953,7 +953,7 @@ export function WeightProgressTracker({ theme }: WeightProgressTrackerProps) {
                         )}
                       />
                       {validationErrors.reps && (
-                        <p className="text-[9px] text-red-400 mt-1 font-medium text-center">{validationErrors.reps}</p>
+                        <p className="text-[11px] text-red-400 mt-1 font-medium text-center">{validationErrors.reps}</p>
                       )}
                     </div>
                   </div>

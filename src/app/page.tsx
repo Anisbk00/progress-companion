@@ -1546,9 +1546,9 @@ function ProgressCompanionHome() {
                       transition={{ type: "spring", stiffness: 500, damping: 30 }}
                     />
                   )}
-                  <Icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 1.5} />
+                  <Icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 1.5} />
                   <span className={cn(
-                    "text-[10px] mt-1 font-medium",
+                    "text-[11px] mt-1 font-medium",
                     isActive ? "opacity-100" : "opacity-70"
                   )}>{tab.label}</span>
                 </button>
@@ -1791,7 +1791,7 @@ const IdentityHeader = React.memo(function IdentityHeader({
                   <div className={`px-4 pt-4 pb-3 bg-linear-to-br ${scoreColor.bg} text-white`}>
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className="text-[9px] sm:text-[10px] uppercase tracking-wider opacity-80 font-medium">{t('dashboard.bodyIntelligence')}</p>
+                        <p className="text-[11px] sm:text-[11px] uppercase tracking-wider opacity-80 font-medium">{t('dashboard.bodyIntelligence')}</p>
                         <p className="text-3xl font-bold leading-tight">{Math.round(bodyScore)}<span className="text-base font-normal opacity-80">/100</span></p>
                       </div>
                       <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center">
@@ -2207,7 +2207,7 @@ const BodyIntelligenceCard = React.memo(function BodyIntelligenceCard({
                     type="button"
                     onClick={() => setShowInsightDetails(!showInsightDetails)}
                     className={cn(
-                      "inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium transition-all",
+                      "inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[10px] font-medium transition-all",
                       "bg-muted/60 text-muted-foreground hover:bg-muted active:scale-95",
                       showInsightDetails && "bg-amber-500/15 text-amber-700 dark:text-amber-300"
                     )}
@@ -2394,7 +2394,7 @@ const DailyActionStrip = React.memo(function DailyActionStrip({
               >
               {/* Coming Soon Badge */}
               {isComingSoon && (
-                <div className="absolute -top-2 right-0 px-1.5 py-0.5 bg-emerald-500 text-white text-[8px] font-semibold rounded-full shadow-md">
+                <div className="absolute -top-2 right-0 px-1.5 py-0.5 bg-emerald-500 text-white text-[11px] font-semibold rounded-full shadow-md">
                   {t('home.soon')}
                 </div>
               )}
@@ -2403,7 +2403,7 @@ const DailyActionStrip = React.memo(function DailyActionStrip({
               {showWarning && !isComingSoon && (
                 <motion.div 
                   className={cn(
-                    "absolute -top-2 right-0 px-1.5 py-0.5 text-white text-[8px] font-bold rounded-full shadow-lg z-10",
+                    "absolute -top-2 right-0 px-1.5 py-0.5 text-white text-[11px] font-bold rounded-full shadow-lg z-10",
                     isExceeded ? "bg-red-500" : "bg-amber-500"
                   )}
                   initial={{ scale: 0 }}
@@ -2603,7 +2603,7 @@ const ExperimentReminderCard = React.memo(function ExperimentReminderCard({
                   style={{ transition: 'stroke-dasharray 0.6s ease-out' }}
                 />
               </svg>
-              <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-foreground">
+              <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-foreground">
                 {progressPercent}%
               </span>
             </div>

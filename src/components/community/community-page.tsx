@@ -1994,7 +1994,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                             })}
                           </div>
                           <div className="p-2 pt-1 border-t">
-                            <p className="text-[9px] text-muted-foreground text-center">11 ranks · Top rank requires ~1 year of consistency</p>
+                            <p className="text-[11px] text-muted-foreground text-center">11 ranks · Top rank requires ~1 year of consistency</p>
                           </div>
                         </PopoverContent>
                       </Popover>
@@ -2034,22 +2034,22 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                   <div className="text-center p-2 rounded-lg bg-black/5 dark:bg-white/5">
                     <Dumbbell className="h-3.5 w-3.5 mx-auto mb-0.5 text-blue-500" />
                     <div className="text-sm font-bold text-foreground">{boardStatsData.avg_workout_score}</div>
-                    <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Workout</div>
+                    <div className="text-[11px] text-muted-foreground uppercase tracking-wider">Workout</div>
                   </div>
                   <div className="text-center p-2 rounded-lg bg-black/5 dark:bg-white/5">
                     <Utensils className="h-3.5 w-3.5 mx-auto mb-0.5 text-green-500" />
                     <div className="text-sm font-bold text-foreground">{boardStatsData.avg_nutrition_score}</div>
-                    <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Nutrition</div>
+                    <div className="text-[11px] text-muted-foreground uppercase tracking-wider">Nutrition</div>
                   </div>
                   <div className="text-center p-2 rounded-lg bg-black/5 dark:bg-white/5">
                     <TrendingUp className="h-3.5 w-3.5 mx-auto mb-0.5 text-pink-500" />
                     <div className="text-sm font-bold text-foreground">{boardStatsData.avg_progress_score}</div>
-                    <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Consistency</div>
+                    <div className="text-[11px] text-muted-foreground uppercase tracking-wider">Consistency</div>
                   </div>
                   <div className="text-center p-2 rounded-lg bg-black/5 dark:bg-white/5">
                     <Flame className="h-3.5 w-3.5 mx-auto mb-0.5 text-amber-500" />
                     <div className="text-sm font-bold text-foreground">{boardStatsData.avg_engagement_score}</div>
-                    <div className="text-[9px] text-muted-foreground uppercase tracking-wider">Engagement</div>
+                    <div className="text-[11px] text-muted-foreground uppercase tracking-wider">Engagement</div>
                   </div>
                 </div>
               </div>
@@ -3181,7 +3181,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                             </div>
                           </div>
                           {w.activity_type && (
-                            <Badge variant="outline" className="text-[9px] px-1.5 py-0 shrink-0 capitalize">{w.activity_type}</Badge>
+                            <Badge variant="outline" className="text-[11px] px-1.5 py-0 shrink-0 capitalize">{w.activity_type}</Badge>
                           )}
                         </div>
                       ))}
@@ -3319,7 +3319,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       <div className="flex items-center gap-1.5 mb-1.5">
                         <Trophy className="h-3.5 w-3.5 text-amber-500" />
                         <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">Personal Records</span>
-                        <Badge variant="outline" className="text-[9px] px-1.5 py-0 ml-auto">{(s as any).recent_prs.length}</Badge>
+                        <Badge variant="outline" className="text-[11px] px-1.5 py-0 ml-auto">{(s as any).recent_prs.length}</Badge>
                       </div>
                       <div className="space-y-1.5 max-h-40 overflow-y-auto">
                         {(s as any).recent_prs.map((pr: any, i: number) => (
@@ -3337,7 +3337,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                               </div>
                             </div>
                             {pr.pr_type && (
-                              <Badge variant="outline" className="text-[9px] px-1.5 py-0 shrink-0 capitalize text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800">{pr.pr_type.replace(/_/g, ' ')}</Badge>
+                              <Badge variant="outline" className="text-[11px] px-1.5 py-0 shrink-0 capitalize text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-800">{pr.pr_type.replace(/_/g, ' ')}</Badge>
                             )}
                           </div>
                         ))}

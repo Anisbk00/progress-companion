@@ -1112,7 +1112,7 @@ function EvolutionMetricsStrip({
             </div>
             <p className="text-[10px] text-muted-foreground mt-1 text-center truncate">{metric.label}</p>
             {metric.subtext && (
-              <p className="text-[9px] text-emerald-600 dark:text-emerald-400 mt-0.5 text-center truncate">{metric.subtext}</p>
+              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-0.5 text-center truncate">{metric.subtext}</p>
             )}
           </motion.button>
         );
@@ -1634,7 +1634,7 @@ function TransformationArchive({
                       <div className="absolute top-1.5 left-1.5">
                         <div className="bg-black/60 backdrop-blur-sm rounded-full px-2 py-0.5 inline-flex items-center gap-1">
                           <Activity className="w-2 h-2.5 text-emerald-400" />
-                          <span className="text-[9px] text-white font-semibold leading-none">
+                          <span className="text-[11px] text-white font-semibold leading-none">
                             {Math.round((photo.bodyFat.min + photo.bodyFat.max) / 2)}% {t('profile.bf')}
                           </span>
                         </div>
@@ -1646,7 +1646,7 @@ function TransformationArchive({
                       <div className="absolute top-1.5 right-1.5">
                         <div className="bg-black/60 backdrop-blur-sm rounded-full px-2 py-0.5 inline-flex items-center gap-1">
                           <Scale className="w-2 h-2.5 text-blue-400" />
-                          <span className="text-[9px] text-white font-semibold leading-none">
+                          <span className="text-[11px] text-white font-semibold leading-none">
                             {photo.weight}{t('profile.kg')}
                           </span>
                         </div>
@@ -1656,7 +1656,7 @@ function TransformationArchive({
                     {/* Date label */}
                     {isLoaded && (
                       <div className="absolute bottom-0 left-0 right-0 p-1.5 bg-linear-to-t from-black/60 to-transparent pointer-events-none">
-                        <p className="text-[9px] text-white font-medium leading-none">
+                        <p className="text-[11px] text-white font-medium leading-none">
                           {format(new Date(photo.date), "MMM d")}
                         </p>
                       </div>
@@ -2381,10 +2381,10 @@ function PhotoDetailSheet({
                   />
                 </div>
                 <div className="flex justify-between mt-1">
-                  <span className="text-[9px] text-muted-foreground/50">10</span>
-                  <span className="text-[9px] text-muted-foreground/50">25</span>
-                  <span className="text-[9px] text-muted-foreground/50">40</span>
-                  <span className="text-[9px] text-muted-foreground/50">50</span>
+                  <span className="text-[11px] text-muted-foreground/50">10</span>
+                  <span className="text-[11px] text-muted-foreground/50">25</span>
+                  <span className="text-[11px] text-muted-foreground/50">40</span>
+                  <span className="text-[11px] text-muted-foreground/50">50</span>
                 </div>
               </div>
             );
@@ -2660,7 +2660,7 @@ function PhotoGallerySheet({
                     <div className="absolute top-1 left-1 right-1">
                       <div className="bg-black/50 backdrop-blur-sm rounded-md px-1.5 py-0.5 flex items-center gap-1">
                         <Activity className="w-2.5 h-2.5 text-emerald-400" />
-                        <span className="text-[8px] text-white font-medium leading-none">
+                        <span className="text-[11px] text-white font-medium leading-none">
                           {photo.bodyFat.min.toFixed(0)}-{photo.bodyFat.max.toFixed(0)}%
                         </span>
                       </div>
@@ -2670,7 +2670,7 @@ function PhotoGallerySheet({
                   {/* Date label */}
                   {isLoaded && (
                     <div className="absolute bottom-0 left-0 right-0 p-1.5 bg-linear-to-t from-black/60 to-transparent pointer-events-none">
-                      <p className="text-[9px] text-white font-medium leading-none">
+                      <p className="text-[11px] text-white font-medium leading-none">
                         {format(new Date(photo.date), "MMM d")}
                       </p>
                     </div>
@@ -2680,7 +2680,7 @@ function PhotoGallerySheet({
                   {photo.weight && isLoaded && (
                     <div className="absolute top-1 right-1">
                       <div className="bg-black/50 backdrop-blur-sm rounded-md px-1 py-0.5">
-                        <span className="text-[8px] text-white font-medium leading-none">
+                        <span className="text-[11px] text-white font-medium leading-none">
                           {photo.weight}{t('profile.kg')}
                         </span>
                       </div>

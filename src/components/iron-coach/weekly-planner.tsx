@@ -922,7 +922,7 @@ export function WeeklyPlanner({ theme: propTheme }: WeeklyPlannerProps) {
                       : styles.unselected
                 )}
               >
-                <span className="text-[9px] uppercase tracking-wider">{new Intl.DateTimeFormat(LOCALE_BCP47[locale], { weekday: 'short' }).format(new Date(day.date + 'T12:00:00'))}</span>
+                <span className="text-[11px] uppercase tracking-wider">{new Intl.DateTimeFormat(LOCALE_BCP47[locale], { weekday: 'short' }).format(new Date(day.date + 'T12:00:00'))}</span>
                 <span className={cn("text-sm", day.is_workout_day && "font-bold")}>
                   {day.is_workout_day && day.workout ? '💪' : '😴'}
                 </span>

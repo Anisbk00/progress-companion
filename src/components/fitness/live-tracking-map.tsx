@@ -404,11 +404,11 @@ function LiveHUD({
               >
                 <Mountain className="w-2.5 h-2.5 sm:w-3 sm:h-3" style={{ color: isGymbro ? colors.accent : '#06b6d4' }} />
               </div>
-              <span className="text-[8px] sm:text-[9px] font-medium uppercase" style={{ color: mutedColor }}>Elev</span>
+              <span className="text-[10px] sm:text-[11px] font-medium uppercase" style={{ color: mutedColor }}>Elev</span>
             </div>
             <div className="flex items-baseline gap-0.5">
               <span className="text-sm sm:text-base font-bold" style={{ color: textColor }}>{elevationGain ? Math.round(elevationGain) : 0}</span>
-              <span className="text-[8px] sm:text-[9px]" style={{ color: mutedColor }}>m</span>
+              <span className="text-[10px] sm:text-[11px]" style={{ color: mutedColor }}>m</span>
             </div>
           </div>
         </div>
@@ -437,7 +437,7 @@ function LiveHUD({
             <div className="w-4 h-4 sm:w-5 sm:h-5 rounded flex items-center justify-center" style={{ backgroundColor: `${accentColor}20` }}>
               <Route className="w-2.5 h-2.5 sm:w-3 sm:h-3" style={{ color: accentColor }} />
             </div>
-            <span className="text-[8px] sm:text-[9px] font-medium uppercase" style={{ color: mutedColor }}>Dist</span>
+            <span className="text-[10px] sm:text-[11px] font-medium uppercase" style={{ color: mutedColor }}>Dist</span>
           </div>
           <div className="flex items-baseline gap-0.5">
             <span className="text-base sm:text-lg font-bold" style={{ color: textColor }}>{formatDistance(displayDistance)}</span>
@@ -453,11 +453,11 @@ function LiveHUD({
             <div className="w-4 h-4 sm:w-5 sm:h-5 rounded flex items-center justify-center" style={{ backgroundColor: `${primaryColor}20` }}>
               <Gauge className="w-2.5 h-2.5 sm:w-3 sm:h-3" style={{ color: primaryColor }} />
             </div>
-            <span className="text-[8px] sm:text-[9px] font-medium uppercase" style={{ color: mutedColor }}>Speed</span>
+            <span className="text-[10px] sm:text-[11px] font-medium uppercase" style={{ color: mutedColor }}>Speed</span>
           </div>
           <div className="flex items-baseline gap-0.5">
             <span className="text-base sm:text-lg font-bold" style={{ color: textColor }}>{speedKmh}</span>
-            <span className="text-[8px] sm:text-[9px]" style={{ color: mutedColor }}>km/h</span>
+            <span className="text-[10px] sm:text-[11px]" style={{ color: mutedColor }}>km/h</span>
           </div>
         </div>
         
@@ -470,11 +470,11 @@ function LiveHUD({
             <div className="w-4 h-4 sm:w-5 sm:h-5 rounded flex items-center justify-center" style={{ backgroundColor: isGymbro ? `${colors.accent}20` : '#06b6d420' }}>
             <Mountain className="w-2.5 h-2.5 sm:w-3 sm:h-3" style={{ color: isGymbro ? colors.accent : '#06b6d4' }} />
             </div>
-            <span className="text-[8px] sm:text-[9px] font-medium uppercase" style={{ color: mutedColor }}>Elev</span>
+            <span className="text-[10px] sm:text-[11px] font-medium uppercase" style={{ color: mutedColor }}>Elev</span>
           </div>
           <div className="flex items-baseline gap-0.5">
             <span className="text-base sm:text-lg font-bold" style={{ color: textColor }}>{displayElevGain > 0 ? Math.round(displayElevGain) : 0}</span>
-            <span className="text-[8px] sm:text-[9px]" style={{ color: mutedColor }}>m</span>
+            <span className="text-[10px] sm:text-[11px]" style={{ color: mutedColor }}>m</span>
           </div>
         </div>
 
@@ -487,11 +487,11 @@ function LiveHUD({
             <div className="w-4 h-4 sm:w-5 sm:h-5 rounded flex items-center justify-center" style={{ backgroundColor: '#f9731620' }}>
               <Flame className="w-2.5 h-2.5 sm:w-3 sm:h-3" style={{ color: '#f97316' }} />
             </div>
-            <span className="text-[8px] sm:text-[9px] font-medium uppercase" style={{ color: mutedColor }}>Cal</span>
+            <span className="text-[10px] sm:text-[11px] font-medium uppercase" style={{ color: mutedColor }}>Cal</span>
           </div>
           <div className="flex items-baseline gap-0.5">
             <span className="text-base sm:text-lg font-bold" style={{ color: textColor }}>{calories ? Math.round(calories) : 0}</span>
-            <span className="text-[8px] sm:text-[9px]" style={{ color: mutedColor }}>kcal</span>
+            <span className="text-[10px] sm:text-[11px]" style={{ color: mutedColor }}>kcal</span>
           </div>
         </div>
       </div>
@@ -2031,7 +2031,7 @@ export function LiveTrackingMap({
             className="flex items-center gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl backdrop-blur-xl border shadow-lg"
             style={{ backgroundColor: colors.bgCard, borderColor: colors.border }}
           >
-            <span className="text-[8px] sm:text-[10px] uppercase font-medium" style={{ color: colors.textMuted }}>Speed</span>
+            <span className="text-[10px] sm:text-[11px] uppercase font-medium" style={{ color: colors.textMuted }}>Speed</span>
             <div className="flex items-center gap-0.5 sm:gap-1">
               <div className="w-3 h-1.5 sm:w-4 sm:h-2 rounded-sm" style={{ background: getSpeedColor(3, appTheme) }} />
               <div className="w-3 h-1.5 sm:w-4 sm:h-2 rounded-sm" style={{ background: getSpeedColor(8, appTheme) }} />
@@ -2039,7 +2039,7 @@ export function LiveTrackingMap({
               <div className="w-3 h-1.5 sm:w-4 sm:h-2 rounded-sm" style={{ background: getSpeedColor(22, appTheme) }} />
               <div className="w-3 h-1.5 sm:w-4 sm:h-2 rounded-sm" style={{ background: getSpeedColor(35, appTheme) }} />
             </div>
-            <span className="text-[7px] sm:text-[9px]" style={{ color: colors.textMuted }}>slow → fast</span>
+            <span className="text-[10px] sm:text-[11px]" style={{ color: colors.textMuted }}>slow → fast</span>
           </div>
         </div>
       )}

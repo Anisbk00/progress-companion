@@ -835,10 +835,10 @@ function TrendChart({ scans }: { scans: BodyCompositionScan[] }) {
         ))}
 
         {/* Y-axis labels */}
-        <text x={padding - 5} y={chartHeight - padding} className="text-[8px] fill-muted-foreground" textAnchor="end">
+        <text x={padding - 5} y={chartHeight - padding} className="text-[10px] fill-muted-foreground" textAnchor="end">
           {minVal.toFixed(0)}%
         </text>
-        <text x={padding - 5} y={padding} className="text-[8px] fill-muted-foreground" textAnchor="end">
+        <text x={padding - 5} y={padding} className="text-[10px] fill-muted-foreground" textAnchor="end">
           {maxVal.toFixed(0)}%
         </text>
       </svg>

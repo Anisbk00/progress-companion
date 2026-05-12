@@ -265,7 +265,7 @@ function WelcomeScreen({
         <div className="text-center">
           <button
             onClick={onCreateAccount}
-            className="text-emerald-500 hover:text-emerald-600 font-medium text-sm"
+            className="text-emerald-500 hover:text-emerald-600 font-medium text-sm px-4 py-2"
           >
             {t('auth.createAccount')}
           </button>

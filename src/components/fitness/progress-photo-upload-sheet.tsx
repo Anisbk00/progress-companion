@@ -606,10 +606,10 @@ export function ProgressPhotoUploadSheet({
                             />
                           </div>
                           <div className="flex justify-between mt-1">
-                            <span className="text-[8px] text-muted-foreground/60">10</span>
-                            <span className="text-[8px] text-muted-foreground/60">25</span>
-                            <span className="text-[8px] text-muted-foreground/60">40</span>
-                            <span className="text-[8px] text-muted-foreground/60">50</span>
+                            <span className="text-[11px] text-muted-foreground/60">10</span>
+                            <span className="text-[11px] text-muted-foreground/60">25</span>
+                            <span className="text-[11px] text-muted-foreground/60">40</span>
+                            <span className="text-[11px] text-muted-foreground/60">50</span>
                           </div>
                         </motion.div>
                       );

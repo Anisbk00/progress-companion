@@ -151,7 +151,7 @@ function ChipButton({
       {suggested && confidence && (
         <div className="absolute -top-1 right-0.5 flex items-center gap-0.5 px-1 py-0.5 rounded-full bg-primary/20 border border-primary/30">
           <Sparkles className="w-2 h-2 text-primary" />
-          <span className="text-[8px] font-medium text-primary">
+          <span className="text-[11px] font-medium text-primary">
             {confidence}%
           </span>
         </div>
