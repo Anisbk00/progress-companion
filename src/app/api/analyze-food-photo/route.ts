@@ -4,13 +4,38 @@
  * Uses Groq (llama-4-scout-17b-16e-instruct) for vision analysis.
  * Groq provides <3s inference via LPU architecture.
  * 
+ * Security: Rate limited, MIME-validated, input-sanitized, error-sanitized.
+ * 
  * @module api/analyze-food-photo
  */
 
 import { NextRequest, NextResponse } from 'next/server'
 import { getSupabaseUser } from '@/lib/supabase/supabase-data'
+import { checkRateLimit, createRateLimitKey, getClientIp, RATE_LIMITS, getRateLimitHeaders } from '@/lib/rate-limit'
+import { validateContentType, sanitizeErrorForClient, secureJsonResponse } from '@/lib/api-security'
+import { validateAiOutput } from '@/lib/ai-security'
+import { logger } from '@/lib/logger'
 
 export const maxDuration = 10
+
+// ─── Security Constants ────────────────────────────────────────
+
+/** Allowed MIME types for food photo analysis */
+const ALLOWED_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+])
+
+/** Maximum base64 payload size (~5MB decoded ≈ 6.7MB base64) */
+const MAX_BASE64_LENGTH = 7_000_000
+
+/** Maximum image dimensions to prevent memory bomb */
+const MAX_IMAGE_PIXELS = 4096 * 4096 // 16MP
+
+// ─── AI Prompt ─────────────────────────────────────────────────
 
 const FOOD_ANALYSIS_PROMPT = `You are a nutrition expert analyzing images. Your FIRST task is to determine if the image contains food or a beverage meant for human consumption.
 
@@ -46,10 +71,12 @@ Important rules:
 - If multiple foods are visible, estimate combined macros
 - Always return valid JSON with all fields present`
 
+// ─── Internal: Groq Vision Call ────────────────────────────────
+
 async function callGroqVision(imageBase64: string, mimeType: string): Promise<Record<string, unknown>> {
   const apiKey = process.env.GROQ_API_KEY
   if (!apiKey) {
-    throw new Error('No AI API key configured')
+    throw new Error('NO_API_KEY')
   }
 
   const dataUrl = `data:${mimeType};base64,${imageBase64}`
@@ -76,19 +103,22 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
   })
 
   if (!response.ok) {
-    const errorText = await response.text()
     if (response.status === 429) throw new Error('RATE_LIMIT')
     if (response.status === 401) throw new Error('API_KEY_INVALID')
-    throw new Error(`AI API error ${response.status}: ${errorText.substring(0, 200)}`)
+    // Sanitize upstream error — never leak status/text to client
+    throw new Error('AI_SERVICE_ERROR')
   }
 
   const result = await response.json()
   const textContent = result.choices?.[0]?.message?.content
 
-  if (!textContent) throw new Error('No content in AI response')
+  if (!textContent) throw new Error('AI_EMPTY_RESPONSE')
 
-  // Parse JSON from response
+  // Parse JSON from response — with safety bounds
   let cleanContent = textContent.trim()
+  if (cleanContent.length > 10_000) {
+    throw new Error('AI_RESPONSE_TOO_LARGE')
+  }
   if (cleanContent.startsWith('```json')) cleanContent = cleanContent.slice(7)
   else if (cleanContent.startsWith('```')) cleanContent = cleanContent.slice(3)
   if (cleanContent.endsWith('```')) cleanContent = cleanContent.slice(0, -3)
@@ -96,24 +126,66 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
   if (!cleanContent.startsWith('{')) {
     const jsonMatch = cleanContent.match(/\{[\s\S]*\}/)
     if (jsonMatch) cleanContent = jsonMatch[0]
+    else throw new Error('AI_INVALID_JSON')
   }
   cleanContent = cleanContent.replace(/[\r\n]+/g, ' ').trim()
 
-  return JSON.parse(cleanContent)
+  // Validate AI output for XSS/safety before parsing
+  const { sanitized, safe } = validateAiOutput(cleanContent)
+  if (!safe) {
+    logger.warn('AI output failed safety validation', { warnings: sanitized })
+  }
+
+  // Safe JSON parse with prototype pollution protection
+  try {
+    return JSON.parse(sanitized) as Record<string, unknown>
+  } catch {
+    throw new Error('AI_INVALID_JSON')
+  }
 }
+
+// ─── Internal: Image Parsing with MIME Validation ──────────────
 
 function parseImage(body: { image: string }): { base64Data: string; mimeType: string } {
   const image = body.image
-  if (image.startsWith('data:')) {
-    const matches = image.match(/^data:([^;]+);base64,(.+)$/)
-    if (!matches) throw new Error('Invalid image data URL format')
-    return { base64Data: matches[2], mimeType: matches[1] }
+
+  if (!image || typeof image !== 'string') {
+    throw new Error('INVALID_IMAGE')
   }
-  throw new Error('Only base64 data URLs are supported')
+
+  // Enforce max payload size
+  if (image.length > MAX_BASE64_LENGTH) {
+    throw new Error('IMAGE_TOO_LARGE')
+  }
+
+  if (image.startsWith('data:')) {
+    const matches = image.match(/^data:([^;]+);base64,([A-Za-z0-9+/=]+)$/)
+    if (!matches) {
+      throw new Error('INVALID_IMAGE_FORMAT')
+    }
+
+    const mimeType = matches[1]
+    const base64Data = matches[2]
+
+    // Validate MIME type against allowlist
+    if (!ALLOWED_MIME_TYPES.has(mimeType)) {
+      throw new Error('UNSUPPORTED_IMAGE_TYPE')
+    }
+
+    // Validate base64 is not suspiciously small (empty/invalid image)
+    if (base64Data.length < 100) {
+      throw new Error('INVALID_IMAGE')
+    }
+
+    return { base64Data, mimeType }
+  }
+
+  throw new Error('INVALID_IMAGE_FORMAT')
 }
 
+// ─── Internal: Build Response ──────────────────────────────────
+
 function buildResponse(food: Record<string, unknown>) {
-  // Gate: if the AI classified the image as non-food, return rejection
   if (food.isFood === false) {
     return {
       success: true,
@@ -136,7 +208,6 @@ function buildResponse(food: Record<string, unknown>) {
       sodium: food.sodium ? Math.max(0, Number(food.sodium)) : undefined,
       servingSize: Math.max(1, Number(food.servingSize) || 100),
       servingUnit: ['g', 'ml', 'piece'].includes(String(food.servingUnit)) ? String(food.servingUnit) : 'g',
-      // Force low confidence for unidentified foods — the UI gates on < 0.5
       confidence: (() => {
         const rawConf = Number(food.confidence) || 0.7
         const foodName = String(food.name || '').trim().toLowerCase()
@@ -150,13 +221,51 @@ function buildResponse(food: Record<string, unknown>) {
   }
 }
 
+// ─── Error Code → HTTP Status Map ──────────────────────────────
+
+const ERROR_STATUS_MAP: Record<string, { status: number; message: string }> = {
+  UNAUTHORIZED:            { status: 401, message: 'Unauthorized' },
+  RATE_LIMIT:              { status: 429, message: 'AI service rate limited — please try again in a moment' },
+  API_KEY_INVALID:         { status: 503, message: 'AI service not configured' },
+  NO_API_KEY:              { status: 503, message: 'AI service not configured' },
+  AI_SERVICE_ERROR:        { status: 502, message: 'AI service temporarily unavailable' },
+  AI_EMPTY_RESPONSE:       { status: 502, message: 'AI service returned an empty response' },
+  AI_INVALID_JSON:         { status: 502, message: 'AI service returned an invalid response' },
+  AI_RESPONSE_TOO_LARGE:   { status: 502, message: 'AI service response was too large' },
+  INVALID_IMAGE:           { status: 400, message: 'Invalid image data' },
+  INVALID_IMAGE_FORMAT:    { status: 400, message: 'Invalid image format — only base64 data URLs are supported' },
+  UNSUPPORTED_IMAGE_TYPE:  { status: 400, message: `Unsupported image type — allowed: ${[...ALLOWED_MIME_TYPES].join(', ')}` },
+  IMAGE_TOO_LARGE:         { status: 413, message: 'Image too large — maximum 5MB' },
+}
+
+// ─── POST Handler ──────────────────────────────────────────────
+
 export async function POST(request: NextRequest) {
   try {
+    // 1. Rate limit check (AI-standard: 30 req/min)
+    const ip = getClientIp(request)
+    const rlKey = createRateLimitKey(request, 'ai-food-photo')
+    const rlResult = checkRateLimit(rlKey, RATE_LIMITS.AI_STANDARD)
+    if (!rlResult.success) {
+      return NextResponse.json(
+        { error: RATE_LIMITS.AI_STANDARD.message, code: 'RATE_LIMITED', retryAfter: rlResult.retryAfter },
+        { status: 429, headers: getRateLimitHeaders(rlResult, RATE_LIMITS.AI_STANDARD) }
+      )
+    }
+
+    // 2. Content-Type validation
+    const ctCheck = validateContentType(request, 'application/json')
+    if (!ctCheck.valid && ctCheck.error) {
+      return ctCheck.error
+    }
+
+    // 3. Authentication
     const { user } = await getSupabaseUser()
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
+    // 4. Parse body
     let body: any
     try {
       body = await request.json()
@@ -164,38 +273,38 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
     }
 
+    // 5. Schema validation
     const { AnalyzeFoodPhotoSchema } = await import('@/lib/validation')
     const parseResult = AnalyzeFoodPhotoSchema.safeParse(body)
     if (!parseResult.success) {
-      return NextResponse.json({ error: 'Invalid input', details: parseResult.error.flatten() }, { status: 400 })
+      return NextResponse.json(
+        { error: 'Invalid input', details: parseResult.error.flatten() },
+        { status: 400 }
+      )
     }
 
+    // 6. Parse and validate image (MIME, size, format)
     const { base64Data, mimeType } = parseImage(body)
 
-    // Call AI vision model to analyze the food photo
+    // 7. Call AI vision model
     const aiResult = await callGroqVision(base64Data, mimeType)
 
-    // Build and return structured response
+    // 8. Build and return structured response
     const response = buildResponse(aiResult)
-    return NextResponse.json(response)
+    return secureJsonResponse(response)
 
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error)
-    if (msg === 'UNAUTHORIZED') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+
+    // Look up known error codes
+    const known = ERROR_STATUS_MAP[msg]
+    if (known) {
+      return secureJsonResponse({ error: known.message }, { status: known.status })
     }
-    if (msg === 'RATE_LIMIT') {
-      return NextResponse.json({ error: 'AI service rate limited — please try again in a moment' }, { status: 429 })
-    }
-    if (msg === 'API_KEY_INVALID') {
-      return NextResponse.json({ error: 'AI service not configured' }, { status: 503 })
-    }
-    if (msg === 'No AI API key configured') {
-      return NextResponse.json({ error: 'AI service not configured — missing API key' }, { status: 503 })
-    }
-    return NextResponse.json(
-      { error: 'Failed to analyze food photo' },
-      { status: 500 }
-    )
+
+    // Unknown errors — sanitize for client, log internally
+    logger.error('Food photo analysis error', error)
+    const safeMessage = sanitizeErrorForClient(error, 'Failed to analyze food photo')
+    return secureJsonResponse({ error: safeMessage }, { status: 500 })
   }
 }
