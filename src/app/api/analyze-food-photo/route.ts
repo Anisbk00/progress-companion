@@ -172,10 +172,26 @@ export async function POST(request: NextRequest) {
 
     const { base64Data, mimeType } = parseImage(body)
 
+    // Call AI vision model to analyze the food photo
+    const aiResult = await callGroqVision(base64Data, mimeType)
+
+    // Build and return structured response
+    const response = buildResponse(aiResult)
+    return NextResponse.json(response)
+
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error)
     if (msg === 'UNAUTHORIZED') {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+    if (msg === 'RATE_LIMIT') {
+      return NextResponse.json({ error: 'AI service rate limited — please try again in a moment' }, { status: 429 })
+    }
+    if (msg === 'API_KEY_INVALID') {
+      return NextResponse.json({ error: 'AI service not configured' }, { status: 503 })
+    }
+    if (msg === 'No AI API key configured') {
+      return NextResponse.json({ error: 'AI service not configured — missing API key' }, { status: 503 })
     }
     return NextResponse.json(
       { error: 'Failed to analyze food photo' },
