@@ -2002,6 +2002,8 @@ export interface Database {
           deep_link: string | null
           action_data: Json | null
           throttle_key: string | null
+          retry_count: number
+          last_error: string | null
           created_at: string
           updated_at: string
         }
@@ -2027,6 +2029,8 @@ export interface Database {
           deep_link?: string | null
           action_data?: Json | null
           throttle_key?: string | null
+          retry_count?: number
+          last_error?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -2052,6 +2056,8 @@ export interface Database {
           deep_link?: string | null
           action_data?: Json | null
           throttle_key?: string | null
+          retry_count?: number
+          last_error?: string | null
           created_at?: string
           updated_at?: string
         }

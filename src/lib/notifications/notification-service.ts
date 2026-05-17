@@ -108,7 +108,7 @@ export class NotificationService {
       .in('status', ['pending', 'sent', 'delivered']);
 
     return {
-      notifications: (data || []) as Notification[],
+      notifications: (data || []) as unknown as Notification[],
       hasMore: (count || 0) > offset + limit,
       unreadCount: unreadCount || 0,
     };
