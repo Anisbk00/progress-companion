@@ -255,7 +255,7 @@ export async function POST(request: Request) {
 
     // Insert notification
     const { data: notification, error: insertError } = await supabase
-      .from('notifications')
+      .from('notifications' as any)
       .insert({
         user_id,
         type,
@@ -281,8 +281,8 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      notification_id: notification.id,
-      scheduled_for: notification.scheduled_for,
+      notification_id: (notification as any).id,
+      scheduled_for: (notification as any).scheduled_for,
     });
 
   } catch (error) {

@@ -55,7 +55,6 @@ export function useOfflineData<T extends { id: string }>(
     setError(null);
 
     try {
-      // @ts-expect-error - Dynamic table access
       const result = await unifiedDataService.getAll(tableName, {
         useCache: true,
       });
@@ -73,7 +72,6 @@ export function useOfflineData<T extends { id: string }>(
   // Create item
   const create = useCallback(async (itemData: Partial<T>): Promise<T | null> => {
     try {
-      // @ts-expect-error - Dynamic table access
       const result = await unifiedDataService.create(tableName, itemData);
       
       // Optimistically add to local data
@@ -90,7 +88,6 @@ export function useOfflineData<T extends { id: string }>(
   // Update item
   const update = useCallback(async (id: string, itemData: Partial<T>): Promise<T | null> => {
     try {
-      // @ts-expect-error - Dynamic table access
       const result = await unifiedDataService.update(tableName, id, itemData);
       
       if (result) {
@@ -111,7 +108,6 @@ export function useOfflineData<T extends { id: string }>(
   // Delete item
   const remove = useCallback(async (id: string): Promise<boolean> => {
     try {
-      // @ts-expect-error - Dynamic table access
       await unifiedDataService.delete(tableName, id);
       
       // Optimistically remove from local data

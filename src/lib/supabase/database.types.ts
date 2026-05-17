@@ -97,6 +97,8 @@ export interface Database {
           notifications: Json
           privacy: Json
           map_storage: Json
+          language: string | null
+          preferred_language: string | null
           created_at: string
           updated_at: string
         }
@@ -108,6 +110,8 @@ export interface Database {
           notifications?: Json
           privacy?: Json
           map_storage?: Json
+          language?: string | null
+          preferred_language?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -119,6 +123,8 @@ export interface Database {
           notifications?: Json
           privacy?: Json
           map_storage?: Json
+          language?: string | null
+          preferred_language?: string | null
           created_at?: string
           updated_at?: string
         }
@@ -283,6 +289,7 @@ export interface Database {
           typical_serving_grams: number
           aliases: Json
           verified: boolean
+          status: string
           created_at: string
           updated_at: string
         }
@@ -306,6 +313,7 @@ export interface Database {
           typical_serving_grams?: number
           aliases?: Json
           verified?: boolean
+          status?: string
           created_at?: string
           updated_at?: string
         }
@@ -329,6 +337,7 @@ export interface Database {
           typical_serving_grams?: number
           aliases?: Json
           verified?: boolean
+          status?: string
           created_at?: string
           updated_at?: string
         }
@@ -1443,6 +1452,7 @@ export interface Database {
           status: string
           source: string
           confidence: number
+          is_active: boolean
           created_at: string
           updated_at: string
         }
@@ -1457,6 +1467,7 @@ export interface Database {
           status?: string
           source?: string
           confidence?: number
+          is_active?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -1471,6 +1482,7 @@ export interface Database {
           status?: string
           source?: string
           confidence?: number
+          is_active?: boolean
           created_at?: string
           updated_at?: string
         }
@@ -1528,16 +1540,20 @@ export interface Database {
       supplements: {
         Row: {
           id: string
+          user_id: string
           name: string
           brand: string | null
           barcode: string | null
           category: string
           serving_size: number
           serving_unit: string
+          dose: string | null
+          timing: string | null
           calories_per_serving: number
           protein_per_serving: number
           carbs_per_serving: number
           fat_per_serving: number
+          is_active: boolean
           vitamin_a_mcg: number | null
           vitamin_c_mg: number | null
           vitamin_d_mcg: number | null
@@ -1566,16 +1582,20 @@ export interface Database {
         }
         Insert: {
           id?: string
+          user_id?: string
           name: string
           brand?: string | null
           barcode?: string | null
           category?: string
           serving_size?: number
           serving_unit?: string
+          dose?: string | null
+          timing?: string | null
           calories_per_serving?: number
           protein_per_serving?: number
           carbs_per_serving?: number
           fat_per_serving?: number
+          is_active?: boolean
           vitamin_a_mcg?: number | null
           vitamin_c_mg?: number | null
           vitamin_d_mcg?: number | null
@@ -1604,16 +1624,20 @@ export interface Database {
         }
         Update: {
           id?: string
+          user_id?: string
           name?: string
           brand?: string | null
           barcode?: string | null
           category?: string
           serving_size?: number
           serving_unit?: string
+          dose?: string | null
+          timing?: string | null
           calories_per_serving?: number
           protein_per_serving?: number
           carbs_per_serving?: number
           fat_per_serving?: number
+          is_active?: boolean
           vitamin_a_mcg?: number | null
           vitamin_c_mg?: number | null
           vitamin_d_mcg?: number | null
@@ -1775,19 +1799,25 @@ export interface Database {
           id: string
           user_id: string
           type: string
+          measurement_type: string
           value: number | null
           unit: string | null
           recorded_at: string
+          captured_at: string
+          date: string
           created_at: string
           updated_at: string | null
         }
         Insert: {
           id?: string
           user_id: string
-          type: string
+          type?: string
+          measurement_type?: string
           value?: number | null
           unit?: string | null
           recorded_at?: string
+          captured_at?: string
+          date?: string
           created_at?: string
           updated_at?: string | null
         }
@@ -1795,9 +1825,12 @@ export interface Database {
           id?: string
           user_id?: string
           type?: string
+          measurement_type?: string
           value?: number | null
           unit?: string | null
           recorded_at?: string
+          captured_at?: string
+          date?: string
           created_at?: string
           updated_at?: string | null
         }
@@ -2086,6 +2119,7 @@ export interface Database {
           daily_summary_enabled: boolean
           hydration_reminders_enabled: boolean
           motivational_enabled: boolean
+          experiment_reminders_enabled: boolean
           max_notifications_per_day: number
           min_time_between_notifications_minutes: number
           preferred_morning_time: string | null
@@ -2109,6 +2143,7 @@ export interface Database {
           daily_summary_enabled?: boolean
           hydration_reminders_enabled?: boolean
           motivational_enabled?: boolean
+          experiment_reminders_enabled?: boolean
           max_notifications_per_day?: number
           min_time_between_notifications_minutes?: number
           preferred_morning_time?: string | null
@@ -2132,6 +2167,7 @@ export interface Database {
           daily_summary_enabled?: boolean
           hydration_reminders_enabled?: boolean
           motivational_enabled?: boolean
+          experiment_reminders_enabled?: boolean
           max_notifications_per_day?: number
           min_time_between_notifications_minutes?: number
           preferred_morning_time?: string | null

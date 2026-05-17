@@ -207,7 +207,7 @@ export async function POST(request: NextRequest) {
 
       // Award XP for food logging
       try {
-        const { data: xpData, error: xpError } = await supabase.rpc('award_xp', {
+        const { data: xpData, error: xpError } = await (supabase as any).rpc('award_xp', {
           p_user_id: user.id,
           p_amount: 5,
           p_action_type: 'food_log',
@@ -216,7 +216,7 @@ export async function POST(request: NextRequest) {
         });
         if (!xpError && xpData) {
           // award_xp returns a single JSONB object (not array)
-          const xp = typeof xpData === 'object' && !Array.isArray(xpData) ? xpData : xpData?.[0];
+          const xp: any = typeof xpData === 'object' && !Array.isArray(xpData) ? xpData : xpData?.[0];
           return NextResponse.json({
             entry: data,
             xp: {

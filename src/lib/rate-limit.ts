@@ -388,7 +388,10 @@ export function getClientIp(request: NextRequest): string {
 /**
  * Create a rate limit key from request (IP-based)
  */
-export function createRateLimitKey(request: NextRequest, prefix: string = 'auth'): string {
+export function createRateLimitKey(request: NextRequest | string, prefix: string = 'auth'): string {
+  if (typeof request === 'string') {
+    return `${prefix}:${request}`
+  }
   const ip = getClientIp(request)
   return `${prefix}:${ip}`
 }

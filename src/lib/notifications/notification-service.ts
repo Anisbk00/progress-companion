@@ -38,7 +38,7 @@ export class NotificationService {
     const supabase = await createClient();
 
     const { data, error } = await supabase
-      .from('notifications')
+      .from('notifications' as any)
       .insert({
         user_id: userId,
         type: notification.type,
@@ -61,7 +61,7 @@ export class NotificationService {
       throw error;
     }
 
-    return data as Notification;
+    return data as unknown as Notification;
   }
 
   /**

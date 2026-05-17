@@ -658,7 +658,7 @@ export async function GET(req: NextRequest) {
     const { data: up } = await supabase.from('user_profiles').select('*').eq('user_id', user.id).single()
 
     const [goalsRes, weightsRes, bfRes, mmRes, measRes, workoutsRes, allWRes, foodRes, hydRes, stepsRes, sleepRes, targetsRes, suppRes] = await Promise.all([
-      supabase.from('goals').select('*').eq('user_id', user.id).eq('is_active', true),
+      supabase.from('goals' as any).select('*').eq('user_id', user.id).eq('is_active', true),
       supabase.from('weight_logs').select('*').eq('user_id', user.id).order('date', { ascending: false }).limit(60),
       supabase.from('body_fat_logs').select('*').eq('user_id', user.id).order('date', { ascending: false }).limit(30),
       supabase.from('muscle_mass_logs').select('*').eq('user_id', user.id).order('date', { ascending: false }).limit(10),
@@ -670,7 +670,7 @@ export async function GET(req: NextRequest) {
       supabase.from('step_logs').select('*').eq('user_id', user.id).gte('date', new Date(Date.now() - 30 * 86400000).toISOString()).order('date', { ascending: false }).limit(30),
       supabase.from('sleep_logs').select('*').eq('user_id', user.id).order('date', { ascending: false }).limit(30),
       supabase.from('daily_targets').select('*').eq('user_id', user.id).single(),
-      supabase.from('supplements').select('*').eq('user_id', user.id).eq('is_active', true),
+      supabase.from('supplements' as any).select('*').eq('user_id', user.id).eq('is_active', true),
     ])
 
     const weights = weightsRes.data || []
@@ -718,9 +718,9 @@ export async function GET(req: NextRequest) {
     const latestBF = bodyFats[0] || null
     const latestMM = muscleMasses[0] || null
     const oldestWeight = weights[weights.length - 1] || null
-    const weightChange = latestWeight && oldestWeight ? (latestWeight.value - oldestWeight.value).toFixed(1) : null
+    const weightChange = latestWeight && oldestWeight ? ((latestWeight as any).value - (oldestWeight as any).value).toFixed(1) : null
 
-    const bmi = (() => { const w = latestWeight?.value; const h = up?.height_cm; if (!w || !h) return null; return (w / ((h / 100) ** 2)).toFixed(1) })()
+    const bmi = (() => { const w = (latestWeight as any)?.value; const h = (up as any)?.height_cm; if (!w || !h) return null; return (w / ((h / 100) ** 2)).toFixed(1) })()
 
     const pdfBytes = await buildPdf({ p, up, activeGoals: goalsRes.data || [], weights, bodyFats, muscleMasses, measurements, recentWorkoutsTyped, allWorkoutsTyped, recentFood, hydration, steps, sleep, dailyTargets, supplements, latestWeight, latestBF, latestMM, oldestWeight, weightChange, bmi, totalWorkoutDuration, totalWorkoutCalories, totalVolume, totalReps, avgHeartRate, activityBreakdown, currentStreak, workouts90d, totalCal90d, avgCalories, avgProtein, avgCarbs, avgFat, avgHydration, safeAvgSteps, avgSleepDuration, avgSleepScore, measurementGroups }, user)
 

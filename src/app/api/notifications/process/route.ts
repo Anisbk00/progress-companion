@@ -345,11 +345,13 @@ async function processNotification(
   }
 
   // Get user preferences for quiet hours and per-type check
-  const { data: preferences } = await supabase
-    .from('notification_preferences')
-    .select('quiet_hours_start, quiet_hours_end, timezone, notifications_enabled, workout_reminders_enabled, meal_reminders_enabled, streak_protection_enabled, achievements_enabled, coach_insights_enabled, daily_summary_enabled, hydration_reminders_enabled, motivational_enabled, experiment_reminders_enabled')
+  const { data } = await supabase
+    .from('notification_preferences' as any)
+    .select('quiet_hours_start, quiet_hours_end, timezone, notifications_enabled, workout_reminders_enabled, meal_reminders_enabled, streak_protection_enabled, achievements_enabled, coach_insights_enabled, daily_summary_enabled, hydration_reminders_enabled, motivational_enabled, experiment_reminders_enabled' as any)
     .eq('user_id', notification.user_id)
     .maybeSingle();
+
+  const preferences = data as any;
 
   // Check if notifications are globally disabled
   if (preferences && !preferences.notifications_enabled) {
@@ -514,10 +516,12 @@ export async function GET(request: Request) {
       const now = new Date();
       const todayStr = now.toISOString().split('T')[0];
 
-      const { data: activePrefs } = await supabase
-        .from('notification_preferences')
-        .select('user_id, timezone, notifications_enabled, workout_reminders_enabled, meal_reminders_enabled, streak_protection_enabled, daily_summary_enabled, hydration_reminders_enabled, motivational_enabled, experiment_reminders_enabled, max_notifications_per_day, preferred_morning_time, quiet_hours_start, quiet_hours_end')
+      const { data } = await supabase
+        .from('notification_preferences' as any)
+        .select('user_id, timezone, notifications_enabled, workout_reminders_enabled, meal_reminders_enabled, streak_protection_enabled, daily_summary_enabled, hydration_reminders_enabled, motivational_enabled, experiment_reminders_enabled, max_notifications_per_day, preferred_morning_time, quiet_hours_start, quiet_hours_end' as any)
         .eq('notifications_enabled', true);
+
+      const activePrefs = (data || []) as any[];
 
       if (activePrefs?.length) {
         for (const prefs of activePrefs) {
@@ -599,11 +603,11 @@ export async function GET(request: Request) {
             if (hasActiveExperiment) {
               // Resolve locale for translated notification
               const { data: userSettings } = await supabase
-                .from('user_settings')
+                .from('user_settings' as any)
                 .select('language')
                 .eq('user_id', prefs.user_id)
                 .maybeSingle();
-              const locale = userSettings?.language || 'en';
+              const locale = (userSettings as any)?.language || 'en';
               const isFrench = locale === 'fr';
 
               upcomingSlots.push({

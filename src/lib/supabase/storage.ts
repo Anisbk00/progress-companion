@@ -173,7 +173,7 @@ export async function getSignedUrls(
     if (item.error) {
       errors.push(`${paths[index]}: ${item.error}`)
     } else {
-      urls.set(paths[index], item.signedUrl)
+      urls.set(paths[index], item.signedUrl as string)
     }
   })
 
@@ -274,7 +274,7 @@ export async function listUserFiles(
     return { files: [], error: error.message }
   }
   
-  return { files: data, error: null }
+  return { files: data as any, error: null }
 }
 
 /**

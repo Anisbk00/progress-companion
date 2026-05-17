@@ -298,20 +298,20 @@ export class UnifiedDataService {
       const client = this.getClient();
       if (!client) return null;
       
-      let query = client
-        .from(tableName)
-        .select('*' as any)
-        .eq('id' as any, id as any);
+      let query: any = client
+        .from(tableName as any)
+        .select('*')
+        .eq('id', id);
         
-      const skipUserId = (tableName === 'profiles' || tableName === 'user_settings' || tableName === 'global_foods' || tableName === 'supplements' || isCommunityTable(tableName));
+      const skipUserId = (tableName === 'profiles' || tableName === 'user_settings' || tableName === 'global_foods' || tableName === 'supplements' || isCommunityTable(tableName as string));
       
       if (!skipUserId) {
-        query = query.eq('user_id' as any, this.userId! as any);
+        query = query.eq('user_id', this.userId!);
       } else if (tableName === 'user_settings') {
         // For user_settings, the 'id' is the user_id
-        query = query.eq('id' as any, this.userId! as any);
+        query = query.eq('id', this.userId!);
       } else if (tableName === 'profiles') {
-        query = query.eq('id' as any, this.userId! as any);
+        query = query.eq('id', this.userId!);
       }
       
       const { data, error } = await query.maybeSingle();
@@ -359,19 +359,19 @@ export class UnifiedDataService {
         return await this.cache.getAll<TableRow<T>>(tableName as TableName);
       }
       
-      let query = client
-        .from(tableName)
-        .select((options?.columns || '*') as any);
+      let query: any = client
+        .from(tableName as any)
+        .select(options?.columns || '*');
         
-      const skipUserId = (tableName === 'profiles' || tableName === 'user_settings' || tableName === 'global_foods' || tableName === 'supplements' || isCommunityTable(tableName));
+      const skipUserId = (tableName === 'profiles' || tableName === 'user_settings' || tableName === 'global_foods' || tableName === 'supplements' || isCommunityTable(tableName as string));
       
       if (!skipUserId) {
-        query = query.eq('user_id' as any, this.userId! as any);
+        query = query.eq('user_id', this.userId!);
       } else if (tableName === 'user_settings') {
-        query = query.eq('id' as any, this.userId! as any);
+        query = query.eq('id', this.userId!);
       } else if (tableName === 'profiles') {
         // Typically profiles just use `id`
-        query = query.eq('id' as any, this.userId! as any);
+        query = query.eq('id', this.userId!);
       }
       
       // Apply filters
@@ -445,10 +445,10 @@ export class UnifiedDataService {
     // Create full record with required fields
     // FIX: Only add device_id / client_timestamp if the table actually has those columns.
     // PostgREST returns 400 for unknown keys in the request body.
-    const record = sanitizePayload(tableName, {
+    const record = sanitizePayload(String(tableName), {
       ...data,
       id,
-      ...(tableName !== 'profiles' && tableName !== 'user_settings' && tableName !== 'supplements' && !isCommunityTable(tableName) ? { user_id: this.userId! } : {}),
+      ...(tableName !== 'profiles' && tableName !== 'user_settings' && tableName !== 'supplements' && !isCommunityTable(tableName as string) ? { user_id: this.userId! } : {}),
       device_id: getDeviceId(),
       client_timestamp: now,
       created_at: now,
@@ -481,7 +481,7 @@ export class UnifiedDataService {
       if (client) {
         // P0 FIX: Use upsert instead of insert to handle conflicts atomically
         const { data: result, error } = await client
-          .from(tableName)
+          .from(tableName as any)
           .upsert(record, { 
             onConflict: 'id',
             ignoreDuplicates: false 
@@ -498,10 +498,10 @@ export class UnifiedDataService {
           if (errorCode === '23505' || statusCode === 409 || errorMessage.includes('duplicate') || errorMessage.includes('conflict')) {
             // Race condition - another client inserted the same record, or record already exists
             // This is SUCCESS from idempotency perspective
-            const { data: existing } = await client
+            const { data: existing } = await (client as any)
               .from(tableName)
-              .select('*' as any)
-              .eq('id' as any, id as any)
+              .select('*')
+              .eq('id', id)
               .maybeSingle();
             if (existing) {
               await this.cache.set(tableName as TableName, existing as any);
@@ -566,7 +566,7 @@ export class UnifiedDataService {
     
     // Merge updates
     // FIX: Sanitize to strip device_id / client_timestamp for tables that lack them
-    const updated = sanitizePayload(tableName, {
+    const updated = sanitizePayload(String(tableName), {
       ...existing,
       ...updates,
       updated_at: now,
@@ -608,19 +608,19 @@ export class UnifiedDataService {
       const client = this.getClient();
       if (client) {
         // FIX: Sanitize PATCH body — strip device_id / client_timestamp for tables that lack them
-        const patchBody = sanitizePayload(tableName, {
+        const patchBody = sanitizePayload(String(tableName), {
           ...updates,
           updated_at: now,
           client_timestamp: now,
           device_id: getDeviceId(),
         } as any);
-        let updateQuery = client
+        let updateQuery: any = (client as any)
           .from(tableName)
           .update(patchBody)
-          .eq('id' as any, id as any);
+          .eq('id', id);
           
-        if (tableName !== 'profiles' && tableName !== 'user_settings' && tableName !== 'global_foods' && tableName !== 'supplements' && !isCommunityTable(tableName)) {
-          updateQuery = updateQuery.eq('user_id' as any, this.userId! as any);
+        if (tableName !== 'profiles' && tableName !== 'user_settings' && tableName !== 'global_foods' && tableName !== 'supplements' && !isCommunityTable(tableName as string)) {
+          updateQuery = updateQuery.eq('user_id', this.userId!);
         }
         
         const { data: result, error } = await updateQuery.select().maybeSingle();
@@ -701,13 +701,13 @@ export class UnifiedDataService {
 
       const client = this.getClient();
       if (client) {
-        let deleteQuery = client
+        let deleteQuery: any = (client as any)
           .from(tableName)
           .delete()
-          .eq('id' as any, id as any);
+          .eq('id', id);
           
-        if (tableName !== 'profiles' && tableName !== 'user_settings' && tableName !== 'global_foods' && tableName !== 'supplements' && !isCommunityTable(tableName)) {
-          deleteQuery = deleteQuery.eq('user_id' as any, this.userId! as any);
+        if (tableName !== 'profiles' && tableName !== 'user_settings' && tableName !== 'global_foods' && tableName !== 'supplements' && !isCommunityTable(tableName as string)) {
+          deleteQuery = deleteQuery.eq('user_id', this.userId!);
         }
         
         const { error } = await deleteQuery;
@@ -806,8 +806,8 @@ export class UnifiedDataService {
               // between our existence check and insert
               // FIX: Sanitize payload — strip columns the target table doesn't have.
               const sanitizedInsertPayload = sanitizePayload(item.tableName, item.payload as Record<string, unknown>);
-              const upsertResult = await (client
-                .from(item.tableName) as any)
+              const upsertResult = await ((client) as any)
+                .from(item.tableName)
                 .upsert(sanitizedInsertPayload, { 
                   onConflict: 'id',
                   ignoreDuplicates: false // Update if exists
@@ -825,10 +825,10 @@ export class UnifiedDataService {
                 if (errorCode === '23505' || statusCode === 409 || errorMessage.includes('duplicate') || errorMessage.includes('conflict')) {
                   // Record already exists - this is SUCCESS from idempotency perspective
                   // Fetch the existing record to update local cache
-                  const { data: existing } = await client
+                  const { data: existing } = await (client as any)
                     .from(item.tableName)
-                    .select('*' as any)
-                    .eq('id' as any, item.recordId as any)
+                    .select('*')
+                    .eq('id', item.recordId)
                     .maybeSingle();
                   if (existing) {
                     await this.cache.set(item.tableName as TableName, existing);
@@ -856,13 +856,13 @@ export class UnifiedDataService {
               // This prevents 400 Bad Request when the sync queue carries device_id / client_timestamp
               // into tables (like goals) that lack those columns.
               const sanitizedPayload = sanitizePayload(item.tableName, item.payload as Record<string, unknown>);
-              let updateQuery = (client
-                .from(item.tableName) as any)
+              let updateQuery: any = ((client) as any)
+                .from(item.tableName)
                 .update(sanitizedPayload)
                 .eq('id', item.recordId);
                 
               if (item.tableName !== 'profiles' && item.tableName !== 'user_settings' && item.tableName !== 'global_foods' && item.tableName !== 'supplements' && !isCommunityTable(item.tableName)) {
-                updateQuery = updateQuery.eq('user_id' as any, this.userId! as any);
+                updateQuery = updateQuery.eq('user_id', this.userId!);
               }
               
               // Use maybeSingle() to avoid 406 error when no rows match (record may have been deleted)
@@ -881,13 +881,13 @@ export class UnifiedDataService {
                 result = { error: { message: 'Cannot delete temporary ID', code: 'TEMP_ID' } };
                 break;
               }
-              let deleteQuery = client
+              let deleteQuery: any = (client as any)
                 .from(item.tableName)
                 .delete()
-                .eq('id' as any, item.recordId as any);
+                .eq('id', item.recordId);
                 
               if (item.tableName !== 'profiles' && item.tableName !== 'user_settings' && item.tableName !== 'global_foods' && item.tableName !== 'supplements' && !isCommunityTable(item.tableName)) {
-                deleteQuery = deleteQuery.eq('user_id' as any, this.userId! as any);
+                deleteQuery = deleteQuery.eq('user_id', this.userId!);
               }
               
               result = await deleteQuery;
@@ -907,10 +907,10 @@ export class UnifiedDataService {
               (errorCode === '23505' || statusCode === 409 || errorMessage.includes('duplicate key') || errorMessage.includes('conflict'))
             ) {
               // Fetch the existing record to update local cache
-              const { data: existing } = await client
+              const { data: existing } = await (client as any)
                 .from(item.tableName)
-                .select('*' as any)
-                .eq('id' as any, item.recordId as any)
+                .select('*')
+                .eq('id', item.recordId)
                 .maybeSingle();
               if (existing) {
                 await this.cache.set(item.tableName as TableName, existing);
@@ -944,10 +944,10 @@ export class UnifiedDataService {
           
           if (errorStatus === 409 || errorMessage.includes('conflict') || errorMessage.includes('duplicate')) {
             // Fetch the existing record to update local cache
-            const { data: existing } = await client
+            const { data: existing } = await (client as any)
               .from(item.tableName)
-              .select('*' as any)
-              .eq('id' as any, item.recordId as any)
+              .select('*')
+              .eq('id', item.recordId)
               .maybeSingle();
             if (existing) {
               await this.cache.set(item.tableName as TableName, existing);
@@ -976,16 +976,16 @@ export class UnifiedDataService {
     const client = this.getClient();
     if (!client) return;
     
-    const { data: serverData } = await client
+    const { data: serverData } = await (client as any)
       .from(item.tableName)
-      .select('*' as any)
-      .eq('id' as any, item.recordId as any)
+      .select('*')
+      .eq('id', item.recordId)
       .single();
     
     if (serverData) {
       const resolution = resolveConflict(
         item.payload as SyncableEntity,
-        serverData as SyncableEntity,
+        serverData as unknown as SyncableEntity,
         'latest-timestamp'
       );
       
@@ -993,8 +993,8 @@ export class UnifiedDataService {
       
       // If resolution says use local, re-apply
       if (resolution.winner === 'local') {
-        await client
-          .from(item.tableName as any)
+        await (client as any)
+          .from(item.tableName)
           .upsert(resolution.data as any)
           .select()
           .single();

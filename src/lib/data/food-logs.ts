@@ -469,7 +469,7 @@ export async function getFoodLogsServer(
     throw error
   }
   
-  return data
+  return data as FoodLog[]
 }
 
 /**
@@ -496,7 +496,7 @@ export async function getFoodLogsByDateServer(
     throw error
   }
   
-  return data
+  return data as FoodLog[]
 }
 
 /**
@@ -568,7 +568,7 @@ export async function createFoodLogServer(
     throw new Error(`Database error: ${error.message} (Code: ${error.code})`);
   }
   
-  return data
+  return data as FoodLog
 }
 
 /**
@@ -596,7 +596,7 @@ export async function updateFoodLogServer(
     throw error
   }
   
-  return data
+  return data as FoodLog
 }
 
 /**

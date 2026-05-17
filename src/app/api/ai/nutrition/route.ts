@@ -30,7 +30,7 @@ export async function GET(request: NextRequest) {
 
     // Get user's nutrition data
     const [settingsResult, foodLogs, targetsResult] = await Promise.all([
-      supabase.from('user_settings').select('preferred_language, language').eq('user_id', user.id).single(),
+      supabase.from('user_settings' as any).select('preferred_language, language').eq('user_id', user.id).single(),
       supabase.from('food_logs')
         .select('id, food_name, calories, protein, carbs, fat, meal_type, logged_at')
         .eq('user_id', user.id)
@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
         .single(),
     ]);
 
-    const userLocale = (settingsResult.data?.preferred_language || settingsResult.data?.language || locale) as SupportedLocale;
+    const userLocale = ((settingsResult.data as any)?.preferred_language || (settingsResult.data as any)?.language || locale) as SupportedLocale;
 
     // Calculate daily totals
     const logs = foodLogs.data || [];
@@ -148,12 +148,12 @@ export async function POST(request: NextRequest) {
 
     // Get user's preferred language
     const { data: settings } = await supabase
-      .from('user_settings')
+      .from('user_settings' as any)
       .select('preferred_language, language')
       .eq('user_id', user.id)
       .single();
 
-    const userLocale = (settings?.preferred_language || settings?.language || locale) as SupportedLocale;
+    const userLocale = ((settings as any)?.preferred_language || (settings as any)?.language || locale) as SupportedLocale;
 
     // Generate meal recommendation
     const recommendation = await generateMealRecommendation(user.id, mealType, userLocale);

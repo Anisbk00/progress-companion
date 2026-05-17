@@ -381,7 +381,7 @@ export async function getWorkoutsServer(userId: string): Promise<Workout[]> {
     throw error
   }
   
-  return data
+  return data as Workout[]
 }
 
 /**
@@ -405,7 +405,7 @@ export async function getWorkoutByIdServer(
     throw error
   }
   
-  return data
+  return data as Workout | null
 }
 
 /**
@@ -431,7 +431,7 @@ export async function createWorkoutServer(
     throw error
   }
   
-  return data
+  return data as Workout
 }
 
 /**
@@ -459,7 +459,7 @@ export async function updateWorkoutServer(
     throw error
   }
   
-  return data
+  return data as Workout
 }
 
 /**
@@ -505,7 +505,7 @@ export async function getWorkoutsByDateRangeServer(
     throw error
   }
   
-  return data
+  return data as Workout[]
 }
 
 // ─── Types ─────────────────────────────────────────────────────────

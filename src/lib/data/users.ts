@@ -201,7 +201,7 @@ export async function getProfileServer(userId: string): Promise<Profile | null> 
     throw error
   }
   
-  return data
+  return data as Profile | null
 }
 
 /**
@@ -227,7 +227,7 @@ export async function updateProfileServer(
     throw error
   }
   
-  return data
+  return data as Profile
 }
 
 /**
@@ -247,7 +247,7 @@ export async function getUserSettingsServer(userId: string): Promise<UserSetting
     throw error
   }
   
-  return data
+  return data as UserSettings | null
 }
 
 /**
@@ -273,7 +273,7 @@ export async function updateUserSettingsServer(
     throw error
   }
   
-  return data
+  return data as UserSettings
 }
 
 // ─── Types ─────────────────────────────────────────────────────────

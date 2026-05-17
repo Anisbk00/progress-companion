@@ -772,31 +772,31 @@ async function handleTrigger(request: Request): Promise<NextResponse> {
         break;
       }
 
-      const tz = (prefs as UserPrefs).timezone || 'UTC';
+      const tz = (prefs as unknown as UserPrefs).timezone || 'UTC';
       const { hour, minute, dateStr } = getUserTimeParts(tz);
 
       evaluated++;
 
       // Skip if in quiet hours
-      if (isInQuietHours(prefs as UserPrefs, tz)) {
+      if (isInQuietHours(prefs as unknown as UserPrefs, tz)) {
         continue;
       }
 
       // Check daily cap
       const todayCount = await getTodayNotificationCount(supabase, prefs.user_id, dateStr);
-      const maxPerDay = (prefs as UserPrefs).max_notifications_per_day || 10;
+      const maxPerDay = (prefs as unknown as UserPrefs).max_notifications_per_day || 10;
       if (todayCount >= maxPerDay) {
         continue;
       }
 
       // Check min interval
-      const minInterval = (prefs as UserPrefs).min_time_between_notifications_minutes || 30;
+      const minInterval = (prefs as unknown as UserPrefs).min_time_between_notifications_minutes || 30;
       const tooSoon = await isWithinMinInterval(supabase, prefs.user_id, minInterval);
       if (tooSoon) {
         continue;
       }
 
-      const userPrefs = prefs as UserPrefs;
+      const userPrefs = prefs as unknown as UserPrefs;
 
       // Evaluate each trigger rule sequentially.
       // On first successful insert we move to the next user

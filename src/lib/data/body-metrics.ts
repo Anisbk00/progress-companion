@@ -411,7 +411,7 @@ export async function getBodyMetricsServer(
     throw error
   }
   
-  return data
+  return data as BodyMetric[]
 }
 
 /**
@@ -437,7 +437,7 @@ export async function getLatestMetricServer(
     throw error
   }
   
-  return data
+  return data as BodyMetric | null
 }
 
 /**
@@ -463,7 +463,7 @@ export async function createBodyMetricServer(
     throw error
   }
   
-  return data
+  return data as BodyMetric
 }
 
 /**
@@ -491,7 +491,7 @@ export async function updateBodyMetricServer(
     throw error
   }
   
-  return data
+  return data as BodyMetric
 }
 
 /**
@@ -536,7 +536,7 @@ export async function getBodyMetricsByDateRangeServer(
     throw error
   }
   
-  return data
+  return data as BodyMetric[]
 }
 
 // ─── Types ─────────────────────────────────────────────────────────

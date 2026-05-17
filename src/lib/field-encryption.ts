@@ -40,24 +40,24 @@ function getEncryptionKey(): Buffer {
       throw new Error('ENCRYPTION_KEY environment variable is required in production')
     }
     // Derive key using HKDF for proper key separation
-    _derivedKey = crypto.hkdfSync(
+    _derivedKey = Buffer.from(crypto.hkdfSync(
       'sha256',
       fallback || 'dev-only-key-do-not-use-in-production',
       'progress-companion-field-encryption',
       Buffer.alloc(0),
       KEY_LENGTH,
-    )
-    return _derivedKey
+    ))
+    return _derivedKey!
   }
 
-  _derivedKey = crypto.hkdfSync(
+  _derivedKey = Buffer.from(crypto.hkdfSync(
     'sha256',
     rawKey,
     'progress-companion-field-encryption',
     Buffer.alloc(0),
     KEY_LENGTH,
-  )
-  return _derivedKey
+  ))
+  return _derivedKey!
 }
 
 /**

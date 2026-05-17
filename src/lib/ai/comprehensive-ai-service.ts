@@ -360,9 +360,9 @@ async function buildUserContext(
     proteinAdherencePct,
     recentInsights: [],
     userState: {
-      fatigueScore: userStateResult.data?.fatigue_score || 0,
-      recoveryScore: userStateResult.data?.recovery_score || 0,
-      momentumScore: userStateResult.data?.momentum_score || 0,
+      fatigueScore: (userStateResult.data as any)?.fatigue_score || 0,
+      recoveryScore: (userStateResult.data as any)?.recovery_score || 0,
+      momentumScore: (userStateResult.data as any)?.momentum_score || 0,
     },
   };
 }
@@ -470,7 +470,7 @@ async function createRecommendation(
   locale: SupportedLocale = 'en'
 ): Promise<string> {
   const { data, error } = await supabase
-    .from('ai_recommendations')
+    .from('ai_recommendations' as any)
     .insert({
       user_id: userId,
       recommendation_type: recommendation.recommendation_type,
@@ -482,7 +482,7 @@ async function createRecommendation(
       related_data: recommendation.related_data,
       locale,
       source: 'iron_coach',
-    })
+    } as any)
     .select('id')
     .single();
   
@@ -490,7 +490,7 @@ async function createRecommendation(
     throw new Error('Failed to create recommendation');
   }
   
-  return data.id;
+  return (data as any).id;
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -516,7 +516,7 @@ async function createPlan(
   locale: SupportedLocale = 'en'
 ): Promise<string> {
   const { data, error } = await supabase
-    .from('ai_plans')
+    .from('ai_plans' as any)
     .insert({
       user_id: userId,
       plan_type: plan.plan_type,
@@ -528,7 +528,7 @@ async function createPlan(
       translations: plan.translations,
       locale,
       source: 'iron_coach',
-    })
+    } as any)
     .select('id')
     .single();
   
@@ -536,7 +536,7 @@ async function createPlan(
     throw new Error('Failed to create plan');
   }
   
-  return data.id;
+  return (data as any).id;
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -630,12 +630,12 @@ export async function generateIronCoachResponse(
   
   // Get user settings for language preference
   const { data: settings } = await supabase
-    .from('user_settings')
+    .from('user_settings' as any)
     .select('language, preferred_language')
     .eq('user_id', userId)
     .single();
   
-  const userLocale = (settings?.preferred_language || settings?.language || locale) as SupportedLocale;
+  const userLocale = ((settings as any)?.preferred_language || (settings as any)?.language || locale) as SupportedLocale;
   
   // Get or create conversation
   const convId = await getOrCreateConversation(supabase, userId, conversationId, userLocale);
@@ -717,12 +717,12 @@ export async function* generateStreamingIronCoachResponse(
   
   // Get user settings
   const { data: settings } = await supabase
-    .from('user_settings')
+    .from('user_settings' as any)
     .select('language, preferred_language')
     .eq('user_id', userId)
     .single();
   
-  const userLocale = (settings?.preferred_language || settings?.language || locale) as SupportedLocale;
+  const userLocale = ((settings as any)?.preferred_language || (settings as any)?.language || locale) as SupportedLocale;
   
   // Get or create conversation
   const convId = await getOrCreateConversation(supabase, userId, conversationId, userLocale);

@@ -839,7 +839,7 @@ export async function getDashboardStatsServer(userId: string): Promise<Dashboard
   let weightTrend: 'up' | 'down' | 'stable' | null = null
   
   if (latestWeight.data && previousWeight.data) {
-    weightChange = latestWeight.data.value - previousWeight.data.value
+    weightChange = (latestWeight.data as any).value - (previousWeight.data as any).value
     weightTrend = Math.abs(weightChange) < 0.1 ? 'stable' : weightChange > 0 ? 'up' : 'down'
   }
   
@@ -860,7 +860,7 @@ export async function getDashboardStatsServer(userId: string): Promise<Dashboard
       streak: 0, // Would need separate calculation
     },
     bodyMetrics: {
-      currentWeight: latestWeight.data?.value || null,
+      currentWeight: (latestWeight.data as any)?.value || null,
       weightChange,
       weightTrend,
     },
@@ -889,7 +889,7 @@ export async function getAIInsightsServer(userId: string): Promise<AIInsight[]> 
     throw error
   }
   
-  return data
+  return data as AIInsight[]
 }
 
 /**
@@ -908,5 +908,5 @@ export async function getGoalsServer(userId: string): Promise<Goal[]> {
     throw error
   }
   
-  return data
+  return data as Goal[]
 }

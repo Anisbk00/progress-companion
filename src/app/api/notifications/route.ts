@@ -148,11 +148,11 @@ async function buildNotificationContext(
     activeExperimentsRes,
   ] = await Promise.all([
     supabase.from('profiles').select('name').eq('id', userId).single(),
-    supabase.from('user_settings').select('language').eq('user_id', userId).maybeSingle(),
+    supabase.from('user_settings' as any).select('language').eq('user_id', userId).maybeSingle(),
     supabase.from('goals').select('goal_type, target_value').eq('user_id', userId).limit(10),
     supabase.from('food_logs').select('calories, protein, logged_at').eq('user_id', userId).gte('logged_at', todayStart).lte('logged_at', todayEnd),
     supabase.from('workouts').select('calories_burned, started_at, activity_type').eq('user_id', userId).gte('started_at', todayStart).lte('started_at', todayEnd),
-    supabase.from('measurements').select('value').eq('user_id', userId).eq('measurement_type', 'water').gte('captured_at', todayStart).lte('captured_at', todayEnd),
+    supabase.from('measurements' as any).select('value').eq('user_id', userId).eq('measurement_type', 'water').gte('captured_at', todayStart).lte('captured_at', todayEnd),
     NotificationService.getBehaviorProfile(userId),
     supabase.from('food_logs').select('logged_at').eq('user_id', userId).order('logged_at', { ascending: false }).limit(30),
     supabase.from('workouts').select('started_at, activity_type').eq('user_id', userId).order('started_at', { ascending: false }).limit(1).maybeSingle(),
@@ -224,7 +224,7 @@ async function buildNotificationContext(
   return {
     userId,
     userName: profile?.name || 'User',
-    locale: (settings?.language as Locale) || 'en',
+    locale: ((settings as any)?.language as Locale) || 'en',
     primaryGoal,
     targetCalories,
     targetProtein,
