@@ -1061,6 +1061,340 @@ export interface Database {
         }
       }
 
+      // ─── AI Feedback ──────────────────────────────────────────────
+      ai_feedback: {
+        Row: {
+          id: string
+          user_id: string
+          message_id: string | null
+          recommendation_id: string | null
+          feedback_type: string | null
+          rating: number | null
+          feedback_text: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          message_id?: string | null
+          recommendation_id?: string | null
+          feedback_type?: string | null
+          rating?: number | null
+          feedback_text?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          message_id?: string | null
+          recommendation_id?: string | null
+          feedback_type?: string | null
+          rating?: number | null
+          feedback_text?: string | null
+          created_at?: string
+        }
+      }
+
+      // ─── AI Training Signals ─────────────────────────────────────
+      ai_training_signals: {
+        Row: {
+          id: string
+          user_id: string
+          signal_type: string
+          signal_data: Json | null
+          strength: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          signal_type: string
+          signal_data?: Json | null
+          strength?: number
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          signal_type?: string
+          signal_data?: Json | null
+          strength?: number
+          created_at?: string
+        }
+      }
+
+      // ─── AI Recommendations ─────────────────────────────────────
+      ai_recommendations: {
+        Row: {
+          id: string
+          user_id: string
+          recommendation_type: string
+          title: string
+          description: string
+          reasoning: string | null
+          confidence: number
+          priority: number
+          status: string
+          source: string
+          related_data: Json
+          expires_at: string | null
+          created_at: string
+          updated_at: string
+          translations: Json
+          locale: string
+          outcome: string | null
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          recommendation_type: string
+          title: string
+          description: string
+          reasoning?: string | null
+          confidence?: number
+          priority?: number
+          status?: string
+          source?: string
+          related_data?: Json
+          expires_at?: string | null
+          created_at?: string
+          updated_at?: string
+          translations?: Json
+          locale?: string
+          outcome?: string | null
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          recommendation_type?: string
+          title?: string
+          description?: string
+          reasoning?: string | null
+          confidence?: number
+          priority?: number
+          status?: string
+          source?: string
+          related_data?: Json
+          expires_at?: string | null
+          created_at?: string
+          updated_at?: string
+          translations?: Json
+          locale?: string
+          outcome?: string | null
+        }
+      }
+
+      // ─── AI Messages ─────────────────────────────────────────────
+      ai_messages: {
+        Row: {
+          id: string
+          conversation_id: string
+          user_id: string | null
+          role: string
+          content: string
+          tokens: number | null
+          model: string | null
+          latency_ms: number | null
+          created_at: string
+          source: string | null
+          routing_reason: string | null
+          confidence: number | null
+          token_usage: Json | null
+          retrieval_metadata: Json | null
+          locale: string
+          translations: Json
+        }
+        Insert: {
+          id?: string
+          conversation_id: string
+          user_id?: string | null
+          role: string
+          content: string
+          tokens?: number | null
+          model?: string | null
+          latency_ms?: number | null
+          created_at?: string
+          source?: string | null
+          routing_reason?: string | null
+          confidence?: number | null
+          token_usage?: Json | null
+          retrieval_metadata?: Json | null
+          locale?: string
+          translations?: Json
+        }
+        Update: {
+          id?: string
+          conversation_id?: string
+          user_id?: string | null
+          role?: string
+          content?: string
+          tokens?: number | null
+          model?: string | null
+          latency_ms?: number | null
+          created_at?: string
+          source?: string | null
+          routing_reason?: string | null
+          confidence?: number | null
+          token_usage?: Json | null
+          retrieval_metadata?: Json | null
+          locale?: string
+          translations?: Json
+        }
+      }
+
+      // ─── AI Conversations ──────────────────────────────────────
+      ai_conversations: {
+        Row: {
+          id: string
+          user_id: string
+          title: string | null
+          context: Json
+          last_message_at: string | null
+          created_at: string
+          updated_at: string
+          source_preference: string
+          last_source: string | null
+          summary: string | null
+          locale: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          title?: string | null
+          context?: Json
+          last_message_at?: string | null
+          created_at?: string
+          updated_at?: string
+          source_preference?: string
+          last_source?: string | null
+          summary?: string | null
+          locale?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          title?: string | null
+          context?: Json
+          last_message_at?: string | null
+          created_at?: string
+          updated_at?: string
+          source_preference?: string
+          last_source?: string | null
+          summary?: string | null
+          locale?: string
+        }
+      }
+
+      // ─── AI Memory ───────────────────────────────────────────────
+      ai_memory: {
+        Row: {
+          id: string
+          user_id: string
+          memory_key: string | null
+          memory_value: Json
+          confidence: number
+          source: string | null
+          last_used_at: string | null
+          created_at: string
+          updated_at: string
+          locale: string | null
+          memory_type: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          memory_key?: string | null
+          memory_value?: Json
+          confidence?: number
+          source?: string | null
+          last_used_at?: string | null
+          created_at?: string
+          updated_at?: string
+          locale?: string | null
+          memory_type?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          memory_key?: string | null
+          memory_value?: Json
+          confidence?: number
+          source?: string | null
+          last_used_at?: string | null
+          created_at?: string
+          updated_at?: string
+          locale?: string | null
+          memory_type?: string
+        }
+      }
+
+      // ─── AI Plans ────────────────────────────────────────────────
+      ai_plans: {
+        Row: {
+          id: string
+          user_id: string
+          plan_type: string
+          title: string | null
+          content: Json
+          confidence: number
+          active: boolean
+          created_by: string
+          created_at: string
+          updated_at: string
+          status: string
+          source: string | null
+          plan_json: Json | null
+          rationale: string | null
+          valid_from: string | null
+          valid_to: string | null
+          translations: Json
+          locale: string
+          version: number
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          plan_type: string
+          title?: string | null
+          content?: Json
+          confidence?: number
+          active?: boolean
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+          status?: string
+          source?: string | null
+          plan_json?: Json | null
+          rationale?: string | null
+          valid_from?: string | null
+          valid_to?: string | null
+          translations?: Json
+          locale?: string
+          version?: number
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          plan_type?: string
+          title?: string | null
+          content?: Json
+          confidence?: number
+          active?: boolean
+          created_by?: string
+          created_at?: string
+          updated_at?: string
+          status?: string
+          source?: string | null
+          plan_json?: Json | null
+          rationale?: string | null
+          valid_from?: string | null
+          valid_to?: string | null
+          translations?: Json
+          locale?: string
+          version?: number
+        }
+      }
+
       // ─── Goals ────────────────────────────────────────────────────
       goals: {
         Row: {
