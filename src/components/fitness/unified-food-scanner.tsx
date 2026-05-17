@@ -10,7 +10,8 @@
 "use client";
 
 import * as React from "react";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Scan,
@@ -153,9 +154,15 @@ export function UnifiedFoodScanner({
     handleClose();
   }, [onPhotoScan, handleClose]);
 
-  if (!open) return null;
+  // Portal target — escapes parent CSS transforms (e.g. .tab-panel) that break position:fixed
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    setPortalTarget(document.body);
+  }, []);
 
-  return (
+  if (!open || !portalTarget) return null;
+
+  return createPortal(
     <AnimatePresence>
       {mode === 'menu' && (
         <ScannerMenu
@@ -172,7 +179,8 @@ export function UnifiedFoodScanner({
           onManualAdd={onManualAdd}
         />
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    portalTarget
   );
 }
 
