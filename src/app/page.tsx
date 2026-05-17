@@ -1529,12 +1529,12 @@ function ProgressCompanionHome() {
       {/* Hidden during workout tracking or food scanning */}
       {!isWorkoutTracking && !isInsideCommunity && !isFoodScanning && (
         <nav
-          className="fixed bottom-4 left-3 right-3 z-40 flex justify-center"
+          className="fixed bottom-0 left-0 right-0 z-40"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           role="navigation"
           aria-label="Main navigation"
         >
-          <div className="flex items-center gap-1 px-2 py-1.5 rounded-2xl bg-background/80 backdrop-blur-xl border border-border/50 shadow-lg shadow-black/10">
+          <div className="flex items-center justify-around gap-2 px-3 py-2 bg-background/80 backdrop-blur-xl border-t border-border/50">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -1547,15 +1547,15 @@ function ProgressCompanionHome() {
                   aria-current={isActive ? "page" : undefined}
                   tabIndex={isActive ? 0 : -1}
                   className={cn(
-                    "relative flex flex-col items-center justify-center min-w-[48px] min-h-[48px] rounded-xl transition-all duration-200 btn-press",
+                    "relative flex flex-col items-center justify-center flex-1 py-2 rounded-2xl transition-all duration-200 btn-press",
                     isActive
-                      ? "bg-emerald-500/15 text-emerald-500 shadow-sm shadow-emerald-500/10"
+                      ? "bg-emerald-500/15 text-emerald-500"
                       : "text-muted-foreground/60 hover:text-muted-foreground"
                   )}
                 >
-                  <Icon className="w-5 h-5" strokeWidth={isActive ? 2.5 : 1.5} />
+                  <Icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 1.5} />
                   <span className={cn(
-                    "text-[10px] mt-0.5 font-medium leading-tight",
+                    "text-[11px] mt-1 font-medium",
                     isActive ? "opacity-100" : "opacity-60"
                   )}>{tab.label}</span>
                 </button>
