@@ -128,6 +128,7 @@ export function FoodPhotoScanner({
   const [selectedMeal, setSelectedMeal] = useState<MealType | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [customServing, setCustomServing] = useState<number | null>(null);
+  const servingEditRef = useRef<string | null>(null);
 
   const { t } = useLocale();
   const mealLabel = (key: string) => {
@@ -756,14 +757,26 @@ export function FoodPhotoScanner({
                       <input
                         type="text"
                         inputMode="decimal"
-                        value={customServing !== null ? customServing : analyzedFood!.servingSize}
+                        value={servingEditRef.current !== null ? servingEditRef.current : (customServing ?? analyzedFood!.servingSize)}
                         onChange={(e) => {
+                          servingEditRef.current = e.target.value;
                           const val = parseFloat(e.target.value);
                           if (!isNaN(val) && val > 0) {
                             setCustomServing(val);
                           }
                         }}
-                        onFocus={(e) => setTimeout(() => e.target.select(), 0)}
+                        onFocus={(e) => {
+                          const current = customServing ?? analyzedFood!.servingSize;
+                          servingEditRef.current = String(current);
+                          setTimeout(() => e.target.select(), 0);
+                        }}
+                        onBlur={() => {
+                          const val = parseFloat(servingEditRef.current ?? '');
+                          if (isNaN(val) || val <= 0) {
+                            setCustomServing(null); // revert to AI default
+                          }
+                          servingEditRef.current = null;
+                        }}
                         className="w-20 text-right bg-background border border-border rounded-lg px-2 py-1 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500/50"
                       />
                       <span className="text-sm font-medium text-muted-foreground">{analyzedFood!.servingUnit}</span>
