@@ -462,20 +462,24 @@ function ProgressCompanionHome() {
     // Check on mount
     checkTrackingState();
     
-    // Listen for storage changes (from same or other tabs)
+    // Listen for storage changes (from other tabs)
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === 'workout-tracking') {
         checkTrackingState();
       }
     };
     
-    // Also poll periodically for same-tab changes (localStorage events don't fire in same tab)
-    const interval = setInterval(checkTrackingState, 1000);
+    // Listen for custom event (same-tab — avoids 1-second polling)
+    const handleCustomEvent = (e: Event) => {
+      const detail = (e as CustomEvent<{ active: boolean }>).detail;
+      setIsWorkoutTracking(detail.active);
+    };
     
     window.addEventListener('storage', handleStorageChange);
+    window.addEventListener('workout-tracking-changed', handleCustomEvent);
     return () => {
       window.removeEventListener('storage', handleStorageChange);
-      clearInterval(interval);
+      window.removeEventListener('workout-tracking-changed', handleCustomEvent);
     };
   }, []);
   

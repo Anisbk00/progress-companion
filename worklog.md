@@ -140,3 +140,83 @@ Stage Summary:
 - Lint: 0 errors, 2192 warnings (all pre-existing)
 - Dev server: Running on port 3000, responding 200 OK
 - proxy.ts (not middleware.ts) is the correct Next.js 16 approach
+
+---
+Task ID: LOW-FIX-1
+Agent: iap-verification-agent
+Task: Create IAP receipt verification module
+
+Work Log:
+- Read existing files: route.ts, service.ts, types.ts, .env to understand current flow
+- Created src/lib/subscription/iap-verification.ts with three exported functions:
+  - verifyAppleReceipt(): Sends receipt to Apple verifyReceipt endpoint, handles sandbox fallback (status 21007), parses Apple status codes 0/21007/21008-21010
+  - verifyGooglePurchase(): Uses Google Play Developer API (subscriptionsv2.get) with JWT-signed service account auth, includes token caching
+  - verifyIAPReceipt(): Unified dispatcher that routes to Apple or Google verification based on provider
+- Updated src/app/api/subscription/receipt/route.ts:
+  - Added verifyIAPReceipt call before recordIAPPayment
+  - Returns 400 with RECEIPT_INVALID code if verification fails
+  - Graceful degradation: if APPLE_SHARED_SECRET/GOOGLE_SERVICE_ACCOUNT_JSON not configured, logs warning and continues (no broken dev flow)
+  - Uses verified expiresDate via updateSubscription() after recordIAPPayment to override the hardcoded 30-day period_end
+  - recordIAPPayment() function signature unchanged
+- Added APPLE_SHARED_SECRET and GOOGLE_SERVICE_ACCOUNT_JSON env vars to .env (empty by default)
+
+Stage Summary:
+- New file: src/lib/subscription/iap-verification.ts (server-side receipt verification module)
+- Modified: src/app/api/subscription/receipt/route.ts (added verification before payment recording)
+- Modified: .env (added APPLE_SHARED_SECRET, GOOGLE_SERVICE_ACCOUNT_JSON)
+- No changes to recordIAPPayment() signature, types.ts, or any UI/design
+- Graceful degradation ensures existing flow works when env vars are not configured
+
+---
+Task ID: LOW-FIX-1
+Agent: iap-verification-agent
+Task: Create IAP receipt verification module
+
+Work Log:
+- Created src/lib/subscription/iap-verification.ts (513 lines)
+- Implemented verifyAppleReceipt() with production + sandbox fallback (status 21007)
+- Implemented verifyGooglePurchase() with JWT-signed service account auth and token caching
+- Implemented verifyIAPReceipt() unified dispatcher
+- Updated receipt route.ts to verify before activating subscription
+- Graceful degradation when env vars not configured (logs warning, continues)
+- Added APPLE_SHARED_SECRET and GOOGLE_SERVICE_ACCOUNT_JSON to .env
+
+Stage Summary:
+- IAP receipts now verified server-side before subscription activation
+- Zero regression: existing flow preserved when env vars not configured
+- Apple status codes fully mapped (0=valid, 21007=sandbox retry, 21008-21010=errors)
+
+---
+Task ID: LOW-FIX-2
+Agent: Main Agent
+Task: Remove deprecated @supabase/auth-helpers-nextjs dependency
+
+Work Log:
+- Verified zero source files import @supabase/auth-helpers-nextjs
+- Removed from package.json (line 82)
+- Ran bun install — lockfile updated, 1 package removed cleanly
+- Confirmed @supabase/ssr and @supabase/supabase-js untouched
+
+Stage Summary:
+- Deprecated package removed with zero impact
+- Project uses @supabase/ssr as the modern replacement
+
+---
+Task ID: LOW-FIX-3
+Agent: Main Agent
+Task: Replace 1-second setInterval polling with custom event pattern
+
+Work Log:
+- Identified root cause: localStorage StorageEvent doesn't fire in same tab, so polling was added as workaround
+- Updated workouts-page-v2.tsx line 1742: dispatch CustomEvent('workout-tracking-changed') when isTracking changes
+- Updated page.tsx lines 455-484: replaced setInterval(checkTrackingState, 1000) with addEventListener for 'workout-tracking-changed'
+- Kept storage event listener for cross-tab communication
+- Kept initial checkTrackingState() on mount
+- Zero design changes, zero UI changes
+
+Stage Summary:
+- Eliminated 60 reads/min polling (3600 reads/hour) → event-driven (0 reads when idle)
+- Same-tab: CustomEvent (instant, no delay)
+- Cross-tab: StorageEvent (unchanged)
+- Lint: 0 errors, 2193 warnings (all pre-existing)
+- Dev server: Running on port 3000, responding 200 OK

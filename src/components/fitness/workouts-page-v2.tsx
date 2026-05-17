@@ -1735,8 +1735,11 @@ export function WorkoutsPage() {
   } = useGPSTracking(latestWeight?.value || 70) as any;
   
   // Sync tracking state to localStorage for main page navigation lock
+  // Also dispatch a custom event so same-tab listeners detect the change
+  // without needing polling (StorageEvent only fires in other tabs)
   useEffect(() => {
     localStorage.setItem('workout-tracking', isTracking ? 'true' : 'false');
+    window.dispatchEvent(new CustomEvent('workout-tracking-changed', { detail: { active: isTracking } }));
   }, [isTracking]);
 
   const {

@@ -5,8 +5,8 @@
  *
  * Body: { provider: 'apple' | 'google', receipt: string, transactionId?: string }
  *
- * For now, stores the receipt data and marks the subscription as active.
- * Full receipt verification with Apple/Google APIs can be added later.
+ * Verifies receipts server-side with Apple/Google APIs before processing.
+ * Falls back to trusting client data when verification env vars are not configured.
  *
  * Records the payment in the payments table.
  *
@@ -21,7 +21,8 @@ import {
   DISTRIBUTED_RATE_LIMITS,
   getClientIp,
 } from '@/lib/distributed-rate-limit'
-import { recordIAPPayment } from '@/lib/subscription/service'
+import { recordIAPPayment, updateSubscription } from '@/lib/subscription/service'
+import { verifyIAPReceipt } from '@/lib/subscription/iap-verification'
 
 // ═══════════════════════════════════════════════════════════════
 // Validation
@@ -79,11 +80,38 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    // ─── Verify Receipt with Apple/Google Servers ────────────────
+    let verifiedExpiresDate: string | undefined
+    const verificationResult = await verifyIAPReceipt(
+      body.provider,
+      body.receipt,
+      body.transactionId
+    )
+
+    if (verificationResult.error &&
+        (verificationResult.error.includes('not configured'))) {
+      // Graceful degradation: env vars not set, log warning but continue
+      // so development flow is not broken.
+      console.warn(
+        `[IAP] Receipt verification skipped for ${body.provider}: ${verificationResult.error}. ` +
+        'Configure APPLE_SHARED_SECRET / GOOGLE_SERVICE_ACCOUNT_JSON to enable verification.'
+      )
+    } else if (!verificationResult.verified) {
+      // Verification was attempted and failed — reject the receipt
+      return NextResponse.json(
+        {
+          error: verificationResult.error ?? 'Receipt verification failed',
+          code: 'RECEIPT_INVALID',
+        },
+        { status: 400 }
+      )
+    } else {
+      // Verification succeeded — use the verified data
+      verifiedExpiresDate = verificationResult.expiresDate
+    }
+
     // ─── Record IAP Payment & Activate Subscription ────────────────
-    // NOTE: Full receipt verification with Apple/Google APIs should
-    // be implemented in production. For now, we trust the receipt
-    // data from the authenticated device and store it.
-    const subscription = await recordIAPPayment(
+    let subscription = await recordIAPPayment(
       user.id,
       body.provider,
       body.receipt,
@@ -98,9 +126,13 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    // NOTE: Server-side receipt verification should be implemented before
-    // processing high-value transactions at scale. Current implementation
-    // trusts the authenticated device's receipt data.
+    // If verification provided a real expiry date, update the subscription
+    // period_end instead of using the hardcoded 30-day default from recordIAPPayment.
+    if (verifiedExpiresDate) {
+      subscription = await updateSubscription(user.id, {
+        current_period_end: verifiedExpiresDate,
+      })
+    }
 
     return NextResponse.json({
       success: true,
