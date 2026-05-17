@@ -160,11 +160,12 @@ export function ScannedFoodQuickAdd({
 
   const handleQuantityChange = (delta: number) => {
     setQuantity(prev => Math.max(1, prev + delta));
+    setCustomQuantity('');
   };
 
   const handleCustomQuantity = (value: string) => {
     setCustomQuantity(value);
-    const parsed = parseInt(value, 10);
+    const parsed = parseFloat(value);
     if (!isNaN(parsed) && parsed > 0) {
       setQuantity(parsed);
     }
@@ -341,11 +342,17 @@ export function ScannedFoodQuickAdd({
                 </Button>
 
                 <Input
-                  type="number"
+                  type="text"
+                  inputMode="decimal"
                   value={customQuantity || quantity}
                   onChange={e => handleCustomQuantity(e.target.value)}
+                  onFocus={(e) => {
+                    if (!customQuantity) {
+                      setCustomQuantity(String(quantity));
+                      setTimeout(() => e.target.select(), 0);
+                    }
+                  }}
                   className="flex-1 h-12 text-center text-lg font-semibold rounded-xl"
-                  min={1}
                 />
 
                 <Button
@@ -365,7 +372,7 @@ export function ScannedFoodQuickAdd({
                     key={amt}
                     variant={quantity === amt ? "default" : "outline"}
                     size="sm"
-                    onClick={() => setQuantity(amt)}
+                    onClick={() => { setQuantity(amt); setCustomQuantity(''); }}
                     className={cn(
                       "flex-1 rounded-lg",
                       quantity === amt && "bg-emerald-500 hover:bg-emerald-600"

@@ -128,6 +128,7 @@ export function FoodPhotoScanner({
   const [selectedMeal, setSelectedMeal] = useState<MealType | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [customServing, setCustomServing] = useState<number | null>(null);
+  const [servingInputValue, setServingInputValue] = useState<string>('');
 
   const { t } = useLocale();
   const mealLabel = (key: string) => {
@@ -179,6 +180,7 @@ export function FoodPhotoScanner({
       setError(null);
       setSelectedMeal(null);
       setCustomServing(null);
+      setServingInputValue('');
     }
   }, [open]);
 
@@ -423,6 +425,7 @@ export function FoodPhotoScanner({
     setError(null);
     setSelectedMeal(null);
     setCustomServing(null);
+    setServingInputValue('');
     setCameraKey(prev => prev + 1);
     setStatus("camera");
   }, [stopCamera, cameraGuard]);
@@ -471,6 +474,7 @@ export function FoodPhotoScanner({
     const granted = await cameraGuard.request();
     if (!granted) return; // Permission dialog will keep showing
     setCustomServing(null);
+    setServingInputValue('');
     setCameraKey(prev => prev + 1);
     setStatus("camera");
   }, [cameraGuard]);
@@ -753,17 +757,28 @@ export function FoodPhotoScanner({
                     <span className="text-sm text-muted-foreground shrink-0">{t('scanner.servingSize')}</span>
                     <div className="flex items-center gap-2">
                       <input
-                        type="number"
+                        type="text"
                         inputMode="decimal"
-                        min={1}
-                        value={customServing !== null ? customServing : analyzedFood!.servingSize}
+                        value={servingInputValue || (customServing !== null ? customServing : analyzedFood!.servingSize)}
                         onChange={(e) => {
-                          const val = parseFloat(e.target.value);
+                          const raw = e.target.value;
+                          setServingInputValue(raw);
+                          const val = parseFloat(raw);
                           if (!isNaN(val) && val > 0) {
                             setCustomServing(val);
-                          } else if (e.target.value === '') {
-                            setCustomServing(null);
+                          } else {
+                            setCustomServing(raw === '' ? null : customServing);
                           }
+                        }}
+                        onFocus={(e) => {
+                          if (!servingInputValue) {
+                            const current = customServing !== null ? customServing : analyzedFood!.servingSize;
+                            setServingInputValue(String(current));
+                            setTimeout(() => e.target.select(), 0);
+                          }
+                        }}
+                        onBlur={() => {
+                          if (servingInputValue === '') setServingInputValue('');
                         }}
                         className="w-20 text-right bg-background border border-border rounded-lg px-2 py-1 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500/50"
                       />
@@ -843,7 +858,7 @@ export function FoodPhotoScanner({
             >
               <Button
                 onClick={handleAddToMeal}
-                disabled={!selectedMeal || isAdding || isBlockedFood}
+                disabled={!selectedMeal || isAdding || isBlockedFood || effectiveServing <= 0}
                 className="w-full py-6 rounded-2xl bg-emerald-500 hover:bg-emerald-600 disabled:opacity-50"
               >
                 {isAdding ? (
