@@ -245,3 +245,23 @@ Stage Summary:
 - Zero logic changes, zero design changes, zero API behavior changes
 - All types derived from the actual live Supabase schema provided by the user
 - Pushed successfully to Anisbk00/progress-companion main branch
+
+---
+Task ID: hide-nav-during-scanning
+Agent: Main Agent
+Task: Hide bottom navigation bar when food scanner camera is active
+
+Work Log:
+- Analyzed architecture: bottom nav is inline in page.tsx (z-40), scanner is modal in FoodsPage (z-50)
+- Identified root cause: scanner menu/camera overlays the nav visually, but on Capacitor/mobile the nav can show through, and bottom controls have a 56px offset assuming nav is present
+- Applied fix following existing CustomEvent pattern (same as workout-tracking-changed):
+  - foods-page.tsx: Added useEffect dispatching 'food-scanner-state-changed' custom event when unifiedScannerOpen or photoScannerOpen changes
+  - page.tsx: Added isFoodScanning state + event listener, included in nav hide condition alongside isWorkoutTracking and isInsideCommunity
+  - food-photo-scanner.tsx: Removed 56px tab bar offset from bottom controls (was `calc(56px + 80px + env(...))` → now `calc(80px + env(...))`) since nav is hidden during scanning
+- Build verified: `npx next build` passes with zero errors
+
+Stage Summary:
+- Bottom nav now hides when food scanner (unified or legacy photo) is open
+- Camera controls repositioned correctly (no longer offset for non-existent tab bar)
+- Zero design changes, zero logic changes, zero API changes
+- Follows established CustomEvent pattern already used for workout tracking

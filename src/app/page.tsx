@@ -380,6 +380,7 @@ function ProgressCompanionHome() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
   const [isWorkoutTracking, setIsWorkoutTracking] = useState(false);
+  const [isFoodScanning, setIsFoodScanning] = useState(false);
   
   // ═══ Active Experiment State (Home Reminder) ═══
   const [activeExperiment, setActiveExperiment] = useState<ActiveExperiment | null>(null);
@@ -480,6 +481,18 @@ function ProgressCompanionHome() {
     return () => {
       window.removeEventListener('storage', handleStorageChange);
       window.removeEventListener('workout-tracking-changed', handleCustomEvent);
+    };
+  }, []);
+
+  // Listen for food scanner state changes from foods page
+  useEffect(() => {
+    const handleScannerEvent = (e: Event) => {
+      const detail = (e as CustomEvent<{ active: boolean }>).detail;
+      setIsFoodScanning(detail.active);
+    };
+    window.addEventListener('food-scanner-state-changed', handleScannerEvent);
+    return () => {
+      window.removeEventListener('food-scanner-state-changed', handleScannerEvent);
     };
   }, []);
   
@@ -1513,8 +1526,8 @@ function ProgressCompanionHome() {
 
       
       {/* ═══ iOS TAB BAR ═══ */}
-      {/* Hidden during workout tracking */}
-      {!isWorkoutTracking && !isInsideCommunity && (
+      {/* Hidden during workout tracking or food scanning */}
+      {!isWorkoutTracking && !isInsideCommunity && !isFoodScanning && (
         <nav
           className="fixed bottom-0 left-0 right-0 bg-background z-40"
           style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}

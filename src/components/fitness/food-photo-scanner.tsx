@@ -593,11 +593,11 @@ export function FoodPhotoScanner({
               </div>
             </div>
 
-            {/* Bottom controls — uses safe-area-inset-bottom + tab bar height to stay above the
-                system navigation bar and app tab bar on Android/iOS devices. */}
+            {/* Bottom controls — uses safe-area-inset-bottom to stay above the
+                system navigation bar on Android/iOS devices. Tab bar is hidden during scanning. */}
             <div
               className="absolute left-0 right-0 z-10 flex flex-col items-center pb-4"
-              style={{ bottom: 'calc(56px + 80px + env(safe-area-inset-bottom, 0px))' }}
+              style={{ bottom: 'calc(80px + env(safe-area-inset-bottom, 0px))' }}
             >
               <button
                 onClick={capturePhoto}

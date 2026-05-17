@@ -2212,6 +2212,12 @@ export function FoodsPage() {
     }
   }, [selectedFoodDate]);
 
+  // Dispatch custom event so page.tsx can hide the bottom nav during scanning
+  useEffect(() => {
+    const isScanning = unifiedScannerOpen || photoScannerOpen;
+    window.dispatchEvent(new CustomEvent('food-scanner-state-changed', { detail: { active: isScanning } }));
+  }, [unifiedScannerOpen, photoScannerOpen]);
+
   // Fetch supplement logs when date changes
   useEffect(() => {
     fetchSupplementLogs();
