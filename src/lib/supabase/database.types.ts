@@ -1062,6 +1062,8 @@ export interface Database {
           actions: Json | null
           expires_at: string | null
           model_version: string
+          translations: Json
+          locale: string
           created_at: string
           updated_at: string
         }
@@ -1077,6 +1079,8 @@ export interface Database {
           actions?: Json | null
           expires_at?: string | null
           model_version?: string
+          translations?: Json
+          locale?: string
           created_at?: string
           updated_at?: string
         }
@@ -1092,6 +1096,8 @@ export interface Database {
           actions?: Json | null
           expires_at?: string | null
           model_version?: string
+          translations?: Json
+          locale?: string
           created_at?: string
           updated_at?: string
         }
