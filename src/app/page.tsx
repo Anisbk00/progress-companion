@@ -1530,11 +1530,10 @@ function ProgressCompanionHome() {
       {!isWorkoutTracking && !isInsideCommunity && !isFoodScanning && (
         <nav
           className="fixed bottom-0 left-0 right-0 z-40"
-          style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
           role="navigation"
           aria-label="Main navigation"
         >
-          <div className="flex items-center justify-around gap-2 px-3 py-2 bg-background/80 backdrop-blur-xl border-t border-border/50">
+          <div className="flex items-center justify-around gap-2 px-3 py-1 bg-background/80 backdrop-blur-xl border-t border-border/50">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
