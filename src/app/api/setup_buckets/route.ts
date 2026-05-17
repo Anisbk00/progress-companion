@@ -13,11 +13,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/server';
 import { requireAuth } from '@/lib/supabase/server';
-
-// Admin emails for privileged operations - loaded from environment
-const ADMIN_EMAILS = new Set(
-  (process.env.ADMIN_EMAILS || '').split(',').map(e => e.toLowerCase().trim()).filter(Boolean)
-);
+import { isAdmin } from '@/lib/api-security';
 
 // ═══════════════════════════════════════════════════════════════
 // GET /api/setup_buckets
@@ -37,8 +33,7 @@ export async function GET(request: NextRequest) {
     }
 
     // SECURITY FIX: Verify admin role before allowing bucket modifications
-    const userEmail = user.email?.toLowerCase();
-    if (!userEmail || !ADMIN_EMAILS.has(userEmail)) {
+    if (!isAdmin(user.email)) {
       return NextResponse.json(
         { error: 'Admin access required' },
         { status: 403 }

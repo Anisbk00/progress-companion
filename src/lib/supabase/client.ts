@@ -34,8 +34,9 @@ export function getClient() {
   }
 
   // Use @supabase/ssr to ensure cookies are set for server-side auth
-  // Cast to any to allow all table names (30+ tables missing from type definitions)
-  client = createBrowserClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY) as any
+  // The Database type includes a catch-all index signature for undefined tables,
+  // so all table names are now accepted without `as any` casts.
+  client = createBrowserClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY)
 
   return client
 }

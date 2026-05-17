@@ -218,6 +218,7 @@ export function sanitizeUrl(url: string | null | undefined): string {
 // ═══════════════════════════════════════════════════════════════
 
 const CSRF_TOKEN_KEY = 'progress-companion-csrf-token';
+const CSRF_COOKIE_KEY = 'csrf-token';
 const CSRF_TOKEN_LENGTH = 32;
 
 /**
@@ -230,8 +231,37 @@ function generateRandomString(length: number): string {
 }
 
 /**
- * Get or create a CSRF token for the session
- * Tokens are stored in sessionStorage to persist across page refreshes
+ * Synchronize the CSRF token from sessionStorage into a cookie.
+ *
+ * The double-submit cookie pattern requires the same token to be present
+ * in both a cookie (read by the server) and a header (sent by the client).
+ * sessionStorage is NOT sent automatically with requests, so we must
+ * mirror the token into a cookie whenever it is generated or changes.
+ *
+ * Cookie attributes:
+ * - httpOnly: false  — the client must be able to read it for potential client-side validation
+ * - sameSite: lax    — prevents cross-site submission while allowing top-level navigations
+ * - secure: true     — only sent over HTTPS in production
+ * - path: /          — available on all routes
+ * - maxAge: 30 days  — matches session lifetime
+ */
+function syncCsrfCookie(token: string): void {
+  if (typeof document === 'undefined') return
+
+  const isProduction = window.location.protocol === 'https:'
+  document.cookie = [
+    `${CSRF_COOKIE_KEY}=${token}`,
+    `path=/`,
+    `sameSite=lax`,
+    isProduction ? 'secure' : '',
+    `max-age=${60 * 60 * 24 * 30}`, // 30 days
+  ].filter(Boolean).join('; ')
+}
+
+/**
+ * Get or create a CSRF token for the session.
+ * Tokens are stored in sessionStorage to persist across page refreshes,
+ * AND mirrored into a cookie for the double-submit pattern.
  */
 export function getCsrfToken(): string {
   if (typeof window === 'undefined') {
@@ -243,6 +273,19 @@ export function getCsrfToken(): string {
   if (!token || token.length !== CSRF_TOKEN_LENGTH * 2) {
     token = generateRandomString(CSRF_TOKEN_LENGTH);
     sessionStorage.setItem(CSRF_TOKEN_KEY, token);
+    syncCsrfCookie(token);
+  } else {
+    // Ensure the cookie is in sync with sessionStorage (may have been cleared
+    // by browser or a different tab)
+    const cookieValue = document.cookie
+      .split(';')
+      .map(c => c.trim())
+      .find(c => c.startsWith(`${CSRF_COOKIE_KEY}=`))
+      ?.split('=')[1]
+
+    if (cookieValue !== token) {
+      syncCsrfCookie(token)
+    }
   }
   
   return token;

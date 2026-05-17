@@ -25,9 +25,8 @@ import { getServiceRoleKey } from './server-config'
 export async function createServerClient() {
   const cookieStore = await cookies()
 
-  // Database generic is set but some tables (30+) are missing from the type definitions,
-  // causing `never` errors. We cast the return to `any` on the Supabase client
-  // to allow all table names while preserving auth type safety.
+  // The Database type includes a catch-all index signature for undefined tables,
+  // so all table names are now accepted without `as any` casts.
   return createSupabaseServerClient<Database>(
     SUPABASE_URL,
     SUPABASE_ANON_KEY,
@@ -49,7 +48,7 @@ export async function createServerClient() {
         },
       },
     }
-  ) as any
+  )
 }
 
 // Backward compatibility alias

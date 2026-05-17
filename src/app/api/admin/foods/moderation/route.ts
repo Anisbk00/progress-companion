@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/server';
 import { requireAuth } from '@/lib/supabase/server';
+import { isAdmin } from '@/lib/api-security';
 
 /**
  * Admin Moderation Queue for Food Disputes
@@ -10,28 +11,16 @@ import { requireAuth } from '@/lib/supabase/server';
  * SECURITY: Requires authentication and admin role
  */
 
-// Admin emails are defined in ADMIN_EMAILS environment variable.
-// Format: ADMIN_EMAILS=email1@example.com,email2@example.com
-// SECURITY: This must be configured in production. Empty set = no admin access.
-const ADMIN_EMAILS = new Set(
-  (process.env.ADMIN_EMAILS || '')
-    .split(',')
-    .map(e => e.toLowerCase().trim())
-    .filter(Boolean)
-);
-
 /**
- * Check if authenticated user has admin privileges
+ * Check if authenticated user has admin privileges.
+ * Uses the single source of truth from api-security.ts.
  */
 async function requireAdmin(request: NextRequest) {
   try {
-    // Warn if ADMIN_EMAILS not configured in production
-    
     const user = await requireAuth(request);
     
-    // Check if user email is in admin whitelist
-    const email = user.email?.toLowerCase();
-    if (!email || !ADMIN_EMAILS.has(email)) {
+    // Delegate to centralized admin check
+    if (!isAdmin(user.email)) {
       return { authorized: false, error: 'Admin access required' };
     }
     

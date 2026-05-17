@@ -15,9 +15,23 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
+/**
+ * Generic table type for tables not yet defined in the schema.
+ * Allows querying undefined tables while returning untyped data,
+ * preventing the need for `as any` casts on the Supabase client.
+ */
+type GenericTable = {
+  Row: Record<string, unknown>
+  Insert: Record<string, unknown>
+  Update: Record<string, unknown>
+}
+
 export interface Database {
   public: {
     Tables: {
+      // Catch-all: allows querying tables not yet defined in this type file.
+      // Tables defined below take precedence over this index signature.
+      [key: string]: GenericTable
       // ─── Users & Profiles ─────────────────────────────────────────
       profiles: {
         Row: {

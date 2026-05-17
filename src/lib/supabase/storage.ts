@@ -39,7 +39,7 @@ export async function uploadFile(
     cacheControl?: string
   }
 ): Promise<UploadResult> {
-  const supabase = getClient()! as any
+  const supabase = getClient()!
   
   // Get current user
   const { data: { user }, error: authError } = await supabase!.auth.getUser()
@@ -65,7 +65,7 @@ export async function uploadFile(
   }
   
   // Record file in database
-  await supabase!.from('user_files' as any).insert({
+  await supabase!.from('user_files').insert({
     user_id: user.id,
     bucket,
     path: data.path,
@@ -92,7 +92,7 @@ export async function getSignedUrl(
   path: string,
   expiresIn: number = 3600 // 1 hour default
 ): Promise<SignedUrlResult> {
-  const supabase = getClient()! as any
+  const supabase = getClient()!
 
   // FIX: Try getPublicUrl first for public buckets — createSignedUrl returns 400 on public buckets
   try {
@@ -139,7 +139,7 @@ export async function getSignedUrls(
   paths: string[],
   expiresIn: number = 3600
 ): Promise<{ urls: Map<string, string>; errors: string[] }> {
-  const supabase = getClient()! as any
+  const supabase = getClient()!
   const urls = new Map<string, string>()
   const errors: string[] = []
 
@@ -169,7 +169,7 @@ export async function getSignedUrls(
     return { urls, errors }
   }
 
-  data.forEach((item: any, index: any) => {
+  data.forEach((item: Record<string, unknown>, index: number) => {
     if (item.error) {
       errors.push(`${paths[index]}: ${item.error}`)
     } else {
@@ -188,7 +188,7 @@ export async function deleteFile(
   bucket: BucketName,
   path: string
 ): Promise<{ error: string | null }> {
-  const supabase = getClient()! as any
+  const supabase = getClient()!
   
   // Delete from storage
   const { error: storageError } = await supabase!.storage
@@ -201,7 +201,7 @@ export async function deleteFile(
   
   // Delete database record
   const { error: dbError } = await supabase!
-    .from('user_files' as any)
+    .from('user_files')
     .delete()
     .eq('bucket', bucket)
     .eq('path', path)
@@ -220,7 +220,7 @@ export async function deleteFiles(
   bucket: BucketName,
   paths: string[]
 ): Promise<{ errors: string[] }> {
-  const supabase = getClient()! as any
+  const supabase = getClient()!
   
   const { error: storageError } = await supabase!.storage
     .from(bucket)
@@ -231,7 +231,7 @@ export async function deleteFiles(
   }
   
   const { error: dbError } = await supabase!
-    .from('user_files' as any)
+    .from('user_files')
     .delete()
     .eq('bucket', bucket)
     .in('path', paths)
@@ -254,7 +254,7 @@ export async function listUserFiles(
     sortBy?: { column: string; order: 'asc' | 'desc' }
   }
 ): Promise<{ files: Array<{ name: string; id: string; size: number; created_at: string }>; error: string | null }> {
-  const supabase = getClient()! as any
+  const supabase = getClient()!
   
   const { data: { user }, error: authError } = await supabase!.auth.getUser()
   
@@ -285,7 +285,7 @@ export async function fileExists(
   bucket: BucketName,
   path: string
 ): Promise<boolean> {
-  const supabase = getClient()! as any
+  const supabase = getClient()!
   
   // SECURITY: Get current user to scope search to their own folder only
   const { data: { user }, error: authError } = await supabase!.auth.getUser()
@@ -313,10 +313,10 @@ export async function getFileMetadata(
   bucket: BucketName,
   path: string
 ): Promise<Database['public']['Tables']['user_files']['Row'] | null> {
-  const supabase = getClient()! as any
+  const supabase = getClient()!
   
   const { data, error } = await supabase!
-    .from('user_files' as any)
+    .from('user_files')
     .select('*')
     .eq('bucket', bucket)
     .eq('path', path)

@@ -458,15 +458,26 @@ export function getClientIp(request: NextRequest): string {
 // ADMIN AUTHORIZATION
 // ═══════════════════════════════════════════════════════════════
 
-/** Admin email whitelist */
-const ADMIN_EMAILS = new Set([
-  'admin@progresscompanion.app',
-  'anisbk00@gmail.com',
-  // Add more admin emails as needed
-])
+/**
+ * Admin email whitelist — single source of truth.
+ *
+ * Priority:
+ * 1. ADMIN_EMAILS env var (comma-separated, e.g. "a@b.com,c@d.com")
+ * 2. Hardcoded fallback (only used when env var is empty)
+ *
+ * All admin checks across the app MUST use this function.
+ * Do NOT create local ADMIN_EMAILS sets in individual routes.
+ */
+const ADMIN_EMAILS = new Set(
+  (process.env.ADMIN_EMAILS || 'admin@progresscompanion.app,anisbk00@gmail.com')
+    .split(',')
+    .map(e => e.toLowerCase().trim())
+    .filter(Boolean)
+)
 
 /**
- * Check if user is an admin
+ * Check if user is an admin.
+ * Single source of truth — used by requireAdminOrResponse() and all admin routes.
  */
 export function isAdmin(email: string | undefined): boolean {
   if (!email) return false

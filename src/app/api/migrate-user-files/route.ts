@@ -7,28 +7,19 @@
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { requireAuth } from '@/lib/supabase/server'
+import { isAdmin } from '@/lib/api-security'
 import { getServiceRoleKey } from '@/lib/supabase/server-config'
-
-// Admin emails are defined in ADMIN_EMAILS environment variable.
-// Format: ADMIN_EMAILS=email1@example.com,email2@example.com
-// SECURITY: This must be configured in production. Empty set = no admin access.
-const ADMIN_EMAILS = new Set(
-  (process.env.ADMIN_EMAILS || '')
-    .split(',')
-    .map(e => e.toLowerCase().trim())
-    .filter(Boolean)
-);
 
 /**
  * Check if authenticated user has admin privileges.
+ * Uses the single source of truth from api-security.ts.
  * Returns 401 if not authenticated, 403 if authenticated but not admin.
  */
 async function requireAdmin(request: NextRequest) {
   try {
     const user = await requireAuth(request);
 
-    const email = user.email?.toLowerCase();
-    if (!email || !ADMIN_EMAILS.has(email)) {
+    if (!isAdmin(user.email)) {
       return { authorized: false as const, status: 403 as const, error: 'Admin access required' };
     }
 
