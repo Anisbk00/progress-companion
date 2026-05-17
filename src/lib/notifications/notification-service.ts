@@ -521,7 +521,7 @@ export class NotificationService {
         user_id: notification.user_id,
         [action === 'opened' ? 'opened_at' : 'actioned_at']: now.toISOString(),
         time_to_open_seconds: timeToOpen,
-      });
+      } as any);
 
     // Update engagement metrics
     await this.updateEngagementMetrics(
