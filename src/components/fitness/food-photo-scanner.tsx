@@ -128,7 +128,8 @@ export function FoodPhotoScanner({
   const [selectedMeal, setSelectedMeal] = useState<MealType | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [customServing, setCustomServing] = useState<number | null>(null);
-  const servingEditRef = useRef<string | null>(null);
+  const [isEditingServing, setIsEditingServing] = useState(false);
+  const [servingEditText, setServingEditText] = useState('');
 
   const { t } = useLocale();
   const mealLabel = (key: string) => {
@@ -757,9 +758,9 @@ export function FoodPhotoScanner({
                       <input
                         type="text"
                         inputMode="decimal"
-                        value={servingEditRef.current !== null ? servingEditRef.current : (customServing ?? analyzedFood!.servingSize)}
+                        value={isEditingServing ? servingEditText : (customServing ?? analyzedFood!.servingSize)}
                         onChange={(e) => {
-                          servingEditRef.current = e.target.value;
+                          setServingEditText(e.target.value);
                           const val = parseFloat(e.target.value);
                           if (!isNaN(val) && val > 0) {
                             setCustomServing(val);
@@ -767,15 +768,16 @@ export function FoodPhotoScanner({
                         }}
                         onFocus={(e) => {
                           const current = customServing ?? analyzedFood!.servingSize;
-                          servingEditRef.current = String(current);
+                          setServingEditText(String(current));
+                          setIsEditingServing(true);
                           setTimeout(() => e.target.select(), 0);
                         }}
                         onBlur={() => {
-                          const val = parseFloat(servingEditRef.current ?? '');
+                          const val = parseFloat(servingEditText);
                           if (isNaN(val) || val <= 0) {
-                            setCustomServing(null); // revert to AI default
+                            setCustomServing(null);
                           }
-                          servingEditRef.current = null;
+                          setIsEditingServing(false);
                         }}
                         className="w-20 text-right bg-background border border-border rounded-lg px-2 py-1 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500/50"
                       />
