@@ -1379,7 +1379,7 @@ const MealCard = React.memo(function MealCard({
               {/* Macro Mini Bars */}
               {entryCount > 0 && (
                 <div className="mb-4 p-3 rounded-2xl bg-muted/30">
-                  <div className="flex gap-3">
+                  <div className="grid grid-cols-3 gap-x-3 gap-y-2">
                     <div className="flex-1">
                       <div className="h-1.5 bg-muted/50 rounded-full overflow-hidden">
                         <div
@@ -1499,11 +1499,11 @@ const FoodEntryItem = React.memo(function FoodEntryItem({
   t: (key: string) => string;
 }) {
   return (
-    <div className="relative bg-muted/30 p-3 rounded-2xl flex items-center gap-3">
+    <div className="relative bg-muted/30 p-3 rounded-2xl flex items-center gap-3 overflow-hidden">
       {/* Food Info */}
       <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2">
-          <span className="font-medium truncate">{entry.food.name}</span>
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-medium truncate min-w-0">{entry.food.name}</span>
           {entry.food.isVerified && (
             <Shield className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
           )}
