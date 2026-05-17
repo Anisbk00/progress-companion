@@ -128,7 +128,6 @@ export function FoodPhotoScanner({
   const [selectedMeal, setSelectedMeal] = useState<MealType | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [customServing, setCustomServing] = useState<number | null>(null);
-  const [servingInputValue, setServingInputValue] = useState<string>('');
 
   const { t } = useLocale();
   const mealLabel = (key: string) => {
@@ -180,7 +179,6 @@ export function FoodPhotoScanner({
       setError(null);
       setSelectedMeal(null);
       setCustomServing(null);
-      setServingInputValue('');
     }
   }, [open]);
 
@@ -400,7 +398,6 @@ export function FoodPhotoScanner({
         setStatus("not_food");
       } else if (data.success && data.food) {
         setAnalyzedFood(data.food);
-        setServingInputValue(String(data.food.servingSize));
         setCustomServing(null);
         setStatus("result");
       } else {
@@ -427,7 +424,6 @@ export function FoodPhotoScanner({
     setError(null);
     setSelectedMeal(null);
     setCustomServing(null);
-    setServingInputValue('');
     setCameraKey(prev => prev + 1);
     setStatus("camera");
   }, [stopCamera, cameraGuard]);
@@ -476,7 +472,6 @@ export function FoodPhotoScanner({
     const granted = await cameraGuard.request();
     if (!granted) return; // Permission dialog will keep showing
     setCustomServing(null);
-    setServingInputValue('');
     setCameraKey(prev => prev + 1);
     setStatus("camera");
   }, [cameraGuard]);
@@ -761,22 +756,14 @@ export function FoodPhotoScanner({
                       <input
                         type="text"
                         inputMode="decimal"
-                        value={servingInputValue !== '' ? (servingInputValue || (customServing !== null ? String(customServing) : String(analyzedFood!.servingSize))) : ''}
+                        value={customServing !== null ? customServing : analyzedFood!.servingSize}
                         onChange={(e) => {
-                          const raw = e.target.value;
-                          setServingInputValue(raw);
-                          const val = parseFloat(raw);
+                          const val = parseFloat(e.target.value);
                           if (!isNaN(val) && val > 0) {
                             setCustomServing(val);
-                          } else if (raw === '') {
-                            setCustomServing(null);
                           }
                         }}
-                        onFocus={(e) => {
-                          const current = customServing !== null ? customServing : analyzedFood!.servingSize;
-                          setServingInputValue(String(current));
-                          setTimeout(() => e.target.select(), 0);
-                        }}
+                        onFocus={(e) => setTimeout(() => e.target.select(), 0)}
                         className="w-20 text-right bg-background border border-border rounded-lg px-2 py-1 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500/50"
                       />
                       <span className="text-sm font-medium text-muted-foreground">{analyzedFood!.servingUnit}</span>
