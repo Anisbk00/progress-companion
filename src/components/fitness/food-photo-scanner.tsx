@@ -400,6 +400,8 @@ export function FoodPhotoScanner({
         setStatus("not_food");
       } else if (data.success && data.food) {
         setAnalyzedFood(data.food);
+        setServingInputValue(String(data.food.servingSize));
+        setCustomServing(null);
         setStatus("result");
       } else {
         setError(data.error || "Failed to analyze food");
@@ -818,7 +820,7 @@ export function FoodPhotoScanner({
                 {/* Meal selection */}
                 <div className="mb-4">
                   <p className="text-sm font-medium mb-3">{t('scanner.addToWhichMeal')}</p>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid grid-cols-5 gap-2">
                     {(Object.entries(MEAL_CONFIG) as [MealType, typeof MEAL_CONFIG.breakfast][]).map(([key, config]) => {
                       const Icon = config.icon;
                       const isSelected = selectedMeal === key;
@@ -828,14 +830,14 @@ export function FoodPhotoScanner({
                           key={key}
                           onClick={() => setSelectedMeal(key)}
                           className={cn(
-                            "flex-1 min-w-[70px] p-3 rounded-xl border-2 transition-all",
+                            "p-2.5 rounded-xl border-2 transition-all",
                             isSelected 
                               ? `bg-gradient-to-br ${config.color} ${config.borderColor}`
                               : "bg-muted/30 border-transparent hover:bg-muted/50"
                           )}
                         >
                           <Icon className={cn("w-5 h-5 mx-auto mb-1", isSelected ? config.textColor : "text-muted-foreground")} />
-                          <span className={cn("text-sm", isSelected ? "font-medium" : "text-muted-foreground")}>
+                          <span className={cn("text-[11px] leading-tight", isSelected ? "font-medium" : "text-muted-foreground")}>
                             {mealLabel(key)}
                           </span>
                         </button>
