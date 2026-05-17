@@ -759,26 +759,21 @@ export function FoodPhotoScanner({
                       <input
                         type="text"
                         inputMode="decimal"
-                        value={servingInputValue || (customServing !== null ? customServing : analyzedFood!.servingSize)}
+                        value={servingInputValue !== '' ? (servingInputValue || (customServing !== null ? String(customServing) : String(analyzedFood!.servingSize))) : ''}
                         onChange={(e) => {
                           const raw = e.target.value;
                           setServingInputValue(raw);
                           const val = parseFloat(raw);
                           if (!isNaN(val) && val > 0) {
                             setCustomServing(val);
-                          } else {
-                            setCustomServing(raw === '' ? null : customServing);
+                          } else if (raw === '') {
+                            setCustomServing(null);
                           }
                         }}
                         onFocus={(e) => {
-                          if (!servingInputValue) {
-                            const current = customServing !== null ? customServing : analyzedFood!.servingSize;
-                            setServingInputValue(String(current));
-                            setTimeout(() => e.target.select(), 0);
-                          }
-                        }}
-                        onBlur={() => {
-                          if (servingInputValue === '') setServingInputValue('');
+                          const current = customServing !== null ? customServing : analyzedFood!.servingSize;
+                          setServingInputValue(String(current));
+                          setTimeout(() => e.target.select(), 0);
                         }}
                         className="w-20 text-right bg-background border border-border rounded-lg px-2 py-1 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500/50"
                       />
@@ -854,7 +849,7 @@ export function FoodPhotoScanner({
             {/* Bottom actions — safe-area-inset-bottom + tab bar clearance */}
             <div
               className="p-4 border-t border-border space-y-3 bg-background shrink-0"
-              style={{ paddingBottom: 'calc(56px + max(32px, env(safe-area-inset-bottom, 32px)))' }}
+              style={{ paddingBottom: 'max(32px, env(safe-area-inset-bottom, 32px))' }}
             >
               <Button
                 onClick={handleAddToMeal}
