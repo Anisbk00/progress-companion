@@ -1460,39 +1460,56 @@ button, [role="button"] {
 @media (display-mode: standalone),
        (display-mode: fullscreen) {
   .safe-area-top-spacer {
-    height: 0 !important;
+    /* Keep notch/Dynamic Island clearance — just remove the 8px browser fallback */
+    height: env(safe-area-inset-top, 0px) !important;
   }
   .safe-area-bottom-spacer {
-    height: 0 !important;
+    /* Keep home indicator clearance — just remove the 8px browser fallback */
+    height: env(safe-area-inset-bottom, 0px) !important;
     padding-bottom: 0 !important;
   }
   .ios-safe-area {
-    padding-top: 0;
-    padding-bottom: 0;
+    /* Keep notch + home indicator clearance */
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: 0;
+    padding-right: 0;
   }
   .safe-top {
-    padding-top: 0;
+    padding-top: env(safe-area-inset-top, 0px);
   }
   .safe-bottom {
-    padding-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
   .safe-area-bottom-mobile {
-    padding-bottom: 0 !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
   }
-  /* Tab bar and bottom nav already handle safe-area-inset-bottom via inline styles,
-     so no change needed there — they just won't have extra padding. */
 }
 
 /* Fallback for iOS Safari PWA (no display-mode media query support).
-   Class is injected via inline script in layout.tsx when navigator.standalone is true. */
-html.ios-standalone .safe-area-top-spacer,
-html.ios-standalone .safe-area-bottom-spacer,
-html.ios-standalone .ios-safe-area,
-html.ios-standalone .safe-top,
-html.ios-standalone .safe-bottom,
+   Class is injected via inline script in layout.tsx when navigator.standalone is true.
+   Keep safe-area-inset for notch/home-indicator, only collapse browser fallbacks. */
+html.ios-standalone .safe-area-top-spacer {
+  height: env(safe-area-inset-top, 0px) !important;
+}
+html.ios-standalone .safe-area-bottom-spacer {
+  height: env(safe-area-inset-bottom, 0px) !important;
+  padding-bottom: 0 !important;
+}
+html.ios-standalone .ios-safe-area {
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+html.ios-standalone .safe-top {
+  padding-top: env(safe-area-inset-top, 0px) !important;
+}
+html.ios-standalone .safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+}
 html.ios-standalone .safe-area-bottom-mobile {
-  padding: 0 !important;
-  height: 0 !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
 }
 
 /* iOS rubber banding fix + full-screen edge-to-edge on all platforms */
