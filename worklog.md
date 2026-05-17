@@ -265,3 +265,24 @@ Stage Summary:
 - Camera controls repositioned correctly (no longer offset for non-existent tab bar)
 - Zero design changes, zero logic changes, zero API changes
 - Follows established CustomEvent pattern already used for workout tracking
+
+---
+Task ID: fix-scanner-position
+Agent: Main Agent
+Task: Fix food scanner menu appearing in middle of screen instead of bottom
+
+Work Log:
+- Identified root cause: .tab-panel CSS class applies `transform: translateX(0/8px)` for tab transition animations
+- CSS transform on any ancestor breaks `position: fixed` on descendant elements — fixed becomes relative to the transformed parent, not the viewport
+- The ScannerMenu inside UnifiedFoodScanner uses `fixed inset-0 flex items-end` expecting viewport-relative positioning
+- Since FoodsPage renders inside a .tab-panel with CSS transform, the bottom sheet appeared centered/in-middle instead of at the viewport bottom
+- Fix: Wrapped UnifiedFoodScanner's rendered content in `createPortal(content, document.body)` to escape the transformed container
+- This matches the existing SearchFoodSheet pattern which already uses createPortal for the same reason
+- Build verified: `npx next build` passes with zero errors
+
+Stage Summary:
+- UnifiedFoodScanner now renders via portal to document.body, escaping .tab-panel CSS transform
+- ScannerMenu bottom sheet correctly appears from the bottom of the viewport
+- FoodPhotoScanner full-screen overlay also benefits (rendered at correct viewport position)
+- Zero design changes, zero logic changes, zero API changes
+- Pushed to GitHub: commit f1b7d2c
