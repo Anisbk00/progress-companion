@@ -64,6 +64,13 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="mobile-web-app-capable" content="yes" />
+        {/* iOS PWA standalone detection — Safari doesn't support display-mode media query,
+            so we inject a class that the CSS targets to collapse safe-area spacers */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(window.navigator&&window.navigator.standalone===true){document.documentElement.classList.add('ios-standalone');}`,
+          }}
+        />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         {/* CSP is enforced via HTTP headers in next.config.ts (primary).
             A static meta tag cannot be dev-aware (Vercel Live requires

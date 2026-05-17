@@ -1444,6 +1444,57 @@ button, [role="button"] {
   user-select: none;
 }
 
+/*
+ * ═══ PWA STANDALONE FULLSCREEN ═══
+ *
+ * When the app is launched as a PWA (Add to Home Screen / Install),
+ * the browser chrome is gone — no status bar gap, no home indicator gap.
+ * Collapse all safe-area spacers so content uses the full viewport.
+ *
+ * - display-mode: standalone — Chrome/Edge PWA, Safari Add-to-Home-Screen
+ * - display-mode: fullscreen — manifest.json "fullscreen" mode
+ *
+ * iOS Safari doesn't support display-mode media query but uses
+ * navigator.standalone instead — handled via JS-injected class in layout.tsx.
+ */
+@media (display-mode: standalone),
+       (display-mode: fullscreen) {
+  .safe-area-top-spacer {
+    height: 0 !important;
+  }
+  .safe-area-bottom-spacer {
+    height: 0 !important;
+    padding-bottom: 0 !important;
+  }
+  .ios-safe-area {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .safe-top {
+    padding-top: 0;
+  }
+  .safe-bottom {
+    padding-bottom: 0;
+  }
+  .safe-area-bottom-mobile {
+    padding-bottom: 0 !important;
+  }
+  /* Tab bar and bottom nav already handle safe-area-inset-bottom via inline styles,
+     so no change needed there — they just won't have extra padding. */
+}
+
+/* Fallback for iOS Safari PWA (no display-mode media query support).
+   Class is injected via inline script in layout.tsx when navigator.standalone is true. */
+html.ios-standalone .safe-area-top-spacer,
+html.ios-standalone .safe-area-bottom-spacer,
+html.ios-standalone .ios-safe-area,
+html.ios-standalone .safe-top,
+html.ios-standalone .safe-bottom,
+html.ios-standalone .safe-area-bottom-mobile {
+  padding: 0 !important;
+  height: 0 !important;
+}
+
 /* iOS rubber banding fix + full-screen edge-to-edge on all platforms */
 html {
   margin: 0;
