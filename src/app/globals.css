@@ -1532,6 +1532,28 @@ body {
   -ms-touch-action: pan-x pan-y;
 }
 
+/* ═══ TAB PANEL TRANSITIONS ═══ */
+/* Lightweight CSS-only transitions — no React re-renders, no Framer Motion overhead. */
+.tab-panel {
+  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+  will-change: opacity, transform;
+}
+.tab-panel-inactive {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translateX(8px);
+}
+.tab-panel-active {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transform: translateX(0);
+}
+.tab-panel-slide-left.tab-panel-inactive {
+  transform: translateX(-8px);
+}
+
 /* Card hover effect */
 .card-hover {
   transition: transform 0.2s ease, box-shadow 0.2s ease;

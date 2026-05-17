@@ -1047,6 +1047,18 @@ function ProgressCompanionHome() {
     { id: 'analytics', label: t('nav.intelligence'), icon: BarChart3 },
     { id: 'profile', label: t('nav.profile'), icon: User },
   ];
+
+  // Tab transition direction tracking
+  const tabIds = tabs.map(t => t.id);
+  const prevTabIdxRef = useRef(0);
+  const [tabSlideDir, setTabSlideDir] = useState<'left' | 'right'>('right');
+
+  useEffect(() => {
+    const currIdx = tabIds.indexOf(activeTab);
+    const prevIdx = prevTabIdxRef.current;
+    setTabSlideDir(currIdx < prevIdx ? 'left' : 'right');
+    prevTabIdxRef.current = currIdx;
+  }, [activeTab, tabIds]);
   
   // Pull to refresh with proper error handling and state recovery
   // Uses ref-based lock to prevent race conditions with tab focus refresh
@@ -1344,7 +1356,7 @@ function ProgressCompanionHome() {
           >
             {/* Tab content — all tabs stay mounted, only active is visible (preserves state & scroll) */}
             <div
-              className={`absolute inset-0 overflow-y-auto ${activeTab !== 'home' ? 'hidden' : ''} ${isWorkoutTracking ? '' : 'pb-28'}`}
+              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'home' ? 'tab-panel-active' : cn('tab-panel-inactive', tabSlideDir === 'left' && 'tab-panel-slide-left'), !isWorkoutTracking && 'pb-28')}
               role="region"
               aria-label="Home dashboard"
               aria-hidden={activeTab !== 'home'}
@@ -1441,7 +1453,7 @@ function ProgressCompanionHome() {
             </div>
             
             <div
-              className={`absolute inset-0 overflow-y-auto ${activeTab !== 'foods' ? 'hidden' : ''} ${isWorkoutTracking ? '' : 'pb-28'}`}
+              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'foods' ? 'tab-panel-active' : cn('tab-panel-inactive', tabSlideDir === 'left' && 'tab-panel-slide-left'), !isWorkoutTracking && 'pb-28')}
               role="region"
               aria-label="Foods and nutrition tracking"
               aria-hidden={activeTab !== 'foods'}
@@ -1454,7 +1466,7 @@ function ProgressCompanionHome() {
             </div>
             
             <div
-              className={`absolute inset-0 overflow-hidden ${activeTab !== 'community' ? 'hidden' : ''}`}
+              className={cn('tab-panel absolute inset-0 overflow-hidden', activeTab === 'community' ? 'tab-panel-active' : cn('tab-panel-inactive', tabSlideDir === 'left' && 'tab-panel-slide-left'))}
               role="region"
               aria-label="Community"
               aria-hidden={activeTab !== 'community'}
@@ -1467,7 +1479,7 @@ function ProgressCompanionHome() {
             </div>
             
             <div
-              className={`absolute inset-0 overflow-y-auto ${activeTab !== 'workouts' ? 'hidden' : ''} ${isWorkoutTracking ? '' : 'pb-28'}`}
+              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'workouts' ? 'tab-panel-active' : cn('tab-panel-inactive', tabSlideDir === 'left' && 'tab-panel-slide-left'), !isWorkoutTracking && 'pb-28')}
               role="region"
               aria-label="Workouts and activity tracking"
               aria-hidden={activeTab !== 'workouts'}
@@ -1480,7 +1492,7 @@ function ProgressCompanionHome() {
             </div>
             
             <div
-              className={`absolute inset-0 overflow-y-auto ${activeTab !== 'analytics' ? 'hidden' : ''} ${isWorkoutTracking ? '' : 'pb-28'}`}
+              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'analytics' ? 'tab-panel-active' : cn('tab-panel-inactive', tabSlideDir === 'left' && 'tab-panel-slide-left'), !isWorkoutTracking && 'pb-28')}
               role="region"
               aria-label="Analytics and insights"
               aria-hidden={activeTab !== 'analytics'}
@@ -1493,7 +1505,7 @@ function ProgressCompanionHome() {
             </div>
             
             <div
-              className={`absolute inset-0 overflow-y-auto ${activeTab !== 'profile' ? 'hidden' : ''} ${isWorkoutTracking ? '' : 'pb-28'}`}
+              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'profile' ? 'tab-panel-active' : cn('tab-panel-inactive', tabSlideDir === 'left' && 'tab-panel-slide-left'), !isWorkoutTracking && 'pb-28')}
               role="region"
               aria-label="User profile and settings"
               aria-hidden={activeTab !== 'profile'}
