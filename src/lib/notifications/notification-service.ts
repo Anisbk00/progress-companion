@@ -358,7 +358,7 @@ export class NotificationService {
         [distributionField]: currentDist,
         last_activity_date: new Date().toISOString().split('T')[0],
         updated_at: new Date().toISOString(),
-      });
+      } as any);
 
   }
 
