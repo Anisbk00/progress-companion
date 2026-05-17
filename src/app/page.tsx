@@ -1550,7 +1550,7 @@ function ProgressCompanionHome() {
                   aria-current={isActive ? "page" : undefined}
                   tabIndex={isActive ? 0 : -1}
                   className={cn(
-                    "flex flex-1 flex-col items-center justify-center relative btn-press pt-1.5 pb-0.5",
+                    "flex flex-1 flex-col items-center justify-center relative btn-press pt-2 pb-0",
                     "rounded-lg",
                     isActive ? 'text-emerald-500' : 'text-muted-foreground/70 hover:text-muted-foreground'
                   )}
