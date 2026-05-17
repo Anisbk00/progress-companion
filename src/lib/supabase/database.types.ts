@@ -16,6 +16,17 @@ export type Json =
   | Json[]
 
 /**
+ * Generic relationship type matching @supabase/supabase-js@2.98+ expectations.
+ */
+type GenericRelationship = {
+  foreignKeyName: string
+  columns: string[]
+  isOneToOne?: boolean
+  referencedRelation: string
+  referencedColumns: string[]
+}
+
+/**
  * Generic table type for tables not yet defined in the schema.
  * Allows querying undefined tables while returning untyped data,
  * preventing the need for `as any` casts on the Supabase client.
@@ -24,6 +35,7 @@ type GenericTable = {
   Row: Record<string, unknown>
   Insert: Record<string, unknown>
   Update: Record<string, unknown>
+  Relationships: GenericRelationship[]
 }
 
 export interface Database {
@@ -73,6 +85,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       user_settings: {
@@ -109,6 +122,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       settings_audit: {
@@ -136,6 +150,7 @@ export interface Database {
           new_values?: Json | null
           changed_at?: string
         }
+        Relationships: []
       }
 
       user_profiles: {
@@ -193,6 +208,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Body Metrics ─────────────────────────────────────────────
@@ -242,6 +258,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Global Foods Database ─────────────────────────────────────
@@ -315,6 +332,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Food & Nutrition ─────────────────────────────────────────
@@ -379,6 +397,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       food_logs: {
@@ -454,6 +473,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Workouts ─────────────────────────────────────────────────
@@ -620,6 +640,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Routes ───────────────────────────────────────────────────
@@ -714,6 +735,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Workout Laps ─────────────────────────────────────────────
@@ -796,6 +818,7 @@ export interface Database {
           end_lon?: number | null
           created_at?: string
         }
+        Relationships: []
       }
 
       // ─── Workout Exercises ─────────────────────────────────────────
@@ -836,6 +859,7 @@ export interface Database {
           notes?: string | null
           created_at?: string
         }
+        Relationships: []
       }
 
       // ─── Offline Map Regions ──────────────────────────────────────
@@ -903,6 +927,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Wearable Devices ─────────────────────────────────────────
@@ -955,6 +980,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Sleep Logs ───────────────────────────────────────────────
@@ -1010,6 +1036,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── AI Insights ──────────────────────────────────────────────
@@ -1059,6 +1086,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── AI Feedback ──────────────────────────────────────────────
@@ -1093,6 +1121,7 @@ export interface Database {
           feedback_text?: string | null
           created_at?: string
         }
+        Relationships: []
       }
 
       // ─── AI Training Signals ─────────────────────────────────────
@@ -1121,6 +1150,7 @@ export interface Database {
           strength?: number
           created_at?: string
         }
+        Relationships: []
       }
 
       // ─── AI Recommendations ─────────────────────────────────────
@@ -1182,6 +1212,7 @@ export interface Database {
           locale?: string
           outcome?: string | null
         }
+        Relationships: []
       }
 
       // ─── AI Messages ─────────────────────────────────────────────
@@ -1240,6 +1271,7 @@ export interface Database {
           locale?: string
           translations?: Json
         }
+        Relationships: []
       }
 
       // ─── AI Conversations ──────────────────────────────────────
@@ -1283,6 +1315,7 @@ export interface Database {
           summary?: string | null
           locale?: string
         }
+        Relationships: []
       }
 
       // ─── AI Memory ───────────────────────────────────────────────
@@ -1326,6 +1359,7 @@ export interface Database {
           locale?: string | null
           memory_type?: string
         }
+        Relationships: []
       }
 
       // ─── AI Plans ────────────────────────────────────────────────
@@ -1393,6 +1427,7 @@ export interface Database {
           locale?: string
           version?: number
         }
+        Relationships: []
       }
 
       // ─── Goals ────────────────────────────────────────────────────
@@ -1439,6 +1474,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Files/Media ──────────────────────────────────────────────
@@ -1485,6 +1521,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       
       // ─── Supplements ──────────────────────────────────────────────
@@ -1603,6 +1640,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
       
       // ─── Supplement Logs ──────────────────────────────────────────────
@@ -1661,6 +1699,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       audit_logs: {
@@ -1727,6 +1766,7 @@ export interface Database {
           metadata?: Json | null
           created_at?: string
         }
+        Relationships: []
       }
 
       // ─── Measurements ──────────────────────────────────────────────
@@ -1761,6 +1801,7 @@ export interface Database {
           created_at?: string
           updated_at?: string | null
         }
+        Relationships: []
       }
 
       // ─── Setup Tracking ────────────────────────────────────────────
@@ -1792,6 +1833,7 @@ export interface Database {
           skipped?: boolean
           created_at?: string
         }
+        Relationships: []
       }
 
       // ─── Sync Metadata ─────────────────────────────────────────────
@@ -1835,6 +1877,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Sync Queue ────────────────────────────────────────────────
@@ -1899,6 +1942,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Notifications ───────────────────────────────────────────────
@@ -1978,6 +2022,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── User Devices ────────────────────────────────────────────────
@@ -2021,6 +2066,7 @@ export interface Database {
           last_used_at?: string
           registered_at?: string
         }
+        Relationships: []
       }
 
       // ─── Notification Preferences ────────────────────────────────────
@@ -2094,6 +2140,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Notification Analytics ──────────────────────────────────────
@@ -2149,6 +2196,7 @@ export interface Database {
           subsequent_meal_log?: boolean
           created_at?: string
         }
+        Relationships: []
       }
 
       // ─── User Behavior Profile ───────────────────────────────────────
@@ -2231,6 +2279,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Notification Templates ──────────────────────────────────────
@@ -2277,6 +2326,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       // ─── Communities ──────────────────────────────────────────────────
@@ -2320,6 +2370,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       community_members: {
@@ -2353,6 +2404,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       community_invite_codes: {
@@ -2392,6 +2444,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       community_messages: {
@@ -2440,6 +2493,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       community_remarks: {
@@ -2485,6 +2539,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       community_member_privacy: {
@@ -2533,6 +2588,7 @@ export interface Database {
           created_at?: string
           updated_at?: string
         }
+        Relationships: []
       }
 
       community_rank_snapshots: {
@@ -2584,6 +2640,7 @@ export interface Database {
           score_breakdown?: Json
           created_at?: string
         }
+        Relationships: []
       }
     }
     Views: {
