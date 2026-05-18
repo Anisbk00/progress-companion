@@ -286,3 +286,38 @@ Stage Summary:
 - FoodPhotoScanner full-screen overlay also benefits (rendered at correct viewport position)
 - Zero design changes, zero logic changes, zero API changes
 - Pushed to GitHub: commit f1b7d2c
+
+---
+Task ID: fix-notifications
+Agent: Main Agent
+Task: Fix push notifications (only work when app is open) + add community chat notifications
+
+Work Log:
+- Root cause analysis: VAPID keys were not configured in .env — the entire Web Push pipeline was dead
+  - web-push.ts uses VAPID (RFC 8292) for application-server authentication
+  - Without VAPID_PRIVATE_KEY, isWebPushConfigured() returns false
+  - The process route skips Web Push delivery for web devices when not configured
+  - use-push-subscription hook fails with "Push notifications not configured"
+- Generated VAPID key pair using web-push.generateVAPIDKeys()
+  - Public: BLFv3NIJyzg4UaN9VhJ6_jtraq9mOud9D77rU7LqoO5ljP4jVSAWPNbcv_WDSi7linoOCPR6lVyn0d4Y07Z7oYA
+  - Private: dRkDBG79XYLWVa-e9zAzadB8kXeZKKoGhtaKIdU84jw
+  - Added to .env (gitignored)
+- Added community chat notification system:
+  - Added notifyMembersOnMessage private method to CommunityService
+  - Called fire-and-forget from sendMessage (non-blocking)
+  - Creates 'community_message' type notifications for all other active members
+  - Rate limiting: 30-minute throttle per community per member via throttle_key time bucket
+  - Uses upsert with onConflict='throttle_key' + ignoreDuplicates for atomic dedup
+  - Skips system messages and remark_notification types
+  - Respects global notification_preferences.notifications_enabled
+  - Truncates message body to 80 chars
+  - Batch inserts in groups of 50
+  - Existing /api/notifications/process worker delivers via Web Push (already handles community_message type since it's not in the typeEnabledMap exclusion list)
+
+Stage Summary:
+- Push notifications will now work when app is closed (once VAPID keys added to Vercel env)
+- Community chat messages trigger push notifications to other members
+- Rate limited to 1 notification per community per member per 30 minutes
+- Zero design changes, zero UI changes
+- Pushed to GitHub: commit 2ee0b08
+- ACTION REQUIRED: User must add VAPID keys to Vercel environment variables
