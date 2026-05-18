@@ -1539,8 +1539,7 @@ body {
    Using opacity + filter gives a smooth depth-like feel
    without the containing-block side effect. */
 .tab-panel {
-  transition: opacity 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
-              filter 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+  transition: opacity 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
   will-change: opacity;
   backface-visibility: hidden;
 }
@@ -1548,13 +1547,11 @@ body {
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
-  filter: blur(2px);
 }
 .tab-panel-active {
   opacity: 1;
   pointer-events: auto;
   visibility: visible;
-  filter: blur(0px);
 }
 
 /* Card hover effect */
