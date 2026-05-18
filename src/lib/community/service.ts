@@ -15,6 +15,7 @@
 import { createAdminClient } from '@/lib/supabase/server'
 import { SUPABASE_URL } from '@/lib/supabase/config'
 import { resolveAvatarUrl as sharedResolveAvatarUrl } from '@/lib/supabase/avatar'
+import { logger } from '@/lib/logger'
 
 // ─── Custom Error ────────────────────────────────────────────────
 
@@ -1059,12 +1060,120 @@ export class CommunityService {
       .eq('id', userId)
       .single()
 
+    // Fire-and-forget: notify other community members about the new message
+    // Non-blocking — does not delay the message response
+    CommunityService.notifyMembersOnMessage(
+      communityId,
+      userId,
+      senderProfile?.name ?? 'Someone',
+      data.content,
+      message.message_type
+    ).catch(() => {})
+
     return {
       ...message,
       sender: senderProfile ? {
         ...senderProfile,
         avatar_url: resolveAvatarUrl(senderProfile.avatar_url),
       } : null,
+    }
+  }
+
+  /**
+   * Notify community members about a new message.
+   * Rate-limited: max 1 push per community per member per 30 minutes.
+   * Fire-and-forget — errors are swallowed to avoid blocking the sender.
+   */
+  private static async notifyMembersOnMessage(
+    communityId: string,
+    senderId: string,
+    senderName: string,
+    messageContent: string,
+    messageType: string | undefined
+  ): Promise<void> {
+    try {
+      // Don't notify for system messages
+      if (messageType === 'system' || messageType === 'remark_notification') return
+
+      const supabase = createAdminClient()
+
+      // Get all active members except the sender
+      const { data: members } = await supabase
+        .from('community_members')
+        .select('user_id')
+        .eq('community_id', communityId)
+        .eq('status', 'active')
+        .neq('user_id', senderId)
+
+      if (!members || members.length === 0) return
+
+      // Get community name for notification context
+      const { data: community } = await supabase
+        .from('communities')
+        .select('name')
+        .eq('id', communityId)
+        .single()
+
+      const communityName = community?.name ?? 'Community'
+      const truncatedContent = messageContent.length > 80
+        ? messageContent.slice(0, 80) + '…'
+        : messageContent
+
+      const now = new Date()
+      // 30-minute throttle window bucket (e.g., "2024-01-15T14:00" for 14:00-14:30)
+      const throttleBucket = new Date(
+        Math.floor(now.getTime() / (30 * 60 * 1000)) * (30 * 60 * 1000)
+      ).toISOString()
+
+      // Check global notification preferences (skip users who disabled notifications entirely)
+      const { data: disabledPrefs } = await supabase
+        .from('notification_preferences' as any)
+        .select('user_id')
+        .eq('notifications_enabled', false)
+        .in('user_id', members.map((m: any) => m.user_id))
+
+      const disabledUserIds = new Set(
+        (disabledPrefs ?? []).map((p: any) => p.user_id)
+      )
+
+      // Create throttled notifications for each eligible member
+      const recipients = members
+        .filter((m: any) => !disabledUserIds.has(m.user_id))
+
+      if (recipients.length === 0) return
+
+      // Batch insert notifications with throttle_key to prevent duplicates
+      const notifications = recipients.map((member: any) => ({
+        user_id: member.user_id,
+        type: 'community_message',
+        title: `${senderName} in ${communityName}`,
+        body: truncatedContent,
+        scheduled_for: now.toISOString(),
+        status: 'pending',
+        throttle_key: `community_msg:${communityId}:${member.user_id}:${throttleBucket}`,
+        deep_link: '/community',
+        action_data: {
+          community_id: communityId,
+          sender_id: senderId,
+          triggered_by: 'community_message',
+        },
+        generated_by_ai: false,
+      }))
+
+      // Insert in batches of 50 to avoid payload size limits
+      const BATCH_SIZE = 50
+      for (let i = 0; i < notifications.length; i += BATCH_SIZE) {
+        const batch = notifications.slice(i, i + BATCH_SIZE)
+        await supabase
+          .from('notifications')
+          .upsert(batch, {
+            onConflict: 'throttle_key',
+            ignoreDuplicates: true,
+          })
+      }
+    } catch (error) {
+      // Swallow errors — notification failure must never block message sending
+      logger.error('CommunityService: Failed to notify members', error)
     }
   }
 
