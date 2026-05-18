@@ -1399,16 +1399,6 @@ function ProgressCompanionHome() {
                   pendingSyncCount={(offlineStats?.unsyncedCount || 0) + (offlineStats?.unsyncedFoodCount || 0)}
                 />
                 
-                {/* ═══ LIVE PROGRESS MIRROR ═══ */}
-                <ProgressMirrorPreview
-                  trend={progressTrend}
-                  weight={latestWeight?.value}
-                  weightUnit={latestWeight?.unit}
-                  bodyFat={analyticsBodyFat}
-                  targetWeightKg={profileTargetWeightKg}
-                  units={userSettings?.units}
-                />
-                
                 {/* ═══ TODAY'S TIMELINE (Today's Fuel) ═══ */}
                 <TodayTimeline
                   entries={foodLogEntries}
@@ -1439,6 +1429,16 @@ function ProgressCompanionHome() {
                   insightSource={aiInsightSource}
                   aiAggregateData={aiAggregateData}
                   aiInsightsList={aiInsightsList}
+                />
+
+                {/* ═══ LIVE PROGRESS MIRROR ═══ */}
+                <ProgressMirrorPreview
+                  trend={progressTrend}
+                  weight={latestWeight?.value}
+                  weightUnit={latestWeight?.unit}
+                  bodyFat={analyticsBodyFat}
+                  targetWeightKg={profileTargetWeightKg}
+                  units={userSettings?.units}
                 />
               </ErrorBoundary>
             </div>
