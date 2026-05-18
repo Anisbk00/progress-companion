@@ -63,7 +63,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { useLocale } from '@/hooks/use-locale';
 import { useApp } from '@/contexts/app-context';
-import { useCommunity } from '@/contexts/community-context';
+import { useCommunity, type GlobalCommunityRanking } from '@/contexts/community-context';
 import { useTheme } from 'next-themes';
 import { apiFetch } from '@/lib/mobile-api';
 import { toast } from 'sonner';
@@ -635,6 +635,20 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
   const loading = communityCtx.loading.communities;
   const messagesLoading = communityCtx.loading.messages;
   const membersLoading = communityCtx.loading.members;
+  const globalRankings = communityCtx.globalRankings;
+  const globalRankingsLoading = communityCtx.globalRankingsLoading;
+  const globalRankingsPeriod = communityCtx.globalRankingsPeriod;
+  const userCommunityRanks = communityCtx.userCommunityRanks;
+
+  // Global ranking period toggle state
+  const [globalPeriod, setGlobalPeriod] = useState<'weekly' | 'monthly'>('weekly');
+
+  // Fetch global rankings when period changes
+  useEffect(() => {
+    if (user?.id) {
+      communityCtx.fetchGlobalRankings(globalPeriod);
+    }
+  }, [globalPeriod, user?.id]);
 
   const currentMember = useMemo(() => {
     if (!user?.id || !selectedCommunityId) return null;
@@ -1252,6 +1266,177 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
     }
   }, [selectedCommunityId, fetchCommunityPhotos]);
 
+  // ─── Render: Global Rankings Section ────────────────────────────────────
+
+  const renderGlobalRankings = () => {
+    if (globalRankingsLoading && !globalRankings) {
+      return (
+        <div className="px-4 pb-4">
+          <div className="space-y-2">
+            {Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3 p-3 rounded-xl bg-muted/50 animate-pulse">
+                <div className="h-5 w-5 rounded-full bg-muted" />
+                <div className="h-10 w-10 rounded-full bg-muted" />
+                <div className="flex-1 space-y-1.5">
+                  <div className="h-3.5 w-28 rounded bg-muted" />
+                  <div className="h-3 w-20 rounded bg-muted" />
+                </div>
+                <div className="h-6 w-10 rounded-full bg-muted" />
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    if (!globalRankings || globalRankings.length === 0) return null;
+
+    // Find top 3 for podium highlight
+    const top3 = globalRankings.slice(0, 3);
+    const rest = globalRankings.slice(3);
+
+    return (
+      <div className="px-4 pb-2">
+        {/* Top 3 Podium */}
+        <div className="grid grid-cols-3 gap-2 mb-4">
+          {top3.map((entry) => {
+            const tierConfig = getRankTierConfig(entry.rank_tier);
+            const TierIcon = tierConfig.icon;
+            const isUserCommunity = entry.is_member;
+            const medalColors = ['text-amber-400', 'text-slate-400', 'text-amber-700'];
+            const medalColorsDark = ['dark:text-amber-300', 'dark:text-slate-300', 'dark:text-amber-500'];
+            const medalColor = medalColors[entry.rank - 1] || 'text-muted-foreground';
+            const medalColorDark = medalColorsDark[entry.rank - 1] || '';
+
+            return (
+              <motion.button
+                key={entry.community_id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: entry.rank * 0.05 }}
+                onClick={() => isUserCommunity && handleSelectCommunity(entry.community_id)}
+                className={cn(
+                  "relative flex flex-col items-center p-3 rounded-2xl border transition-colors",
+                  isUserCommunity
+                    ? "bg-primary/5 dark:bg-primary/10 border-primary/20"
+                    : "bg-card border-border"
+                )}
+              >
+                {/* Rank badge */}
+                <div className={cn("text-xs font-black tabular-nums mb-1.5", medalColor, medalColorDark)}>
+                  #{entry.rank}
+                </div>
+
+                {/* Avatar */}
+                <Avatar className={cn("h-10 w-10 mb-1.5 ring-2", isUserCommunity ? "ring-primary/30" : "ring-transparent")}>
+                  <AvatarImage src={entry.avatar_url ?? undefined} />
+                  <AvatarFallback className="text-xs">
+                    {entry.name.slice(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+
+                {/* Name */}
+                <p className={cn(
+                  "text-[11px] font-semibold truncate w-full text-center leading-tight",
+                  isUserCommunity ? "text-foreground" : "text-foreground/80"
+                )}>
+                  {entry.name}
+                </p>
+
+                {/* Score + Tier */}
+                <div className="flex items-center gap-1 mt-1">
+                  <TierIcon className={cn("h-3 w-3", tierConfig.color)} />
+                  <span className={cn("text-[10px] font-bold tabular-nums", tierConfig.color)}>
+                    {entry.composite_score}
+                  </span>
+                </div>
+
+                {/* Members */}
+                <span className="text-[9px] text-muted-foreground mt-0.5">
+                  {entry.member_count} members
+                </span>
+
+                {/* Member indicator */}
+                {isUserCommunity && (
+                  <div className="absolute -top-1 -right-1 h-4 w-4 rounded-full bg-emerald-500 flex items-center justify-center">
+                    <Check className="h-2.5 w-2.5 text-white" strokeWidth={3} />
+                  </div>
+                )}
+              </motion.button>
+            );
+          })}
+        </div>
+
+        {/* Rest of rankings (compact list) */}
+        <div className="space-y-1">
+          {rest.map((entry) => {
+            const tierConfig = getRankTierConfig(entry.rank_tier);
+            const TierIcon = tierConfig.icon;
+            const isUserCommunity = entry.is_member;
+
+            return (
+              <motion.button
+                key={entry.community_id}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.2 }}
+                onClick={() => isUserCommunity && handleSelectCommunity(entry.community_id)}
+                className={cn(
+                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors text-left",
+                  isUserCommunity
+                    ? "bg-primary/5 dark:bg-primary/10"
+                    : "hover:bg-muted/50 active:bg-muted/80"
+                )}
+              >
+                {/* Rank number */}
+                <span className="text-[11px] font-bold text-muted-foreground/60 tabular-nums w-6 text-right shrink-0">
+                  {entry.rank}
+                </span>
+
+                {/* Avatar */}
+                <Avatar className="h-8 w-8 shrink-0">
+                  <AvatarImage src={entry.avatar_url ?? undefined} />
+                  <AvatarFallback className="text-[10px]">
+                    {entry.name.slice(0, 2).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
+
+                {/* Name + members */}
+                <div className="flex-1 min-w-0">
+                  <p className={cn(
+                    "text-[13px] font-medium truncate leading-tight",
+                    isUserCommunity ? "text-foreground" : "text-foreground/80"
+                  )}>
+                    {entry.name}
+                  </p>
+                  <p className="text-[10px] text-muted-foreground/60 mt-0.5">
+                    {entry.member_count} members
+                    {entry.is_private && ' · Private'}
+                  </p>
+                </div>
+
+                {/* Score + tier */}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <TierIcon className={cn("h-3.5 w-3.5", tierConfig.color)} />
+                  <span className={cn("text-[12px] font-bold tabular-nums", tierConfig.color)}>
+                    {entry.composite_score}
+                  </span>
+                </div>
+
+                {/* Member check */}
+                {isUserCommunity && (
+                  <div className="h-4 w-4 rounded-full bg-emerald-500/15 flex items-center justify-center shrink-0">
+                    <Check className="h-2.5 w-2.5 text-emerald-500" strokeWidth={3} />
+                  </div>
+                )}
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+    );
+  };
+
   // ─── Render: My Communities View ─────────────────────────────────────────
 
   const renderMyCommunities = () => {
@@ -1269,7 +1454,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
       <div className="flex flex-col h-full">
         {/* Header — minimal, no border */}
         <div className="shrink-0 z-10">
-          <div className="flex items-center justify-between px-4 pt-4 pb-3">
+          <div className="flex items-center justify-between px-4 pt-4 pb-2">
             <h1 className="text-2xl font-bold text-foreground tracking-tight">
               {t('community.title') || 'Communities'}
             </h1>
@@ -1291,30 +1476,74 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               </Button>
             </div>
           </div>
+
+          {/* User's community ranks summary */}
+          {userCommunityRanks.length > 0 && (
+            <div className="px-4 pb-2">
+              <div className="flex items-center gap-2">
+                {userCommunityRanks.map((ucr) => {
+                  const tierCfg = getRankTierConfig(
+                    globalRankings?.find(r => r.community_id === ucr.community_id)?.rank_tier ?? 'starter'
+                  );
+                  const TierIcon = tierCfg.icon;
+                  return (
+                    <button
+                      key={ucr.community_id}
+                      onClick={() => handleSelectCommunity(ucr.community_id)}
+                      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-primary/5 dark:bg-primary/10 border border-primary/15 text-[11px] font-medium text-foreground/80 hover:bg-primary/10 transition-colors"
+                    >
+                      <TierIcon className={cn("h-3 w-3", tierCfg.color)} />
+                      <span>{ucr.name}</span>
+                      <span className={cn("font-bold tabular-nums", tierCfg.color)}>#{ucr.rank}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Community List */}
-        {communities.length === 0 ? (
-          <EmptyState
-            icon={Users}
-            title={t('community.empty_title') || 'No Communities Yet'}
-            description={t('community.empty_desc') || 'Create or join a community to connect with others on your fitness journey'}
-            action={
-              <div className="flex gap-3">
-                <Button variant="outline" onClick={() => setJoinDialogOpen(true)}>
-                  <Users className="h-4 w-4 mr-2" />
-                  Join
-                </Button>
-                <Button onClick={() => setCreateDialogOpen(true)}>
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create
-                </Button>
+        {/* Scrollable content */}
+        <div className="flex-1 overflow-y-auto min-h-0">
+          {/* ═══ Global Rankings ═══ */}
+          {renderGlobalRankings()}
+
+          {/* ═══ Divider ═══ */}
+          {globalRankings && globalRankings.length > 0 && communities.length > 0 && (
+            <div className="px-4 py-3">
+              <div className="flex items-center gap-2">
+                <Separator className="flex-1" />
+                <span className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">
+                  My Communities
+                </span>
+                <Separator className="flex-1" />
               </div>
-            }
-          />
-        ) : (
-          <div className="flex-1 overflow-y-auto">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 p-4 pb-24">
+            </div>
+          )}
+
+          {/* ═══ Community List ═══ */}
+          {communities.length === 0 ? (
+            <div className="pb-24">
+              <EmptyState
+                icon={Users}
+                title={t('community.empty_title') || 'No Communities Yet'}
+                description={t('community.empty_desc') || 'Create or join a community to connect with others on your fitness journey'}
+                action={
+                  <div className="flex gap-3">
+                    <Button variant="outline" onClick={() => setJoinDialogOpen(true)}>
+                      <Users className="h-4 w-4 mr-2" />
+                      Join
+                    </Button>
+                    <Button onClick={() => setCreateDialogOpen(true)}>
+                      <Plus className="h-4 w-4 mr-2" />
+                      Create
+                    </Button>
+                  </div>
+                }
+              />
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-4 pb-24">
             <AnimatePresence mode="popLayout">
               {communities.map((community) => {
                 const roleBadge = getRoleBadge(community.role);
@@ -1402,8 +1631,8 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               })}
             </AnimatePresence>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
     );
   };

@@ -36,6 +36,27 @@ import type {
 // Community with membership info
 // ═══════════════════════════════════════════════════════════════
 
+// ═══════════════════════════════════════════════════════════════
+// Global Community Ranking
+// ═══════════════════════════════════════════════════════════════
+
+export interface GlobalCommunityRanking {
+  community_id: string;
+  rank: number;
+  name: string;
+  description?: string;
+  avatar_url?: string | null;
+  member_count: number;
+  composite_score: number;
+  rank_tier: string;
+  is_member: boolean;
+  is_private: boolean;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Community with membership info
+// ═══════════════════════════════════════════════════════════════
+
 export interface CommunityWithMembership extends Community {
   member_count: number;
   member_role: string;
@@ -93,6 +114,12 @@ interface CommunityContextType {
   boardStats: BoardCommunityStats | null;
   boardSignals: BoardSignal[];
 
+  // Global rankings
+  globalRankings: GlobalCommunityRanking[] | null;
+  globalRankingsLoading: boolean;
+  globalRankingsPeriod: 'weekly' | 'monthly';
+  userCommunityRanks: Array<{ community_id: string; rank: number; name: string }>;
+
   // Online members from presence
   onlineMembers: Map<string, string>;
   realtimeConnected: boolean;
@@ -120,6 +147,7 @@ interface CommunityContextType {
   refreshRankings: (communityId: string) => Promise<void>;
   fetchBoardData: (communityId: string, period?: 'weekly' | 'monthly') => Promise<void>;
   transferOwnership: (communityId: string, targetUserId: string) => Promise<void>;
+  fetchGlobalRankings: (period?: 'weekly' | 'monthly') => Promise<void>;
 
   // Offline sync
   offlineQueueSize: number;
@@ -205,6 +233,12 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
   const [privacySettings, setPrivacySettings] = useState<CommunityMemberPrivacy | null>(null);
   const [boardStats, setBoardStats] = useState<BoardCommunityStats | null>(null);
   const [boardSignals, setBoardSignals] = useState<BoardSignal[]>([]);
+
+  // Global rankings state
+  const [globalRankings, setGlobalRankings] = useState<GlobalCommunityRanking[] | null>(null);
+  const [globalRankingsLoading, setGlobalRankingsLoading] = useState(false);
+  const [globalRankingsPeriod, setGlobalRankingsPeriod] = useState<'weekly' | 'monthly'>('weekly');
+  const [userCommunityRanks, setUserCommunityRanks] = useState<Array<{ community_id: string; rank: number; name: string }>>([]);
   const [loading, setLoading] = useState<CommunityLoadingState>({
     communities: true,
     members: false,
@@ -361,6 +395,10 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
       setPrivacySettings(null);
       setBoardStats(null);
       setBoardSignals([]);
+      setGlobalRankings(null);
+      setGlobalRankingsLoading(false);
+      setGlobalRankingsPeriod('weekly');
+      setUserCommunityRanks([]);
       messagesCursorRef.current = null;
       hasMoreMessagesRef.current = true;
     }
@@ -609,6 +647,30 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
         setPrivacySettings(data.privacy ?? null);
       }
     } catch (err) {
+    }
+  }, []);
+
+  const fetchGlobalRankings = useCallback(async (period?: 'weekly' | 'monthly') => {
+    if (!userIdRef.current) return;
+    try {
+      const selectedPeriod = period ?? 'weekly';
+      setGlobalRankingsLoading(true);
+      const url = `/api/communities/global-ranking?period=${selectedPeriod}&limit=100`;
+      const response = await apiFetch(url);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch global rankings: ${response.status}`);
+      }
+      const data = await response.json();
+      if (isMounted.current) {
+        setGlobalRankings(data.rankings ?? []);
+        setGlobalRankingsPeriod(selectedPeriod);
+        setUserCommunityRanks(data.user_community_ranks ?? []);
+      }
+    } catch (err) {
+    } finally {
+      if (isMounted.current) {
+        setGlobalRankingsLoading(false);
+      }
     }
   }, []);
 
@@ -1164,8 +1226,9 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
     if (authLoading) return;
     if (isAuthenticated && userIdRef.current) {
       fetchCommunities();
+      fetchGlobalRankings('weekly');
     }
-  }, [isAuthenticated, authLoading, fetchCommunities]);
+  }, [isAuthenticated, authLoading, fetchCommunities, fetchGlobalRankings]);
 
   // Loading timeout safety net
   useEffect(() => {
@@ -1206,6 +1269,12 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
     boardStats,
     boardSignals,
 
+    // Global rankings
+    globalRankings,
+    globalRankingsLoading,
+    globalRankingsPeriod,
+    userCommunityRanks,
+
     // Realtime
     onlineMembers,
     realtimeConnected,
@@ -1233,6 +1302,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
     refreshRankings,
     fetchBoardData,
     transferOwnership,
+    fetchGlobalRankings,
 
     // Offline sync
     offlineQueueSize,
@@ -1249,7 +1319,9 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
     createInviteCode, revokeInviteCode, sendMessage,
     editMessage, deleteMessage, createRemark, deleteRemark,
     getMemberStats, updatePrivacy, fetchMoreMessages,
-    refreshRankings, transferOwnership,
+    refreshRankings, transferOwnership, fetchGlobalRankings,
+    globalRankings, globalRankingsLoading, globalRankingsPeriod,
+    userCommunityRanks,
     offlineQueueSize, isSyncing, enqueueCommunitySync,
   ]);
 
