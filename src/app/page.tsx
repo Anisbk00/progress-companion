@@ -1537,15 +1537,15 @@ function ProgressCompanionHome() {
       
 
       
-      {/* ═══ FLOATING TAB BAR ═══ */}
+      {/* ═══ FLOATING TAB DOCK ═══ */}
       {/* Hidden during workout tracking or food scanning */}
       {!isWorkoutTracking && !isInsideCommunity && !isFoodScanning && (
         <nav
-          className="fixed bottom-0 left-0 right-0 z-40"
+          className="fixed bottom-3 left-3 right-3 z-40"
           role="navigation"
           aria-label="Main navigation"
         >
-          <div className="flex items-center justify-around gap-2 px-3 py-1 bg-background/80 backdrop-blur-xl border-t border-border/50">
+          <div className="flex items-center justify-around gap-1.5 px-2 py-2 bg-white/70 dark:bg-black/60 backdrop-blur-2xl rounded-[1.75rem] shadow-lg shadow-black/5 dark:shadow-black/30 border border-white/40 dark:border-white/10">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -1558,16 +1558,16 @@ function ProgressCompanionHome() {
                   aria-current={isActive ? "page" : undefined}
                   tabIndex={isActive ? 0 : -1}
                   className={cn(
-                    "relative flex flex-col items-center justify-center flex-1 py-2 rounded-2xl transition-all duration-200 btn-press",
+                    "relative flex flex-col items-center justify-center flex-1 py-2.5 rounded-2xl transition-all duration-300 ease-out btn-press",
                     isActive
-                      ? "bg-emerald-500/15 text-emerald-500"
-                      : "text-muted-foreground/60 hover:text-muted-foreground"
+                      ? "bg-emerald-500/15 text-emerald-500 scale-[1.02]"
+                      : "text-muted-foreground/50 hover:text-muted-foreground/80 active:scale-95"
                   )}
                 >
-                  <Icon className="w-6 h-6" strokeWidth={isActive ? 2.5 : 1.5} />
+                  <Icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.2 : 1.5} />
                   <span className={cn(
-                    "text-[11px] mt-1 font-medium",
-                    isActive ? "opacity-100" : "opacity-60"
+                    "text-[10px] mt-1.5 font-medium tracking-wide",
+                    isActive ? "opacity-100" : "opacity-50"
                   )}>{tab.label}</span>
                 </button>
               );
