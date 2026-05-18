@@ -321,3 +321,28 @@ Stage Summary:
 - Zero design changes, zero UI changes
 - Pushed to GitHub: commit 2ee0b08
 - ACTION REQUIRED: User must add VAPID keys to Vercel environment variables
+
+---
+Task ID: 1
+Agent: Main Agent
+Task: Connect separated nav pills into a single dock + Apple-style smooth page transitions
+
+Work Log:
+- Read page.tsx (1540+ lines) and globals.css to understand current nav and tab transition state
+- Identified 6 tab panels using `.tab-panel` class with CSS `transform: translateX()` transitions
+- Identified nav as 6 individual floating pills with `gap-2.5` spacing
+- Root cause analysis: CSS `transform` on `.tab-panel` breaks `position:fixed` on descendants during transitions (same bug class as food scanner fix)
+- Updated globals.css: replaced translateX+opacity transitions with opacity+filter(blur) only, using Apple-style cubic-bezier(0.25, 0.1, 0.25, 1) easing at 350ms
+- Updated page.tsx: connected 6 separated pills into single dock capsule with `rounded-[1.75rem]`, glassy background, emerald tint active indicator
+- Removed all 6 `tabSlideDir` references from tab panel classNames
+- Removed unused `tabSlideDir` state, `prevTabIdxRef`, and the direction-tracking useEffect
+- Verified no remaining references to removed code via grep
+- Lint passed (1 pre-existing error in unrelated file, 0 new errors)
+- Dev server compiled successfully with no build errors
+- Pushed to GitHub (commit 7135b24)
+
+Stage Summary:
+- Nav: Individual floating pills → connected single dock capsule with glassy effect
+- Transitions: CSS transform-based slide → opacity+blur crossfade (fixes fixed positioning bug, Apple-smooth)
+- Files changed: src/app/page.tsx, src/app/globals.css
+- 2 files changed, 45 insertions(+), 49 deletions(-)
