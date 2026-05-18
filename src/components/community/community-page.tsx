@@ -528,7 +528,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
         id: m.id,
         community_id: m.community_id,
         user_id: m.sender_id,
-        user_name: m.sender_name ?? 'Unknown',
+        user_name: m.sender_name ?? t('community.unknownUser'),
         user_avatar: m.sender_avatar,
         content: m.content,
         type: (m.message_type === 'remark_notification' ? 'system' : m.message_type) as CommunityMessage['type'],
@@ -564,7 +564,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
       user_id: m.user_id,
       community_id: m.community_id,
       role: m.role,
-      user_name: m.user_name ?? 'Unknown',
+      user_name: m.user_name ?? t('community.unknownUser'),
       user_avatar: m.user_avatar,
       joined_at: m.joined_at,
     })),
@@ -574,7 +574,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
   const leaderboard = useMemo<LeaderboardEntry[]>(() =>
     communityCtx.rankings.map((r) => ({
       user_id: r.user_id,
-      user_name: r.user_name ?? 'Unknown',
+      user_name: r.user_name ?? t('community.unknownUser'),
       user_avatar: r.user_avatar,
       composite_score: r.composite_score,
       rank: r.rank_position,
@@ -2200,7 +2200,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       </div>
                       <Popover>
                         <PopoverTrigger asChild>
-                          <button className="h-4 w-4 rounded-full flex items-center justify-center text-[10px] font-bold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" aria-label="Rank info">
+                          <button className="h-4 w-4 rounded-full flex items-center justify-center text-[10px] font-bold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors" aria-label={t('community.aria.rankInfo')}>
                             !
                           </button>
                         </PopoverTrigger>
@@ -2535,7 +2535,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                           onClick={() => settingsAvatarInputRef.current?.click()}
                         >
                           {settingsAvatarPreview ? (
-                            <img src={settingsAvatarPreview} alt="New avatar" className="h-full w-full object-cover" />
+                            <img src={settingsAvatarPreview} alt={t('community.alt.newAvatar')} className="h-full w-full object-cover" />
                           ) : currentCommunity?.avatar_url ? (
                             <Avatar className="h-14 w-14">
                               <AvatarImage src={currentCommunity.avatar_url} alt={currentCommunity.name} />
@@ -2765,7 +2765,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                   size="sm"
                                   className="h-7 text-xs text-amber-600 hover:text-amber-700"
                                   onClick={() => {
-                                    setTransferTarget({ userId: member.user_id, name: member.user_name || 'Unknown' });
+                                    setTransferTarget({ userId: member.user_id, name: member.user_name || t('community.unknownUser') });
                                     setTransferDialogOpen(true);
                                   }}
                                   disabled={actionLoading === member.user_id}
@@ -2886,7 +2886,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                     {photo.imageUrl ? (
                       <img
                         src={photo.mimeType === 'image/gif' && photo.createdAt ? `${photo.imageUrl}?t=${new Date(photo.createdAt).getTime()}` : photo.imageUrl}
-                        alt="Community photo"
+                        alt={t('community.alt.communityPhoto')}
                         className="h-full w-full object-cover"
                       />
                     ) : (
@@ -3197,7 +3197,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                   onClick={() => createAvatarInputRef.current?.click()}
                 >
                   {newAvatarPreview ? (
-                    <img src={newAvatarPreview} alt="Avatar preview" className="h-full w-full object-cover" />
+                    <img src={newAvatarPreview} alt={t('community.alt.avatarPreview')} className="h-full w-full object-cover" />
                   ) : (
                     <Camera className="h-6 w-6 text-muted-foreground group-hover:text-foreground transition-colors" />
                   )}
@@ -3274,7 +3274,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                   setInviteCode(val);
                   setJoinError('');
                 }}
-                placeholder="XXXXXXXX"
+                placeholder={t('community.placeholder.inviteCode')}
                 maxLength={8}
                 className="h-12 text-center text-lg font-mono tracking-widest uppercase"
               />
@@ -3517,7 +3517,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/50">
                         <Flame className="h-4 w-4 text-orange-500 shrink-0" />
                         <div>
-                          <div className="text-sm font-semibold">{s.current_streak} days</div>
+                          <div className="text-sm font-semibold">{s.current_streak} {t('community.units.days')}</div>
                           <div className="text-[10px] text-muted-foreground">{t('community.memberStats.streak')}</div>
                         </div>
                       </div>
@@ -3573,8 +3573,8 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                               <div className="text-sm font-medium text-foreground truncate">{pr.exercise_name}</div>
                               <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
                                 <span className="font-semibold text-foreground">{pr.weight_kg}kg</span>
-                                <span>× {pr.reps} reps</span>
-                                {pr.sets > 1 && <span>{pr.sets} sets</span>}
+                                <span>× {pr.reps} {t('community.units.reps')}</span>
+                                {pr.sets > 1 && <span>{pr.sets} {t('community.units.sets')}</span>}
                                 {pr.estimated_1rm && <span className="text-amber-600 dark:text-amber-400">e1RM {Math.round(pr.estimated_1rm)}kg</span>}
                               </div>
                             </div>
@@ -3620,8 +3620,8 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                 </div>
                                 <div className="flex items-center gap-2 text-[10px] text-muted-foreground">
                                   {muscleGroup && <span className="capitalize">{muscleGroup}</span>}
-                                  <span>Best {bestLog.weight_kg}kg × {bestLog.reps}</span>
-                                  <span>{totalSets} sets</span>
+                                  <span>{t('community.units.best')} {bestLog.weight_kg}kg × {bestLog.reps}</span>
+                                  <span>{totalSets} {t('community.units.sets')}</span>
                                   <span>{totalVolume >= 1000 ? `${(totalVolume / 1000).toFixed(1)}k` : totalVolume} vol</span>
                                 </div>
                               </div>
@@ -3643,7 +3643,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       <div key={photo.id} className="relative aspect-square rounded-lg overflow-hidden bg-muted cursor-pointer" onClick={() => setLightboxIndex(idx)}>
                         <img
                           src={(photo.mimeType || photo.mime_type) === 'image/gif' ? `${photo.imageUrl || photo.image_url}?t=${new Date(photo.createdAt || photo.created_at).getTime()}` : (photo.imageUrl || photo.image_url)}
-                          alt="Photo"
+                          alt={t('community.alt.photo')}
                           className="h-full w-full object-cover"
                         />
                       </div>
@@ -3830,7 +3830,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                   exit={{ scale: 0.9, opacity: 0 }}
                   transition={{ duration: 0.2 }}
                   src={src}
-                  alt={`Photo ${lightboxIndex + 1}`}
+                  alt={`${t('community.alt.photo')} ${lightboxIndex + 1}`}
                   className="max-w-[90vw] max-h-[85vh] object-contain rounded-lg"
                   onClick={(e) => e.stopPropagation()}
                 />

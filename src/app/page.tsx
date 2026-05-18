@@ -1399,6 +1399,16 @@ function ProgressCompanionHome() {
                   pendingSyncCount={(offlineStats?.unsyncedCount || 0) + (offlineStats?.unsyncedFoodCount || 0)}
                 />
                 
+                {/* ═══ LIVE PROGRESS MIRROR ═══ */}
+                <ProgressMirrorPreview
+                  trend={progressTrend}
+                  weight={latestWeight?.value}
+                  weightUnit={latestWeight?.unit}
+                  bodyFat={analyticsBodyFat}
+                  targetWeightKg={profileTargetWeightKg}
+                  units={userSettings?.units}
+                />
+                
                 {/* ═══ TODAY'S TIMELINE (Today's Fuel) ═══ */}
                 <TodayTimeline
                   entries={foodLogEntries}
@@ -1429,16 +1439,6 @@ function ProgressCompanionHome() {
                   insightSource={aiInsightSource}
                   aiAggregateData={aiAggregateData}
                   aiInsightsList={aiInsightsList}
-                />
-
-                {/* ═══ LIVE PROGRESS MIRROR ═══ */}
-                <ProgressMirrorPreview
-                  trend={progressTrend}
-                  weight={latestWeight?.value}
-                  weightUnit={latestWeight?.unit}
-                  bodyFat={analyticsBodyFat}
-                  targetWeightKg={profileTargetWeightKg}
-                  units={userSettings?.units}
                 />
               </ErrorBoundary>
             </div>
@@ -2722,11 +2722,6 @@ const ProgressMirrorPreview = React.memo(function ProgressMirrorPreview({
       initial="hidden"
       animate="show"
     >
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-sm font-medium text-muted-foreground">{t('home.progressMirror.title')}</h3>
-        <span className="text-xs text-muted-foreground">{t('home.progressMirror.evolution')}</span>
-      </div>
-      
       <div className="relative h-32 rounded-2xl bg-linear-to-br from-card/60 to-card/40 backdrop-blur-sm border border-border/50 overflow-hidden">
         {/* Abstract Silhouette Visualization */}
         <div className="absolute inset-0 flex items-center justify-center">

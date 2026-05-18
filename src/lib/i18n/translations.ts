@@ -1678,7 +1678,18 @@ export type TranslationKey =
   | 'community.memberStats.noPhotosDesc'
   | 'community.lightbox.close'
   | 'community.lightbox.previous'
-  | 'community.lightbox.next';
+  | 'community.lightbox.next'
+  | 'community.unknownUser'
+  | 'community.alt.newAvatar'
+  | 'community.alt.communityPhoto'
+  | 'community.alt.avatarPreview'
+  | 'community.alt.photo'
+  | 'community.aria.rankInfo'
+  | 'community.placeholder.inviteCode'
+  | 'community.units.days'
+  | 'community.units.best'
+  | 'community.units.sets'
+  | 'community.units.reps';
 
 // ════════════════════════════════════════════════════════════════
 // English
@@ -3355,6 +3366,17 @@ const en: Record<TranslationKey, string> = {
   'community.lightbox.close': 'Close',
   'community.lightbox.previous': 'Previous',
   'community.lightbox.next': 'Next',
+  'community.unknownUser': 'Unknown',
+  'community.alt.newAvatar': 'New avatar',
+  'community.alt.communityPhoto': 'Community photo',
+  'community.alt.avatarPreview': 'Avatar preview',
+  'community.alt.photo': 'Photo',
+  'community.aria.rankInfo': 'Rank info',
+  'community.placeholder.inviteCode': 'XXXXXXXX',
+  'community.units.days': 'days',
+  'community.units.best': 'Best',
+  'community.units.sets': 'sets',
+  'community.units.reps': 'reps',
 };
 
 // ════════════════════════════════════════════════════════════════
@@ -5032,6 +5054,17 @@ const fr: Record<TranslationKey, string> = {
   'community.lightbox.close': 'Fermer',
   'community.lightbox.previous': 'Précédent',
   'community.lightbox.next': 'Suivant',
+  'community.unknownUser': 'Inconnu',
+  'community.alt.newAvatar': 'Nouvel avatar',
+  'community.alt.communityPhoto': 'Photo de communauté',
+  'community.alt.avatarPreview': 'Aperçu de l\'avatar',
+  'community.alt.photo': 'Photo',
+  'community.aria.rankInfo': 'Info rang',
+  'community.placeholder.inviteCode': 'XXXXXXXX',
+  'community.units.days': 'jours',
+  'community.units.best': 'Meilleur',
+  'community.units.sets': 'séries',
+  'community.units.reps': 'rép.',
 };
 
 // ════════════════════════════════════════════════════════════════
