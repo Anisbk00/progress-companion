@@ -149,7 +149,7 @@ interface InviteCode {
 
 // ─── Helper Functions ────────────────────────────────────────────────────────
 
-function formatTimeAgo(dateStr: string): string {
+function formatTimeAgo(dateStr: string, t: (key: string, vars?: Record<string, string | number>) => string): string {
   const now = new Date();
   const date = new Date(dateStr);
   const diffMs = now.getTime() - date.getTime();
@@ -157,10 +157,10 @@ function formatTimeAgo(dateStr: string): string {
   const diffHours = Math.floor(diffMs / 3600000);
   const diffDays = Math.floor(diffMs / 86400000);
 
-  if (diffMins < 1) return 'just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
+  if (diffMins < 1) return t('community.time.justNow');
+  if (diffMins < 60) return t('community.time.minutesAgo', { n: diffMins });
+  if (diffHours < 24) return t('community.time.hoursAgo', { n: diffHours });
+  if (diffDays < 7) return t('community.time.daysAgo', { n: diffDays });
   return date.toLocaleDateString();
 }
 
@@ -173,40 +173,41 @@ function formatMessageTime(dateStr: string): string {
     date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-function formatFullTimestamp(dateStr: string): string {
+function formatFullTimestamp(dateStr: string, t: (key: string, vars?: Record<string, string | number>) => string): string {
   const date = new Date(dateStr);
   const now = new Date();
   const isToday = date.toDateString() === now.toDateString();
   const time = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  if (isToday) return `Today at ${time}`;
+  if (isToday) return t('community.time.todayAt', { time });
   const yesterday = new Date(now);
   yesterday.setDate(yesterday.getDate() - 1);
-  if (date.toDateString() === yesterday.toDateString()) return `Yesterday at ${time}`;
-  return date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) + ' at ' + time;
+  if (date.toDateString() === yesterday.toDateString()) return t('community.time.yesterdayAt', { time });
+  return date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + t('community.time.at') + ' ' + time;
 }
 
-function formatDividerTime(dateStr: string): string {
+function formatDividerTime(dateStr: string, t: (key: string, vars?: Record<string, string | number>) => string): string {
   const date = new Date(dateStr);
   const now = new Date();
   const isToday = date.toDateString() === now.toDateString();
-  if (isToday) return `Today, ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  if (isToday) return t('community.time.todayComma', { time: timeStr });
   const yesterday = new Date(now);
   yesterday.setDate(yesterday.getDate() - 1);
-  if (date.toDateString() === yesterday.toDateString()) return `Yesterday, ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+  if (date.toDateString() === yesterday.toDateString()) return t('community.time.yesterdayComma', { time: timeStr });
   return date.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' +
     date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
 const TIME_GAP_MS = 5 * 60 * 1000; // 5 minutes
 
-function getRoleBadge(role: string) {
+function getRoleBadge(role: string, t: (key: string, vars?: Record<string, string | number>) => string) {
   switch (role) {
     case 'owner':
-      return { icon: Crown, label: 'Owner', className: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800' };
+      return { icon: Crown, label: t('community.role.owner'), className: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800' };
     case 'admin':
-      return { icon: Shield, label: 'Admin', className: 'bg-primary/10 text-primary border-primary/20' };
+      return { icon: Shield, label: t('community.role.admin'), className: 'bg-primary/10 text-primary border-primary/20' };
     default:
-      return { icon: Users, label: 'Member', className: 'bg-muted text-muted-foreground border-muted' };
+      return { icon: Users, label: t('community.role.member'), className: 'bg-muted text-muted-foreground border-muted' };
   }
 }
 
@@ -223,33 +224,33 @@ function getRankStyle(rank: number) {
   }
 }
 
-function getRankTierConfig(tier: string) {
+function getRankTierConfig(tier: string, t: (key: string, vars?: Record<string, string | number>) => string) {
   switch (tier) {
     case 'transcend':
-      return { label: 'Transcend', color: 'text-amber-400 dark:text-amber-300', bg: 'bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/60 dark:to-orange-950/60', border: 'border-amber-300 dark:border-amber-700', icon: Flame, glow: 'shadow-amber-500/30' };
+      return { label: t('community.rankTier.transcend'), color: 'text-amber-400 dark:text-amber-300', bg: 'bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/60 dark:to-orange-950/60', border: 'border-amber-300 dark:border-amber-700', icon: Flame, glow: 'shadow-amber-500/30' };
     case 'legend':
-      return { label: 'Legend', color: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-100 dark:bg-purple-950/40', border: 'border-purple-200 dark:border-purple-800', icon: Crown, glow: 'shadow-purple-500/20' };
+      return { label: t('community.rankTier.legend'), color: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-100 dark:bg-purple-950/40', border: 'border-purple-200 dark:border-purple-800', icon: Crown, glow: 'shadow-purple-500/20' };
     case 'master':
-      return { label: 'Master', color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-100 dark:bg-rose-950/40', border: 'border-rose-200 dark:border-rose-800', icon: Star, glow: 'shadow-rose-500/20' };
+      return { label: t('community.rankTier.master'), color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-100 dark:bg-rose-950/40', border: 'border-rose-200 dark:border-rose-800', icon: Star, glow: 'shadow-rose-500/20' };
     case 'diamond':
-      return { label: 'Diamond', color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-100 dark:bg-teal-950/40', border: 'border-teal-200 dark:border-teal-800', icon: Gem, glow: 'shadow-teal-500/20' };
+      return { label: t('community.rankTier.diamond'), color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-100 dark:bg-teal-950/40', border: 'border-teal-200 dark:border-teal-800', icon: Gem, glow: 'shadow-teal-500/20' };
     case 'platinum':
-      return { label: 'Platinum', color: 'text-cyan-600 dark:text-cyan-400', bg: 'bg-cyan-100 dark:bg-cyan-950/40', border: 'border-cyan-200 dark:border-cyan-800', icon: Medal, glow: 'shadow-cyan-500/20' };
+      return { label: t('community.rankTier.platinum'), color: 'text-cyan-600 dark:text-cyan-400', bg: 'bg-cyan-100 dark:bg-cyan-950/40', border: 'border-cyan-200 dark:border-cyan-800', icon: Medal, glow: 'shadow-cyan-500/20' };
     case 'gold':
-      return { label: 'Gold', color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-100 dark:bg-amber-950/40', border: 'border-amber-200 dark:border-amber-800', icon: Trophy, glow: 'shadow-amber-500/20' };
+      return { label: t('community.rankTier.gold'), color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-100 dark:bg-amber-950/40', border: 'border-amber-200 dark:border-amber-800', icon: Trophy, glow: 'shadow-amber-500/20' };
     case 'silver':
-      return { label: 'Silver', color: 'text-slate-500 dark:text-slate-400', bg: 'bg-slate-100 dark:bg-slate-800/50', border: 'border-slate-200 dark:border-slate-700', icon: Medal, glow: 'shadow-slate-500/20' };
+      return { label: t('community.rankTier.silver'), color: 'text-slate-500 dark:text-slate-400', bg: 'bg-slate-100 dark:bg-slate-800/50', border: 'border-slate-200 dark:border-slate-700', icon: Medal, glow: 'shadow-slate-500/20' };
     case 'bronze':
-      return { label: 'Bronze', color: 'text-amber-800 dark:text-amber-500', bg: 'bg-amber-100/80 dark:bg-amber-950/30', border: 'border-amber-200 dark:border-amber-800', icon: Medal, glow: 'shadow-amber-500/20' };
+      return { label: t('community.rankTier.bronze'), color: 'text-amber-800 dark:text-amber-500', bg: 'bg-amber-100/80 dark:bg-amber-950/30', border: 'border-amber-200 dark:border-amber-800', icon: Medal, glow: 'shadow-amber-500/20' };
     case 'steel':
-      return { label: 'Steel', color: 'text-zinc-600 dark:text-zinc-400', bg: 'bg-zinc-100 dark:bg-zinc-800/50', border: 'border-zinc-200 dark:border-zinc-700', icon: Shield, glow: 'shadow-zinc-500/20' };
+      return { label: t('community.rankTier.steel'), color: 'text-zinc-600 dark:text-zinc-400', bg: 'bg-zinc-100 dark:bg-zinc-800/50', border: 'border-zinc-200 dark:border-zinc-700', icon: Shield, glow: 'shadow-zinc-500/20' };
     case 'iron':
-      return { label: 'Iron', color: 'text-zinc-700 dark:text-zinc-500', bg: 'bg-zinc-100 dark:bg-zinc-900/50', border: 'border-zinc-300 dark:border-zinc-600', icon: Shield, glow: 'shadow-zinc-500/20' };
+      return { label: t('community.rankTier.iron'), color: 'text-zinc-700 dark:text-zinc-500', bg: 'bg-zinc-100 dark:bg-zinc-900/50', border: 'border-zinc-300 dark:border-zinc-600', icon: Shield, glow: 'shadow-zinc-500/20' };
     // Legacy fallbacks
     case 'elite':
-      return { label: 'Elite', color: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-100 dark:bg-purple-950/40', border: 'border-purple-200 dark:border-purple-800', icon: Gem, glow: 'shadow-purple-500/20' };
+      return { label: t('community.rankTier.transcend'), color: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-100 dark:bg-purple-950/40', border: 'border-purple-200 dark:border-purple-800', icon: Gem, glow: 'shadow-purple-500/20' };
     default:
-      return { label: 'Starter', color: 'text-stone-500 dark:text-stone-400', bg: 'bg-stone-100 dark:bg-stone-900/40', border: 'border-stone-200 dark:border-stone-700', icon: Activity, glow: 'shadow-stone-500/20' };
+      return { label: t('community.rankTier.starter'), color: 'text-stone-500 dark:text-stone-400', bg: 'bg-stone-100 dark:bg-stone-900/40', border: 'border-stone-200 dark:border-stone-700', icon: Activity, glow: 'shadow-stone-500/20' };
   }
 }
 
@@ -686,19 +687,19 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
   const handleCreateCommunity = useCallback(async () => {
     if (newName.trim().length < 3) {
-      setCreateError('Name must be at least 3 characters');
+      setCreateError(t('community.error.nameMinLength'));
       return;
     }
     if (newName.trim().length > 50) {
-      setCreateError('Name must be at most 50 characters');
+      setCreateError(t('community.error.nameMaxLength'));
       return;
     }
     if (newDescription.length > 500) {
-      setCreateError('Description must be at most 500 characters');
+      setCreateError(t('community.error.descMaxLength'));
       return;
     }
     if (nameAvailable === false) {
-      setCreateError('A community with this name already exists');
+      setCreateError(t('community.error.nameExists'));
       return;
     }
     setCreateError('');
@@ -730,9 +731,9 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
       setNewAvatarPreview(null);
       setNameAvailable(null);
     } catch (err: any) {
-      const msg = err?.message || 'Failed to create community';
+      const msg = err?.message || t('community.error.createFailed');
       if (msg.includes('already exists') || msg.includes('unique')) {
-        setCreateError('A community with this name already exists');
+        setCreateError(t('community.error.nameExists'));
         setNameAvailable(false);
       } else {
         setCreateError(msg);
@@ -745,7 +746,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
   const handleJoinCommunity = useCallback(async () => {
     const code = inviteCode.trim().toUpperCase();
     if (code.length !== 8) {
-      setJoinError('Invite code must be 8 characters');
+      setJoinError(t('community.error.codeLength'));
       return;
     }
     setJoinError('');
@@ -754,13 +755,13 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
       setJoinDialogOpen(false);
       setInviteCode('');
     } catch (err: any) {
-      const msg = err?.message || 'Failed to join community';
+      const msg = err?.message || t('community.error.joinFailed');
       if (msg.includes('not found') || msg.includes('invalid')) {
-        setJoinError('Invalid invite code');
+        setJoinError(t('community.error.invalidCode'));
       } else if (msg.includes('expired')) {
-        setJoinError('This invite code has expired');
+        setJoinError(t('community.error.codeExpired'));
       } else if (msg.includes('full')) {
-        setJoinError('This community is full');
+        setJoinError(t('community.error.communityFull'));
       } else {
         setJoinError(msg);
       }
@@ -809,7 +810,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
   const handleCopyInviteCode = useCallback((code: string) => {
     navigator.clipboard.writeText(code).then(() => {
-      toast.success('Invite code copied to clipboard');
+      toast.success(t('community.toast.inviteCopied'));
     });
   }, []);
 
@@ -817,7 +818,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
     if (!selectedCommunityId) return;
     try {
       await communityCtx.createInviteCode(selectedCommunityId);
-      toast.success('New invite code created');
+      toast.success(t('community.toast.codeCreated'));
     } catch (err) {
     }
   }, [selectedCommunityId, communityCtx]);
@@ -829,7 +830,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
       const ic = communityCtx.inviteCodes.find((c) => c.code === code);
       if (ic) {
         await communityCtx.revokeInviteCode(selectedCommunityId, ic.id);
-        toast.success('Invite code revoked');
+        toast.success(t('community.toast.codeRevoked'));
       }
     } catch (err) {
     }
@@ -840,9 +841,9 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
     setActionLoading(userId);
     try {
       await communityCtx.updateMemberRole(selectedCommunityId, userId, 'admin');
-      toast.success('Member promoted to admin');
+      toast.success(t('community.toast.promoted'));
     } catch (err) {
-      toast.error('Failed to promote');
+      toast.error(t('community.error.promoteFailed'));
     } finally {
       setActionLoading(null);
     }
@@ -853,9 +854,9 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
     setActionLoading(userId);
     try {
       await communityCtx.updateMemberRole(selectedCommunityId, userId, 'member');
-      toast.success('Admin demoted to member');
+      toast.success(t('community.toast.demoted'));
     } catch (err) {
-      toast.error('Failed to demote');
+      toast.error(t('community.error.demoteFailed'));
     } finally {
       setActionLoading(null);
     }
@@ -866,9 +867,9 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
     setActionLoading(userId);
     try {
       await communityCtx.kickMember(selectedCommunityId, userId);
-      toast.success('Member removed from community');
+      toast.success(t('community.toast.memberRemoved'));
     } catch (err) {
-      toast.error('Failed to remove member');
+      toast.error(t('community.error.removeFailed'));
     } finally {
       setActionLoading(null);
     }
@@ -878,13 +879,13 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
     if (!selectedCommunityId) return;
     if (user?.id === communityOwnerId) {
       setLeaveDialogOpen(false);
-      toast.error('Owner cannot leave the community. Transfer ownership or delete it instead.');
+      toast.error(t('community.error.ownerCannotLeave'));
       return;
     }
     try {
       await communityCtx.leaveCommunity(selectedCommunityId);
       setLeaveDialogOpen(false);
-      toast.success('You left the community');
+      toast.success(t('community.toast.left'));
       handleBackToCommunities();
     } catch (err) {
       // Error toast already shown by context
@@ -896,7 +897,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
     try {
       await communityCtx.deleteCommunity(selectedCommunityId);
       setDeleteDialogOpen(false);
-      toast.success('Community deleted');
+      toast.success(t('community.toast.deleted'));
       handleBackToCommunities();
     } catch (err) {
     }
@@ -907,11 +908,11 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
     setActionLoading('transfer');
     try {
       await communityCtx.transferOwnership(selectedCommunityId, transferTarget.userId);
-      toast.success('Ownership transferred');
+      toast.success(t('community.toast.transferred'));
       setTransferDialogOpen(false);
       setTransferTarget(null);
     } catch (err: any) {
-      toast.error(err?.message || 'Failed to transfer ownership');
+      toast.error(err?.message || t('community.error.transferFailed'));
     } finally {
       setActionLoading(null);
     }
@@ -926,9 +927,9 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
         description: settingsDescription,
         maxMembers: settingsMaxMembers,
       });
-      toast.success('Settings saved');
+      toast.success(t('community.toast.settingsSaved'));
     } catch (err) {
-      toast.error('Failed to save settings');
+      toast.error(t('community.error.saveSettingsFailed'));
     }
     setSettingsSaving(false);
   }, [settingsName, settingsDescription, settingsMaxMembers, selectedCommunityId, communityCtx]);
@@ -998,7 +999,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
       });
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        throw new Error(err.error || 'Failed to upload avatar');
+        throw new Error(err.error || t('community.error.uploadAvatarFailed'));;
       }
       const result = await response.json();
       // Update the community in context
@@ -1006,9 +1007,9 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
         avatarUrl: result.avatarUrl,
       });
       setSettingsAvatarPreview(null);
-      toast.success('Avatar updated');
+      toast.success(t('community.toast.avatarUpdated'));
     } catch (err) {
-      toast.error('Failed to upload avatar');
+      toast.error(t('community.error.uploadAvatarFailed'));
     } finally {
       setAvatarUploading(false);
     }
@@ -1057,13 +1058,13 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
         if (res.ok) {
           const data = await res.json();
           if (data.photo) setCommunityPhotos(prev => [...prev, data.photo]);
-          toast.success('Photo uploaded');
+          toast.success(t('community.toast.photoUploaded'));
         } else {
           const err = await res.json().catch(() => ({}));
-          toast.error(err.error || 'Upload failed');
+          toast.error(err.error || t('community.error.uploadFailed'));
         }
       } catch {
-        toast.error('Upload failed');
+        toast.error(t('community.error.uploadFailed'));
       } finally {
         setPhotoUploading(false);
         if (photoInputRef.current) photoInputRef.current.value = '';
@@ -1116,12 +1117,12 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
       });
       if (res.ok) {
         setCommunityPhotos(prev => prev.filter(p => p.id !== photoId));
-        toast.success('Photo removed');
+        toast.success(t('community.toast.photoRemoved'));
       } else {
-        toast.error('Failed to remove photo');
+        toast.error(t('community.error.removePhotoFailed'));
       }
     } catch {
-      toast.error('Failed to remove photo');
+      toast.error(t('community.error.removePhotoFailed'));
     } finally {
       setPhotoDeleting(null);
     }
@@ -1207,7 +1208,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
       lastNotifiedMsgId.current = latestMsg.id;
 
-      const communityName = currentCommunity?.name || 'Community';
+      const communityName = currentCommunity?.name || t('community.fallbackName');
       toast(`${latestMsg.user_name}: ${latestMsg.content.slice(0, 60)}${latestMsg.content.length > 60 ? '…' : ''}`, {
         description: communityName,
         duration: 4000,
@@ -1294,7 +1295,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
       return (
         <div className="px-4 py-6 text-center">
           <Trophy className="h-8 w-8 mx-auto text-muted-foreground/30 mb-2" />
-          <p className="text-xs text-muted-foreground/50">No global rankings yet</p>
+          <p className="text-xs text-muted-foreground/50">{t('community.noGlobalRankings')}</p>
         </div>
       );
     }
@@ -1308,7 +1309,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
         {/* Top 3 Podium */}
         <div className="grid grid-cols-3 gap-2 mb-4">
           {top3.map((entry) => {
-            const tierConfig = getRankTierConfig(entry.rank_tier);
+            const tierConfig = getRankTierConfig(entry.rank_tier, t);
             const TierIcon = tierConfig.icon;
             const isUserCommunity = entry.is_member;
             const medalColors = ['text-amber-400', 'text-slate-400', 'text-amber-700'];
@@ -1361,7 +1362,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
                 {/* Members */}
                 <span className="text-[9px] text-muted-foreground mt-0.5">
-                  {entry.member_count} members
+                  {t('community.membersCount', { n: entry.member_count })}
                 </span>
 
                 {/* Member indicator */}
@@ -1378,7 +1379,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
         {/* Rest of rankings (compact list) */}
         <div className="space-y-1">
           {rest.map((entry) => {
-            const tierConfig = getRankTierConfig(entry.rank_tier);
+            const tierConfig = getRankTierConfig(entry.rank_tier, t);
             const TierIcon = tierConfig.icon;
             const isUserCommunity = entry.is_member;
 
@@ -1418,8 +1419,8 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                     {entry.name}
                   </p>
                   <p className="text-[10px] text-muted-foreground/60 mt-0.5">
-                    {entry.member_count} members
-                    {entry.is_private && ' · Private'}
+                    {t('community.membersCount', { n: entry.member_count })}
+                    {entry.is_private && ' · ' + t('community.private')}
                   </p>
                 </div>
 
@@ -1519,16 +1520,16 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               <EmptyState
                 icon={Users}
                 title={t('community.empty_title') || 'No Communities Yet'}
-                description={t('community.empty_desc') || 'Create or join a community to connect with others on your fitness journey'}
+                description={t('community.empty_desc') || ''}
                 action={
                   <div className="flex gap-3">
                     <Button variant="outline" onClick={() => setJoinDialogOpen(true)}>
                       <Users className="h-4 w-4 mr-2" />
-                      Join
+                      {t('community.join')}
                     </Button>
                     <Button onClick={() => setCreateDialogOpen(true)}>
                       <Plus className="h-4 w-4 mr-2" />
-                      Create
+                      {t('community.createButton')}
                     </Button>
                   </div>
                 }
@@ -1538,7 +1539,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-4">
             <AnimatePresence mode="popLayout">
               {communities.map((community) => {
-                const roleBadge = getRoleBadge(community.role);
+                const roleBadge = getRoleBadge(community.role, t);
                 const RoleIcon = roleBadge.icon;
                 return (
                   <motion.div
@@ -1582,12 +1583,12 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                           {community.is_private ? (
                             <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-white/15 bg-white/5 backdrop-blur-md text-white/70">
                               <Lock className="h-2.5 w-2.5 mr-0.5" />
-                              Private
+                              {t('community.private')}
                             </Badge>
                           ) : (
                             <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-white/15 bg-white/5 backdrop-blur-md text-white/70">
                               <UserPlus className="h-2.5 w-2.5 mr-0.5" />
-                              Open
+                              {t('community.open')}
                             </Badge>
                           )}
                         </div>
@@ -1609,10 +1610,10 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                             </span>
                             <span className="flex items-center gap-1">
                               <MessageCircle className="h-3 w-3" />
-                              {formatTimeAgo(community.last_active_at)}
+                              {formatTimeAgo(community.last_active_at, t)}
                             </span>
                             <span className="ml-auto text-white/40">
-                              {formatTimeAgo(community.created_at)}
+                              {formatTimeAgo(community.created_at, t)}
                             </span>
                           </div>
                         </div>
@@ -1631,7 +1632,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               <div className="flex items-center gap-2">
                 <Separator className="flex-1" />
                 <span className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">
-                  Global Rankings
+                  {t('community.globalRankings.title')}
                 </span>
                 <Separator className="flex-1" />
               </div>
@@ -1710,7 +1711,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                         {showTimeDivider && (
                           <div className="flex justify-center py-2 px-4">
                             <span className="text-[11px] text-muted-foreground bg-muted/40 px-3 py-0.5 rounded-full">
-                              {formatDividerTime(msg.created_at)}
+                              {formatDividerTime(msg.created_at, t)}
                             </span>
                           </div>
                         )}
@@ -1887,7 +1888,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                   messageInputRef.current?.focus();
                                 }}
                               >
-                                Reply
+                                {t('community.reply')}
                               </Button>
                               <Button
                                 size="sm"
@@ -1900,7 +1901,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                   setContextMenuMessageId(null);
                                 }}
                               >
-                                Edit
+                                {t('community.editMessage')}
                               </Button>
                               <Button
                                 size="sm"
@@ -1911,7 +1912,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                   handleDeleteMessage(msg.id);
                                 }}
                               >
-                                Delete
+                                {t('community.deleteMessage')}
                               </Button>
                             </div>
                           )}
@@ -1930,7 +1931,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                   messageInputRef.current?.focus();
                                 }}
                               >
-                                Reply
+                                {t('community.reply')}
                               </Button>
                               <Button
                                 size="sm"
@@ -1942,7 +1943,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                 }}
                               >
                                 <X className="h-3 w-3 mr-0.5" />
-                                Cancel
+                                {t('community.cancel')}
                               </Button>
                             </div>
                           )}
@@ -2083,7 +2084,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               if (activeCode) handleCopyInviteCode(activeCode.code);
             }}>
               <Copy className="h-4 w-4 mr-2" />
-              Copy Invite Code
+              {t('community.copyInviteCode')}
             </Button>
           </div>
         )}
@@ -2093,12 +2094,12 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
             <MemberSkeleton /><MemberSkeleton /><MemberSkeleton /><MemberSkeleton />
           </div>
         ) : sortedMembers.length === 0 ? (
-          <EmptyState icon={Users} title="No Members" description="Something went wrong — this community has no members" />
+          <EmptyState icon={Users} title={t('community.noMembers') || ''} description={t('community.noMembersDesc') || ''} />
         ) : (
           <ScrollArea className="flex-1">
             <div className="divide-y divide-border">
               {sortedMembers.map((member, idx) => {
-                  const roleBadge = getRoleBadge(member.role);
+                  const roleBadge = getRoleBadge(member.role, t);
                   const RoleIcon = roleBadge.icon;
                   const canManage = isAdminOrOwner && member.user_id !== user?.id && member.role !== 'owner';
                   const m = member as any;
@@ -2169,7 +2170,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
     const boardStatsData = communityCtx.boardStats;
     const boardSignalsData = communityCtx.boardSignals;
     const boardLoading = communityCtx.loading.board;
-    const tierConfig = getRankTierConfig(boardStatsData?.rank_tier ?? 'bronze');
+    const tierConfig = getRankTierConfig(boardStatsData?.rank_tier ?? 'bronze', t);
     const TierIcon = tierConfig.icon;
 
     return (
@@ -2203,22 +2204,22 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                         </PopoverTrigger>
                         <PopoverContent side="top" align="end" className="w-72 p-0">
                           <div className="p-3 pb-2">
-                            <p className="text-xs font-semibold text-foreground mb-0.5">Community Ranks</p>
-                            <p className="text-[10px] text-muted-foreground">Score is the average of Workout, Nutrition, Progress &amp; Engagement.</p>
+                            <p className="text-xs font-semibold text-foreground mb-0.5">{t('community.leaderboard.communityRanks')}</p>
+                            <p className="text-[10px] text-muted-foreground">{t('community.leaderboard.ranksDesc')}</p>
                           </div>
                           <div className="max-h-52 overflow-y-auto">
                             {[
-                              { tier: 'transcend', label: 'Transcend', min: 90, icon: Flame, color: 'text-amber-400' },
-                              { tier: 'legend', label: 'Legend', min: 82, icon: Crown, color: 'text-purple-500' },
-                              { tier: 'master', label: 'Master', min: 73, icon: Star, color: 'text-rose-500' },
-                              { tier: 'diamond', label: 'Diamond', min: 63, icon: Gem, color: 'text-teal-500' },
-                              { tier: 'platinum', label: 'Platinum', min: 53, icon: Medal, color: 'text-cyan-500' },
-                              { tier: 'gold', label: 'Gold', min: 43, icon: Trophy, color: 'text-amber-500' },
-                              { tier: 'silver', label: 'Silver', min: 33, icon: Medal, color: 'text-slate-500' },
-                              { tier: 'bronze', label: 'Bronze', min: 23, icon: Medal, color: 'text-amber-700' },
-                              { tier: 'steel', label: 'Steel', min: 14, icon: Shield, color: 'text-zinc-500' },
-                              { tier: 'iron', label: 'Iron', min: 5, icon: Shield, color: 'text-zinc-600' },
-                              { tier: 'starter', label: 'Starter', min: 0, icon: Activity, color: 'text-stone-400' },
+                              { tier: 'transcend', label: t('community.rankTier.transcend'), min: 90, icon: Flame, color: 'text-amber-400' },
+                              { tier: 'legend', label: t('community.rankTier.legend'), min: 82, icon: Crown, color: 'text-purple-500' },
+                              { tier: 'master', label: t('community.rankTier.master'), min: 73, icon: Star, color: 'text-rose-500' },
+                              { tier: 'diamond', label: t('community.rankTier.diamond'), min: 63, icon: Gem, color: 'text-teal-500' },
+                              { tier: 'platinum', label: t('community.rankTier.platinum'), min: 53, icon: Medal, color: 'text-cyan-500' },
+                              { tier: 'gold', label: t('community.rankTier.gold'), min: 43, icon: Trophy, color: 'text-amber-500' },
+                              { tier: 'silver', label: t('community.rankTier.silver'), min: 33, icon: Medal, color: 'text-slate-500' },
+                              { tier: 'bronze', label: t('community.rankTier.bronze'), min: 23, icon: Medal, color: 'text-amber-700' },
+                              { tier: 'steel', label: t('community.rankTier.steel'), min: 14, icon: Shield, color: 'text-zinc-500' },
+                              { tier: 'iron', label: t('community.rankTier.iron'), min: 5, icon: Shield, color: 'text-zinc-600' },
+                              { tier: 'starter', label: t('community.rankTier.starter'), min: 0, icon: Activity, color: 'text-stone-400' },
                             ].map((r, i) => {
                               const RIcon = r.icon;
                               const isCurrent = r.tier === (boardStatsData?.rank_tier ?? 'starter');
@@ -2233,7 +2234,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                             })}
                           </div>
                           <div className="p-2 pt-1 border-t">
-                            <p className="text-[11px] text-muted-foreground text-center">11 ranks · Top rank requires ~1 year of consistency</p>
+                            <p className="text-[11px] text-muted-foreground text-center">{t('community.leaderboard.ranksFooter')}</p>
                           </div>
                         </PopoverContent>
                       </Popover>
@@ -2246,7 +2247,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                     >
                       {boardStatsData.community_score}
                     </motion.div>
-                    <div className="text-xs text-muted-foreground mt-0.5">Community Score</div>
+                    <div className="text-xs text-muted-foreground mt-0.5">{t('community.leaderboard.communityScore')}</div>
                   </div>
                   {/* Delta indicator */}
                   {boardStatsData.score_delta !== null && (
@@ -2273,22 +2274,22 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                   <div className="text-center p-2 rounded-xl bg-black/5 dark:bg-white/5 overflow-hidden">
                     <Dumbbell className="h-3.5 w-3.5 mx-auto mb-0.5 text-blue-500" />
                     <div className="text-sm font-bold text-foreground tabular-nums">{boardStatsData.avg_workout_score}</div>
-                    <div className="text-[10px] text-muted-foreground uppercase truncate">Workout</div>
+                    <div className="text-[10px] text-muted-foreground uppercase truncate">{t('community.workoutScore')}</div>
                   </div>
                   <div className="text-center p-2 rounded-xl bg-black/5 dark:bg-white/5 overflow-hidden">
                     <Utensils className="h-3.5 w-3.5 mx-auto mb-0.5 text-green-500" />
                     <div className="text-sm font-bold text-foreground tabular-nums">{boardStatsData.avg_nutrition_score}</div>
-                    <div className="text-[10px] text-muted-foreground uppercase truncate">Nutrition</div>
+                    <div className="text-[10px] text-muted-foreground uppercase truncate">{t('community.nutritionScore')}</div>
                   </div>
                   <div className="text-center p-2 rounded-xl bg-black/5 dark:bg-white/5 overflow-hidden">
                     <TrendingUp className="h-3.5 w-3.5 mx-auto mb-0.5 text-pink-500" />
                     <div className="text-sm font-bold text-foreground tabular-nums">{boardStatsData.avg_progress_score}</div>
-                    <div className="text-[10px] text-muted-foreground uppercase truncate">Consistency</div>
+                    <div className="text-[10px] text-muted-foreground uppercase truncate">{t('community.progressScore')}</div>
                   </div>
                   <div className="text-center p-2 rounded-xl bg-black/5 dark:bg-white/5 overflow-hidden">
                     <Flame className="h-3.5 w-3.5 mx-auto mb-0.5 text-amber-500" />
                     <div className="text-sm font-bold text-foreground tabular-nums">{boardStatsData.avg_engagement_score}</div>
-                    <div className="text-[10px] text-muted-foreground uppercase truncate">Engagement</div>
+                    <div className="text-[10px] text-muted-foreground uppercase truncate">{t('community.engagementScore')}</div>
                   </div>
                 </div>
               </div>
@@ -2298,7 +2299,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
             <div>
               {/* Period Toggle */}
               <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-foreground">Leaderboard</h3>
+                <h3 className="text-sm font-semibold text-foreground">{t('community.leaderboard')}</h3>
                 <div className="flex items-center gap-1 bg-muted rounded-lg p-0.5">
                   <Button
                     variant={leaderboardPeriod === 'weekly' ? 'default' : 'ghost'}
@@ -2314,7 +2315,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       }
                     }}
                   >
-                    Weekly
+                    {t('community.weekly')}
                   </Button>
                   <Button
                     variant={leaderboardPeriod === 'monthly' ? 'default' : 'ghost'}
@@ -2330,7 +2331,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       }
                     }}
                   >
-                    Monthly
+                    {t('community.monthly')}
                   </Button>
                 </div>
               </div>
@@ -2398,7 +2399,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                               </span>
                               {entry.is_current_user && (
                                 <Badge variant="outline" className="text-[10px] px-1 py-0 shrink-0 bg-primary/10 text-primary border-primary/20">
-                                  You
+                                  {t('community.leaderboard.you')}
                                 </Badge>
                               )}
                             </div>
@@ -2445,7 +2446,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                             <div className="text-base font-bold text-foreground leading-none">
                               {Math.round(entry.composite_score)}
                             </div>
-                            <div className="text-[10px] text-muted-foreground mt-0.5">pts</div>
+                            <div className="text-[10px] text-muted-foreground mt-0.5">{t('community.leaderboard.pts')}</div>
                           </div>
                         </motion.div>
                       );
@@ -2458,7 +2459,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
             {/* ═══ D. Activity Signals ═══ */}
             {!boardLoading && boardSignalsData && boardSignalsData.length > 0 && (
               <div>
-                <h3 className="text-sm font-semibold text-foreground mb-2">Activity Signals</h3>
+                <h3 className="text-sm font-semibold text-foreground mb-2">{t('community.leaderboard.activitySignals')}</h3>
                 <div className="space-y-1.5">
                   <AnimatePresence>
                     {boardSignalsData.map((signal, i) => {
@@ -2520,12 +2521,12 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               <>
                 <div>
                   <h3 className="text-sm font-semibold text-foreground mb-3">
-                    Community Info
+                    {t('community.settings.communityInfo')}
                   </h3>
                   <div className="space-y-3">
                     {/* Avatar Upload */}
                     <div>
-                      <label className="text-xs text-muted-foreground mb-1 block">Avatar</label>
+                      <label className="text-xs text-muted-foreground mb-1 block">{t('community.settings.avatar')}</label>
                       <div className="flex items-center gap-3">
                         <div
                           className="relative h-14 w-14 rounded-full bg-muted flex items-center justify-center cursor-pointer overflow-hidden group shrink-0"
@@ -2557,7 +2558,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                 disabled={avatarUploading}
                               >
                                 {avatarUploading ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <Check className="h-3.5 w-3.5 mr-1" />}
-                                {avatarUploading ? 'Uploading...' : 'Apply'}
+                                {avatarUploading ? t('community.settings.uploading') : t('community.settings.apply')}
                               </Button>
                               <Button
                                 variant="ghost"
@@ -2566,7 +2567,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                 onClick={() => setSettingsAvatarPreview(null)}
                                 disabled={avatarUploading}
                               >
-                                Cancel
+                                {t('community.cancel')}
                               </Button>
                             </div>
                           ) : (
@@ -2578,10 +2579,10 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                               onClick={() => settingsAvatarInputRef.current?.click()}
                             >
                               <Camera className="h-3.5 w-3.5 mr-1.5" />
-                              Change
+                              {t('community.settings.change')}
                             </Button>
                           )}
-                          <p className="text-xs text-muted-foreground mt-0.5">PNG, JPG, WebP or GIF</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">{t('community.settings.avatarFormats')}</p>
                         </div>
                         <input
                           ref={settingsAvatarInputRef}
@@ -2594,7 +2595,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                     </div>
 
                     <div>
-                      <label className="text-xs text-muted-foreground mb-1 block">Name</label>
+                      <label className="text-xs text-muted-foreground mb-1 block">{t('community.name')}</label>
                       <Input
                         value={settingsName}
                         onChange={(e) => setSettingsName(e.target.value)}
@@ -2603,7 +2604,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       />
                     </div>
                     <div>
-                      <label className="text-xs text-muted-foreground mb-1 block">Description</label>
+                      <label className="text-xs text-muted-foreground mb-1 block">{t('community.description')}</label>
                       <textarea
                         value={settingsDescription}
                         onChange={(e) => setSettingsDescription(e.target.value)}
@@ -2614,7 +2615,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       <span className="text-xs text-muted-foreground">{settingsDescription.length}/500</span>
                     </div>
                     <div>
-                      <label className="text-xs text-muted-foreground mb-1 block">Max Members</label>
+                      <label className="text-xs text-muted-foreground mb-1 block">{t('community.maxMembers')}</label>
                       <Input
                         type="number"
                         value={settingsMaxMembers}
@@ -2629,7 +2630,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       disabled={settingsSaving}
                       className="w-full h-9"
                     >
-                      {settingsSaving ? 'Saving...' : 'Save Changes'}
+                      {settingsSaving ? t('community.settings.saving') : t('community.settings.saveChanges')}
                     </Button>
                   </div>
                 </div>
@@ -2639,7 +2640,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                 {/* Invite Codes — Admin/Owner Only */}
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-semibold text-foreground">Invite Codes</h3>
+                    <h3 className="text-sm font-semibold text-foreground">{t('community.settings.inviteCodes')}</h3>
                     <Button
                       variant="outline"
                       size="sm"
@@ -2647,12 +2648,12 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       onClick={handleCreateInviteCode}
                     >
                       <Plus className="h-3 w-3 mr-1" />
-                      New Code
+                      {t('community.settings.newCode')}
                     </Button>
                   </div>
                   {inviteCodes.length === 0 ? (
                     <p className="text-sm text-muted-foreground text-center py-4">
-                      No invite codes yet
+                      {t('community.settings.noInviteCodes')}
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -2669,9 +2670,9 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                               {code.code}
                             </code>
                             <div className="text-xs text-muted-foreground mt-0.5">
-                              {code.uses_count}{code.max_uses ? `/${code.max_uses}` : ''} uses
-                              {code.expires_at && ` · Exp: ${new Date(code.expires_at).toLocaleDateString()}`}
-                              {!code.is_active && ' · Inactive'}
+                              {code.uses_count}{code.max_uses ? `/${code.max_uses}` : ''} {t('community.settings.uses')}
+                              {code.expires_at && ` · ${t('community.settings.exp')}: ${new Date(code.expires_at).toLocaleDateString()}`}
+                              {!code.is_active && ` · ${t('community.settings.inactive')}`}
                             </div>
                           </div>
                           <div className="flex items-center gap-1">
@@ -2705,12 +2706,12 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
                 {/* Member Management — Admin/Owner Only */}
                 <div>
-                  <h3 className="text-sm font-semibold text-foreground mb-3">Member Management</h3>
+                  <h3 className="text-sm font-semibold text-foreground mb-3">{t('community.settings.memberManagement')}</h3>
                   <div className="space-y-1">
                     {members
                       .filter((m) => m.user_id !== user?.id && m.role !== 'owner')
                       .map((member) => {
-                        const roleBadge = getRoleBadge(member.role);
+                        const roleBadge = getRoleBadge(member.role, t);
                         const RoleIcon = roleBadge.icon;
                         return (
                           <div key={member.id} className="flex items-center justify-between py-2">
@@ -2739,7 +2740,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                   {actionLoading === member.user_id ? (
                                     <Loader2 className="h-3 w-3 mr-1 animate-spin" />
                                   ) : <Shield className="h-3 w-3 mr-1" />}
-                                  Admin
+                                  {t('community.role.admin')}
                                 </Button>
                               )}
                               {member.role === 'admin' && isOwner && (
@@ -2753,11 +2754,10 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                   {actionLoading === member.user_id ? (
                                     <Loader2 className="h-3 w-3 mr-1 animate-spin" />
                                   ) : null}
-                                  Demote
+                                  {t('community.settings.demote')}
                                 </Button>
                               )}
-                              {isOwner && member.role === 'admin' && (
-                                <Button
+                              <Button
                                   variant="ghost"
                                   size="sm"
                                   className="h-7 text-xs text-amber-600 hover:text-amber-700"
@@ -2768,7 +2768,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                   disabled={actionLoading === member.user_id}
                                 >
                                   <Crown className="h-3 w-3 mr-1" />
-                                  Transfer
+                                  {t('community.settings.transfer')}
                                 </Button>
                               )}
                               <Button
@@ -2781,8 +2781,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                 {actionLoading === member.user_id ? (
                                   <Loader2 className="h-3 w-3 mr-1 animate-spin" />
                                 ) : null}
-                                Kick
-                              </Button>
+                                {t('community.settings.kick')}
                             </div>
                           </div>
                         );
@@ -2797,65 +2796,65 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
             {/* Privacy Controls — Visible to all members */}
             <div>
               <h3 className="text-sm font-semibold text-foreground mb-3">
-                Privacy Controls
+                {t('community.settings.privacyControls')}
               </h3>
               <p className="text-xs text-muted-foreground mb-3">
-                Choose what stats you share with this community
+                {t('community.settings.privacyDesc')}
               </p>
               <div className="space-y-3">
                 <PrivacyToggle
-                  label="Calories & Macros"
+                  label={t('community.settings.caloriesMacros')}
                   icon={Flame}
-                  description="Share your calorie intake and macros"
+                  description={t('community.settings.caloriesMacrosDesc')}
                   enabled={communityCtx.privacySettings?.share_calories !== 'nobody'}
                   onToggle={(v) => handleUpdatePrivacy('shareCalories', v)}
                 />
                 <PrivacyToggle
-                  label="Workouts"
+                  label={t('community.settings.workouts')}
                   icon={Dumbbell}
-                  description="Share your workout details"
+                  description={t('community.settings.workoutsDesc')}
                   enabled={communityCtx.privacySettings?.share_workouts !== 'nobody'}
                   onToggle={(v) => handleUpdatePrivacy('shareWorkouts', v)}
                 />
                 <PrivacyToggle
-                  label="Weight"
+                  label={t('community.settings.weight')}
                   icon={TrendingUp}
-                  description="Share your weight and body metrics"
+                  description={t('community.settings.weightDesc')}
                   enabled={communityCtx.privacySettings?.share_weight !== 'nobody'}
                   onToggle={(v) => handleUpdatePrivacy('shareWeight', v)}
                 />
                 <PrivacyToggle
-                  label="Personal Records"
+                  label={t('community.settings.personalRecords')}
                   icon={Trophy}
-                  description="Share your PRs"
+                  description={t('community.settings.personalRecordsDesc')}
                   enabled={communityCtx.privacySettings?.share_prs !== 'nobody'}
                   onToggle={(v) => handleUpdatePrivacy('sharePrs', v)}
                 />
                 <PrivacyToggle
-                  label="Streak"
+                  label={t('community.settings.streak')}
                   icon={Flame}
-                  description="Share your workout streak"
+                  description={t('community.settings.streakDesc')}
                   enabled={communityCtx.privacySettings?.share_streak !== 'nobody'}
                   onToggle={(v) => handleUpdatePrivacy('shareStreak', v)}
                 />
                 <PrivacyToggle
-                  label="Goals"
+                  label={t('community.settings.goals')}
                   icon={Target}
-                  description="Share your goal progress"
+                  description={t('community.settings.goalsDesc')}
                   enabled={communityCtx.privacySettings?.share_goals !== 'nobody'}
                   onToggle={(v) => handleUpdatePrivacy('shareGoals', v)}
                 />
                 <PrivacyToggle
-                  label="Level"
+                  label={t('community.settings.level')}
                   icon={Star}
-                  description="Share your fitness level"
+                  description={t('community.settings.levelDesc')}
                   enabled={communityCtx.privacySettings?.share_level !== 'nobody'}
                   onToggle={(v) => handleUpdatePrivacy('shareLevel', v)}
                 />
                 <PrivacyToggle
-                  label="Body Metrics"
+                  label={t('community.settings.bodyMetrics')}
                   icon={Activity}
-                  description="Share your body measurements"
+                  description={t('community.settings.bodyMetricsDesc')}
                   enabled={communityCtx.privacySettings?.share_body_metrics !== 'nobody'}
                   onToggle={(v) => handleUpdatePrivacy('shareBodyMetrics', v)}
                 />
@@ -2868,14 +2867,14 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-semibold text-foreground">
-                  My Photos
+                  {t('community.settings.myPhotos')}
                 </h3>
                 <span className="text-xs text-muted-foreground">
                   {communityPhotos.length}/2
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mb-3">
-                Share up to 2 photos visible to other community members
+                {t('community.settings.myPhotosDesc')}
               </p>
               <div className="grid grid-cols-2 gap-2">
                 {communityPhotos.map((photo) => (
@@ -2918,7 +2917,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                     ) : (
                       <>
                         <Plus className="h-5 w-5 text-muted-foreground" />
-                        <span className="text-[10px] text-muted-foreground mt-1">Add Photo</span>
+                        <span className="text-[10px] text-muted-foreground mt-1">{t('community.settings.addPhoto')}</span>
                       </>
                     )}
                   </div>
@@ -2937,7 +2936,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
             {/* Danger Zone — Visible to all members */}
             <div>
-              <h3 className="text-sm font-semibold text-destructive mb-3">Danger Zone</h3>
+              <h3 className="text-sm font-semibold text-destructive mb-3">{t('community.settings.dangerZone')}</h3>
               <div className="space-y-2">
                 {!isOwner && (
                 <Button
@@ -2945,7 +2944,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                   className="w-full h-10 text-destructive border-destructive/30 hover:bg-destructive/10"
                   onClick={() => setLeaveDialogOpen(true)}
                 >
-                  Leave Community
+                  {t('community.leave')}
                 </Button>
                 )}
                 {isOwner && (
@@ -2954,7 +2953,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                     className="w-full h-10 text-destructive border-destructive/30 hover:bg-destructive/10"
                     onClick={() => setDeleteDialogOpen(true)}
                   >
-                    Delete Community
+                    {t('community.deleteButton')}
                   </Button>
                 )}
               </div>
@@ -3007,10 +3006,10 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               </Button>
               <div className="flex-1 min-w-0">
                 <h1 className="text-lg font-semibold text-foreground truncate drop-shadow-sm">
-                  {currentCommunity?.name || 'Community'}
+                  {currentCommunity?.name || t('community.fallbackName')}
                 </h1>
                 <p className="text-xs text-foreground/80">
-                  {members.length} members
+                  {t('community.membersCount', { n: members.length })}
                 </p>
               </div>
             </div>
@@ -3031,10 +3030,10 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               </div>
               <div className="flex-1 min-w-0">
                 <h1 className="text-lg font-semibold text-foreground truncate">
-                  {currentCommunity?.name || 'Community'}
+                  {currentCommunity?.name || t('community.fallbackName')}
                 </h1>
                 <p className="text-xs text-muted-foreground">
-                  {members.length} members
+                  {t('community.membersCount', { n: members.length })}
                 </p>
               </div>
             </div>
@@ -3050,28 +3049,28 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                 className="flex-1 h-10 data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none data-[state=active]:bg-transparent"
               >
                 <MessageCircle className="h-4 w-4 mr-1.5" />
-                <span className="hidden sm:inline">Chat</span>
+                <span className="hidden sm:inline">{t('community.chat')}</span>
               </TabsTrigger>
               <TabsTrigger
                 value="members"
                 className="flex-1 h-10 data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none data-[state=active]:bg-transparent"
               >
                 <Users className="h-4 w-4 mr-1.5" />
-                <span className="hidden sm:inline">Members</span>
+                <span className="hidden sm:inline">{t('community.members')}</span>
               </TabsTrigger>
               <TabsTrigger
                 value="leaderboard"
                 className="flex-1 h-10 data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none data-[state=active]:bg-transparent"
               >
                 <Trophy className="h-4 w-4 mr-1.5" />
-                <span className="hidden sm:inline">Board</span>
+                <span className="hidden sm:inline">{t('community.board')}</span>
               </TabsTrigger>
               <TabsTrigger
                 value="settings"
                 className="flex-1 h-10 data-[state=active]:shadow-none data-[state=active]:border-b-2 data-[state=active]:border-primary rounded-none data-[state=active]:bg-transparent"
               >
                 <Settings className="h-4 w-4 mr-1.5" />
-                <span className="hidden sm:inline">Settings</span>
+                <span className="hidden sm:inline">{t('community.settings')}</span>
               </TabsTrigger>
             </TabsList>
           </div>
@@ -3138,13 +3137,13 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
             <div>
               <label className="text-sm font-medium text-foreground mb-1.5 block">
-                Name <span className="text-destructive">*</span>
+                {t('community.name')} <span className="text-destructive">*</span>
               </label>
               <div className="relative">
                 <Input
                   value={newName}
                   onChange={(e) => { setNewName(e.target.value); setCreateError(''); }}
-                  placeholder="e.g., Morning Warriors"
+                  placeholder={t('community.create.namePlaceholder')}
                   maxLength={50}
                   className="h-10 pr-9"
                 />
@@ -3161,22 +3160,22 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               <div className="flex items-center justify-between mt-1">
                 <span className="text-xs text-muted-foreground">{newName.length}/50</span>
                 {!nameChecking && nameAvailable === false && (
-                  <span className="text-xs text-destructive">This name is already taken</span>
+                  <span className="text-xs text-destructive">{t('community.create.nameTaken')}</span>
                 )}
                 {!nameChecking && nameAvailable === true && (
-                  <span className="text-xs text-emerald-500">This name is available</span>
+                  <span className="text-xs text-emerald-500">{t('community.create.nameAvailable')}</span>
                 )}
               </div>
             </div>
 
             <div>
               <label className="text-sm font-medium text-foreground mb-1.5 block">
-                Description
+                {t('community.description')}
               </label>
               <textarea
                 value={newDescription}
                 onChange={(e) => setNewDescription(e.target.value)}
-                placeholder="What's your community about?"
+                placeholder={t('community.create.descriptionPlaceholder')}
                 maxLength={500}
                 rows={3}
                 className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 resize-none"
@@ -3186,7 +3185,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
             <div>
               <label className="text-sm font-medium text-foreground mb-1.5 block">
-                Community Avatar
+                {t('community.create.avatarLabel')}
               </label>
               <div className="flex items-center gap-3">
                 <div
@@ -3202,7 +3201,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                     <Camera className="h-5 w-5 text-white" />
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground">PNG, JPG, WebP or GIF.</p>
+                <p className="text-xs text-muted-foreground">{t('community.settings.avatarFormats')}.</p>
                 <input
                   ref={createAvatarInputRef}
                   type="file"
@@ -3216,7 +3215,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateDialogOpen(false)}>
-              Cancel
+              {t('community.cancel')}
             </Button>
             <Button
               onClick={handleCreateCommunity}
@@ -3225,12 +3224,12 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               {isCreating ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
-                  Creating…
+                  {t('community.create.creating')}
                 </>
               ) : (
                 <>
                   <Plus className="h-4 w-4 mr-1.5" />
-                  Create
+                  {t('community.createButton')}
                 </>
               )}
             </Button>
@@ -3262,7 +3261,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
             <div>
               <label className="text-sm font-medium text-foreground mb-1.5 block">
-                Invite Code
+                {t('community.inviteCode')}
               </label>
               <Input
                 value={inviteCode}
@@ -3276,21 +3275,21 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                 className="h-12 text-center text-lg font-mono tracking-widest uppercase"
               />
               <p className="text-xs text-muted-foreground mt-1.5">
-                Enter the 8-character code shared by a community admin
+                {t('community.join.codeHint')}
               </p>
             </div>
           </div>
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setJoinDialogOpen(false)}>
-              Cancel
+              {t('community.cancel')}
             </Button>
             <Button
               onClick={handleJoinCommunity}
               disabled={inviteCode.length !== 8}
             >
               <Users className="h-4 w-4 mr-1.5" />
-              Join
+              {t('community.join')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -3324,7 +3323,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               <div className="flex-1 min-w-0">
                 <DialogTitle className="truncate">{selectedMember.user_name}</DialogTitle>
                 <DialogDescription>
-                  {getRoleBadge(selectedMember.role).label} · Joined {formatTimeAgo(selectedMember.joined_at)}
+                  {getRoleBadge(selectedMember.role, t).label} · {t('community.memberStats.joined')} {formatTimeAgo(selectedMember.joined_at, t)}
                 </DialogDescription>
               </div>
               {((selectedMember as any).composite_score ?? 0) > 0 && (
@@ -3332,7 +3331,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                   <div className={cn('text-2xl font-bold', (getRankStyle((selectedMember as any).rank_position) || { color: 'text-muted-foreground' }).color)}>
                     #{(selectedMember as any).rank_position}
                   </div>
-                  <div className="text-[10px] text-muted-foreground">Rank</div>
+                  <div className="text-[10px] text-muted-foreground">{t('community.memberStats.rank')}</div>
                 </div>
               )}
             </div>
@@ -3354,19 +3353,19 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               <div className="h-12 w-12 rounded-full bg-muted flex items-center justify-center mx-auto mb-3">
                 <Shield className="h-6 w-6 text-muted-foreground" />
               </div>
-              <p className="text-sm text-muted-foreground">No stats available yet</p>
+              <p className="text-sm text-muted-foreground">{t('community.memberStats.noStats')}</p>
             </div>
           ) : (
             <div className="space-y-4 py-2">
               {/* ═══ Today's Calories & Macros ═══ */}
               {hasCaloriesData && (
                 <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Today&apos;s Nutrition</h4>
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t('community.memberStats.todayNutrition')}</h4>
                   {s.calories_today != null && (
                     <div className="text-center p-2.5 rounded-lg bg-orange-50 dark:bg-orange-950/30 mb-2">
                       <Flame className="h-5 w-5 text-orange-500 mx-auto mb-1" />
                       <div className="text-lg font-bold text-foreground">{Math.round(s.calories_today)}</div>
-                      <div className="text-[10px] text-muted-foreground">calories consumed</div>
+                      <div className="text-[10px] text-muted-foreground">{t('community.memberStats.caloriesConsumed')}</div>
                     </div>
                   )}
                   {(s.protein_today != null || s.carbs_today != null || s.fat_today != null) && (
@@ -3374,19 +3373,19 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       {s.protein_today != null && (
                         <div className="text-center p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30">
                           <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{Math.round(s.protein_today)}g</div>
-                          <div className="text-[10px] text-muted-foreground">Protein</div>
+                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.protein')}</div>
                         </div>
                       )}
                       {s.carbs_today != null && (
                         <div className="text-center p-2 rounded-lg bg-amber-50 dark:bg-amber-950/30">
                           <div className="text-sm font-bold text-amber-600 dark:text-amber-400">{Math.round(s.carbs_today)}g</div>
-                          <div className="text-[10px] text-muted-foreground">Carbs</div>
+                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.carbs')}</div>
                         </div>
                       )}
                       {s.fat_today != null && (
                         <div className="text-center p-2 rounded-lg bg-rose-50 dark:bg-rose-950/30">
                           <div className="text-sm font-bold text-rose-600 dark:text-rose-400">{Math.round(s.fat_today)}g</div>
-                          <div className="text-[10px] text-muted-foreground">Fat</div>
+                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.fat')}</div>
                         </div>
                       )}
                     </div>
@@ -3397,7 +3396,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               {/* ═══ Today's Workouts ═══ */}
               {hasWorkoutData && (
                 <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Today&apos;s Workouts</h4>
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t('community.memberStats.todayWorkouts')}</h4>
                   {s.workouts_completed_today != null && s.workouts_completed_today > 0 && (s as any).today_workouts?.length > 0 ? (
                     <div className="space-y-1.5">
                       {(s as any).today_workouts.map((w: any, i: number) => (
@@ -3426,13 +3425,13 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       ))}
                     </div>
                   ) : s.workouts_completed_today === 0 ? (
-                    <p className="text-xs text-muted-foreground text-center py-2">No workouts yet today</p>
+                    <p className="text-xs text-muted-foreground text-center py-2">{t('community.memberStats.noWorkoutsToday')}</p>
                   ) : s.workouts_completed_today != null ? (
                     <div className="flex items-center gap-2 p-2 rounded-lg bg-blue-50 dark:bg-blue-950/30">
                       <Dumbbell className="h-4 w-4 text-blue-500 shrink-0" />
                       <div>
                         <div className="text-sm font-semibold">{s.workouts_completed_today}</div>
-                        <div className="text-[10px] text-muted-foreground">workouts completed</div>
+                        <div className="text-[10px] text-muted-foreground">{t('community.memberStats.workoutsCompleted')}</div>
                       </div>
                     </div>
                   ) : null}
@@ -3441,20 +3440,20 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
               {/* ═══ Body & Weight ═══ */}
               <div>
-                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Body & Weight</h4>
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t('community.memberStats.bodyWeight')}</h4>
                 <div className="grid grid-cols-2 gap-2">
                     <div className={cn('flex items-center gap-2 p-2 rounded-lg', s.current_weight != null ? 'bg-muted/50' : 'bg-muted/30 opacity-60')}>
                       <TrendingUp className="h-4 w-4 text-blue-500 shrink-0" />
                       <div>
-                        <div className="text-sm font-semibold">{s.current_weight != null ? `${s.current_weight.toFixed(1)} kg` : 'Not set'}</div>
-                        <div className="text-[10px] text-muted-foreground">Current weight</div>
+                        <div className="text-sm font-semibold">{s.current_weight != null ? `${s.current_weight.toFixed(1)} kg` : t('community.memberStats.notSet')}</div>
+                        <div className="text-[10px] text-muted-foreground">{t('community.memberStats.currentWeight')}</div>
                       </div>
                     </div>
                     <div className={cn('flex items-center gap-2 p-2 rounded-lg', (s as any)?.user_profile?.target_weight_kg != null ? 'bg-muted/50' : 'bg-muted/30 opacity-60')}>
                       <Crosshair className="h-4 w-4 text-emerald-500 shrink-0" />
                       <div>
-                        <div className="text-sm font-semibold">{(s as any)?.user_profile?.target_weight_kg != null ? `${(s as any).user_profile.target_weight_kg} kg` : 'Not set'}</div>
-                        <div className="text-[10px] text-muted-foreground">Target weight</div>
+                        <div className="text-sm font-semibold">{(s as any)?.user_profile?.target_weight_kg != null ? `${(s as any).user_profile.target_weight_kg} kg` : t('community.memberStats.notSet')}</div>
+                        <div className="text-[10px] text-muted-foreground">{t('community.memberStats.targetWeight')}</div>
                       </div>
                     </div>
                     {(s as any)?.user_profile?.height_cm != null && (
@@ -3462,7 +3461,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                         <Ruler className="h-4 w-4 text-violet-500 shrink-0" />
                         <div>
                           <div className="text-sm font-semibold">{(s as any).user_profile.height_cm} cm</div>
-                          <div className="text-[10px] text-muted-foreground">Height</div>
+                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.height')}</div>
                         </div>
                       </div>
                     )}
@@ -3471,7 +3470,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                         <Target className="h-4 w-4 text-amber-500 shrink-0" />
                         <div>
                           <div className="text-sm font-semibold capitalize">{(s as any).user_profile.primary_goal.replace(/_/g, ' ')}</div>
-                          <div className="text-[10px] text-muted-foreground">Fitness goal</div>
+                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.fitnessGoal')}</div>
                         </div>
                       </div>
                     )}
@@ -3480,7 +3479,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                         <Zap className="h-4 w-4 text-orange-500 shrink-0" />
                         <div>
                           <div className="text-sm font-semibold capitalize">{(s as any).user_profile.activity_level.replace(/_/g, ' ')}</div>
-                          <div className="text-[10px] text-muted-foreground">Activity level</div>
+                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.activityLevel')}</div>
                         </div>
                       </div>
                     )}
@@ -3489,7 +3488,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                         <Activity className="h-4 w-4 text-cyan-500 shrink-0" />
                         <div>
                           <div className="text-sm font-semibold capitalize">{(s as any).user_profile.fitness_level.replace(/_/g, ' ')}</div>
-                          <div className="text-[10px] text-muted-foreground">Fitness level</div>
+                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.fitnessLevel')}</div>
                         </div>
                       </div>
                     )}
@@ -3499,14 +3498,14 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               {/* ═══ Consistency & Streak ═══ */}
               {(s.weekly_consistency_score != null || (s.current_streak ?? 0) > 0) && (
                 <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Consistency</h4>
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t('community.memberStats.consistency')}</h4>
                   <div className="grid grid-cols-2 gap-2">
                     {s.weekly_consistency_score != null && (
                       <div className="flex items-center gap-2 p-2 rounded-lg bg-muted/50">
                         <Zap className="h-4 w-4 text-amber-500 shrink-0" />
                         <div>
                           <div className="text-sm font-semibold">{Math.round(s.weekly_consistency_score)}%</div>
-                          <div className="text-[10px] text-muted-foreground">Weekly consistency</div>
+                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.weeklyConsistency')}</div>
                         </div>
                       </div>
                     )}
@@ -3515,7 +3514,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                         <Flame className="h-4 w-4 text-orange-500 shrink-0" />
                         <div>
                           <div className="text-sm font-semibold">{s.current_streak} days</div>
-                          <div className="text-[10px] text-muted-foreground">Streak</div>
+                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.streak')}</div>
                         </div>
                       </div>
                     )}
@@ -3526,7 +3525,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               {/* ═══ Strength Progress ═══ */}
               {hasStrengthData && (
                 <div>
-                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Strength Progress</h4>
+                  <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t('community.memberStats.strengthProgress')}</h4>
 
                   {/* Quick Stats */}
                   {(s as any)?.strength_stats && (
@@ -3534,19 +3533,19 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       {(s as any).strength_stats.total_volume != null && (
                         <div className="text-center p-2 rounded-lg bg-blue-50 dark:bg-blue-950/30">
                           <div className="text-sm font-bold text-blue-600 dark:text-blue-400">{(s as any).strength_stats.total_volume >= 1000 ? `${((s as any).strength_stats.total_volume / 1000).toFixed(1)}k` : (s as any).strength_stats.total_volume}</div>
-                          <div className="text-[10px] text-muted-foreground">Volume (kg)</div>
+                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.volume')}</div>
                         </div>
                       )}
                       {(s as any).strength_stats.total_sets != null && (
                         <div className="text-center p-2 rounded-lg bg-violet-50 dark:bg-violet-950/30">
                           <div className="text-sm font-bold text-violet-600 dark:text-violet-400">{(s as any).strength_stats.total_sets}</div>
-                          <div className="text-[10px] text-muted-foreground">Sets</div>
+                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.sets')}</div>
                         </div>
                       )}
                       {(s as any).strength_stats.unique_exercises != null && (
                         <div className="text-center p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30">
                           <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{(s as any).strength_stats.unique_exercises}</div>
-                          <div className="text-[10px] text-muted-foreground">Exercises</div>
+                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.exercises')}</div>
                         </div>
                       )}
                     </div>
@@ -3557,7 +3556,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                     <div className="mb-3">
                       <div className="flex items-center gap-1.5 mb-1.5">
                         <Trophy className="h-3.5 w-3.5 text-amber-500" />
-                        <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">Personal Records</span>
+                        <span className="text-xs font-semibold text-amber-700 dark:text-amber-400">{t('community.memberStats.personalRecords')}</span>
                         <Badge variant="outline" className="text-[11px] px-1.5 py-0 ml-auto">{(s as any).recent_prs.length}</Badge>
                       </div>
                       <div className="space-y-1.5 max-h-40 overflow-y-auto">
@@ -3589,8 +3588,8 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                     <div>
                       <div className="flex items-center gap-1.5 mb-1.5">
                         <Dumbbell className="h-3.5 w-3.5 text-blue-500" />
-                        <span className="text-xs font-semibold text-muted-foreground">Recent Exercises</span>
-                        <span className="text-[10px] text-muted-foreground ml-auto">Last 7 days</span>
+                        <span className="text-xs font-semibold text-muted-foreground">{t('community.memberStats.recentExercises')}</span>
+                        <span className="text-[10px] text-muted-foreground ml-auto">{t('community.memberStats.last7Days')}</span>
                       </div>
                       <div className="space-y-1 max-h-48 overflow-y-auto">
                         {Object.entries(
@@ -3633,7 +3632,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
               {/* ═══ Photos ═══ */}
               <div>
-                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Photos</h4>
+                <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{t('community.memberStats.photos')}</h4>
                 {s?.progress_photos?.length > 0 ? (
                   <div className="grid grid-cols-2 gap-2">
                     {s.progress_photos.map((photo: any, idx: number) => (
@@ -3651,8 +3650,8 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                     <div className="h-12 w-12 rounded-full bg-muted/60 flex items-center justify-center mb-2">
                       <Camera className="h-5 w-5 text-muted-foreground/50" />
                     </div>
-                    <p className="text-xs text-muted-foreground">No photos yet</p>
-                    <p className="text-[10px] text-muted-foreground/60 mt-0.5">Photos can be uploaded from settings</p>
+                    <p className="text-xs text-muted-foreground">{t('community.memberStats.noPhotosYet')}</p>
+                    <p className="text-[10px] text-muted-foreground/60 mt-0.5">{t('community.memberStats.photosDesc')}</p>
                   </div>
                 )}
               </div>
@@ -3671,17 +3670,17 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
       <Dialog open={leaveDialogOpen} onOpenChange={setLeaveDialogOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Leave Community</DialogTitle>
+            <DialogTitle>{t('community.leave')}</DialogTitle>
             <DialogDescription>
-              Are you sure you want to leave &quot;{currentCommunity?.name}&quot;? You&apos;ll need a new invite code to rejoin.
+              {t('community.leaveConfirmDesc', { name: currentCommunity?.name ?? '' })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" onClick={() => setLeaveDialogOpen(false)}>
-              Cancel
+              {t('community.cancel')}
             </Button>
             <Button variant="destructive" onClick={handleLeaveCommunity}>
-              Leave
+              {t('community.leaveButton')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -3786,7 +3785,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                 <button
                   onClick={() => setLightboxIndex(null)}
                   className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white"
-                  aria-label="Close"
+                  aria-label={t('community.lightbox.close')}
                 >
                   <X className="w-5 h-5" />
                 </button>
@@ -3803,7 +3802,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                   <button
                     onClick={(e) => { e.stopPropagation(); setLightboxIndex(lightboxIndex - 1); }}
                     className="absolute left-3 z-10 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
-                    aria-label="Previous"
+                    aria-label={t('community.lightbox.previous')}
                   >
                     <ChevronLeft className="w-5 h-5" />
                   </button>
@@ -3814,7 +3813,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                   <button
                     onClick={(e) => { e.stopPropagation(); setLightboxIndex(lightboxIndex + 1); }}
                     className="absolute right-3 z-10 w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors"
-                    aria-label="Next"
+                    aria-label={t('community.lightbox.next')}
                   >
                     <ChevronRight className="w-5 h-5" />
                   </button>
@@ -3924,6 +3923,7 @@ function DeleteCommunityDialog({
   communityName: string;
   onConfirm: () => void;
 }) {
+  const { t } = useLocale();
   const [confirmText, setConfirmText] = useState('');
   const canDelete = confirmText === communityName && communityName.length > 0;
 
@@ -3931,28 +3931,28 @@ function DeleteCommunityDialog({
     <Dialog open={open} onOpenChange={(isOpen) => { if (!isOpen) setConfirmText(''); onOpenChange(isOpen); }}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle className="text-destructive">Delete Community</DialogTitle>
+          <DialogTitle className="text-destructive">{t('community.deleteButton')}</DialogTitle>
           <DialogDescription>
-            This action cannot be undone. All messages, members, and data will be permanently deleted.
+            {t('community.deleteWarning')}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3 py-2">
           <p className="text-sm text-muted-foreground">
-            Type <strong className="text-foreground">&quot;{communityName}&quot;</strong> to confirm:
+            {t('community.deleteConfirmPrompt', { name: communityName })}
           </p>
           <Input
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
-            placeholder="Type community name to confirm"
+            placeholder={t('community.deleteConfirmPlaceholder')}
             className="h-10"
           />
         </div>
         <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t('community.cancel')}
           </Button>
           <Button variant="destructive" onClick={onConfirm} disabled={!canDelete}>
-            Delete Community
+            {t('community.deleteButton')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -3993,6 +3993,7 @@ function TransferOwnershipDialog({
   onConfirm: () => void;
   loading: boolean;
 }) {
+  const { t } = useLocale();
   const [confirmText, setConfirmText] = useState('');
   const isValid = confirmText === communityName;
 
@@ -4000,15 +4001,14 @@ function TransferOwnershipDialog({
     <Dialog open={open} onOpenChange={(v) => { onOpenChange(v); if (!v) setConfirmText(''); }}>
       <DialogContent className="sm:max-w-sm">
         <DialogHeader>
-          <DialogTitle>Transfer Ownership</DialogTitle>
+          <DialogTitle>{t('community.transferOwnership')}</DialogTitle>
           <DialogDescription>
-            This will transfer ownership of &quot;{communityName}&quot; to <strong>{targetName}</strong>.
-            You will be demoted to member. This action cannot be undone.
+            {t('community.transferDesc', { name: communityName, target: targetName })}
           </DialogDescription>
         </DialogHeader>
         <div className="py-2">
           <label className="text-xs text-muted-foreground mb-1.5 block">
-            Type <strong>{communityName}</strong> to confirm
+            {t('community.transferConfirmPrompt', { name: communityName })}
           </label>
           <Input
             value={confirmText}
@@ -4019,7 +4019,7 @@ function TransferOwnershipDialog({
         </div>
         <DialogFooter className="gap-2 sm:gap-0">
           <Button variant="outline" onClick={() => onOpenChange(false)} disabled={loading}>
-            Cancel
+            {t('community.cancel')}
           </Button>
           <Button
             variant="destructive"
@@ -4027,7 +4027,7 @@ function TransferOwnershipDialog({
             disabled={!isValid || loading}
           >
             {loading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-            Transfer Ownership
+            {t('community.transferButton')}
           </Button>
         </DialogFooter>
       </DialogContent>

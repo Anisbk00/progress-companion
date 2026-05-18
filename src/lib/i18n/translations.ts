@@ -1506,7 +1506,178 @@ export type TranslationKey =
   | 'community.create_title'
   | 'community.create_desc'
   | 'community.join_title'
-  | 'community.join_desc';
+  | 'community.join_desc'
+  // ── Community: extra keys ─────────────────────────────────
+  | 'community.private'
+  | 'community.open'
+  | 'community.board'
+  | 'community.createButton'
+  | 'community.leaveButton'
+  | 'community.deleteButton'
+  | 'community.cancel'
+  | 'community.you'
+  | 'community.pts'
+  | 'community.fallbackName'
+  | 'community.membersCount'
+  | 'community.noMembers'
+  | 'community.noMembersDesc'
+  | 'community.noGlobalRankings'
+  | 'community.globalRankings.title'
+  | 'community.globalRankings.myCommunities'
+  | 'community.time.justNow'
+  | 'community.time.minutesAgo'
+  | 'community.time.hoursAgo'
+  | 'community.time.daysAgo'
+  | 'community.time.todayAt'
+  | 'community.time.yesterdayAt'
+  | 'community.time.at'
+  | 'community.time.todayComma'
+  | 'community.time.yesterdayComma'
+  | 'community.leaderboard.communityRanks'
+  | 'community.leaderboard.ranksDesc'
+  | 'community.leaderboard.ranksFooter'
+  | 'community.leaderboard.communityScore'
+  | 'community.leaderboard.you'
+  | 'community.leaderboard.pts'
+  | 'community.leaderboard.activitySignals'
+  | 'community.rankTier.transcend'
+  | 'community.rankTier.legend'
+  | 'community.rankTier.master'
+  | 'community.rankTier.diamond'
+  | 'community.rankTier.platinum'
+  | 'community.rankTier.gold'
+  | 'community.rankTier.silver'
+  | 'community.rankTier.bronze'
+  | 'community.rankTier.steel'
+  | 'community.rankTier.iron'
+  | 'community.rankTier.starter'
+  | 'community.settings.communityInfo'
+  | 'community.settings.avatar'
+  | 'community.settings.uploading'
+  | 'community.settings.apply'
+  | 'community.settings.change'
+  | 'community.settings.avatarFormats'
+  | 'community.settings.saving'
+  | 'community.settings.saveChanges'
+  | 'community.settings.inviteCodes'
+  | 'community.settings.newCode'
+  | 'community.settings.noInviteCodes'
+  | 'community.settings.uses'
+  | 'community.settings.expires'
+  | 'community.settings.inactive'
+  | 'community.settings.memberManagement'
+  | 'community.settings.demote'
+  | 'community.settings.transfer'
+  | 'community.settings.kick'
+  | 'community.settings.privacyControls'
+  | 'community.settings.privacyDesc'
+  | 'community.settings.caloriesMacros'
+  | 'community.settings.caloriesMacrosDesc'
+  | 'community.settings.workouts'
+  | 'community.settings.workoutsDesc'
+  | 'community.settings.weight'
+  | 'community.settings.weightDesc'
+  | 'community.settings.personalRecords'
+  | 'community.settings.prsDesc'
+  | 'community.settings.streak'
+  | 'community.settings.streakDesc'
+  | 'community.settings.goals'
+  | 'community.settings.goalsDesc'
+  | 'community.settings.level'
+  | 'community.settings.levelDesc'
+  | 'community.settings.bodyMetrics'
+  | 'community.settings.bodyMetricsDesc'
+  | 'community.settings.myPhotos'
+  | 'community.settings.myPhotosDesc'
+  | 'community.settings.addPhoto'
+  | 'community.settings.dangerZone'
+  | 'community.settings.deleteCommunity'
+  | 'community.settings.deleteWarning'
+  | 'community.settings.exp'
+  | 'community.settings.personalRecordsDesc'
+  | 'community.create.namePlaceholder'
+  | 'community.create.nameTaken'
+  | 'community.create.nameAvailable'
+  | 'community.create.descriptionPlaceholder'
+  | 'community.create.avatarLabel'
+  | 'community.create.creating'
+  | 'community.join.codeHint'
+  | 'community.leaveConfirmDesc'
+  | 'community.deleteWarning'
+  | 'community.deleteConfirmPrompt'
+  | 'community.deleteConfirmPlaceholder'
+  | 'community.transferOwnership'
+  | 'community.transferDesc'
+  | 'community.transferConfirmPrompt'
+  | 'community.transferButton'
+  | 'community.error.nameMinLength'
+  | 'community.error.nameMaxLength'
+  | 'community.error.descMaxLength'
+  | 'community.error.nameExists'
+  | 'community.error.createFailed'
+  | 'community.error.inviteCodeLength'
+  | 'community.error.joinFailed'
+  | 'community.error.invalidCode'
+  | 'community.error.codeExpired'
+  | 'community.error.communityFull'
+  | 'community.error.ownerCannotLeave'
+  | 'community.error.promoteFailed'
+  | 'community.error.demoteFailed'
+  | 'community.error.removeFailed'
+  | 'community.error.transferFailed'
+  | 'community.error.settingsFailed'
+  | 'community.error.avatarUploadFailed'
+  | 'community.error.uploadFailed'
+  | 'community.error.photoRemoveFailed'
+  | 'community.toast.codeCopied'
+  | 'community.toast.codeCreated'
+  | 'community.toast.codeRevoked'
+  | 'community.toast.promoted'
+  | 'community.toast.demoted'
+  | 'community.toast.memberRemoved'
+  | 'community.toast.left'
+  | 'community.toast.deleted'
+  | 'community.toast.ownershipTransferred'
+  | 'community.toast.settingsSaved'
+  | 'community.toast.avatarUpdated'
+  | 'community.toast.photoUploaded'
+  | 'community.toast.uploadFailed'
+  | 'community.toast.photoRemoved'
+  | 'community.memberStats.joined'
+  | 'community.memberStats.noStats'
+  | 'community.memberStats.todayNutrition'
+  | 'community.memberStats.caloriesConsumed'
+  | 'community.memberStats.protein'
+  | 'community.memberStats.carbs'
+  | 'community.memberStats.fat'
+  | 'community.memberStats.todayWorkouts'
+  | 'community.memberStats.noWorkoutsToday'
+  | 'community.memberStats.workoutsCompleted'
+  | 'community.memberStats.bodyWeight'
+  | 'community.memberStats.notSet'
+  | 'community.memberStats.currentWeight'
+  | 'community.memberStats.targetWeight'
+  | 'community.memberStats.height'
+  | 'community.memberStats.fitnessGoal'
+  | 'community.memberStats.activityLevel'
+  | 'community.memberStats.fitnessLevel'
+  | 'community.memberStats.consistency'
+  | 'community.memberStats.weeklyConsistency'
+  | 'community.memberStats.days'
+  | 'community.memberStats.streak'
+  | 'community.memberStats.strengthProgress'
+  | 'community.memberStats.volumeKg'
+  | 'community.memberStats.sets'
+  | 'community.memberStats.exercises'
+  | 'community.memberStats.personalRecords'
+  | 'community.memberStats.recentExercises'
+  | 'community.memberStats.last7Days'
+  | 'community.memberStats.photos'
+  | 'community.memberStats.noPhotos'
+  | 'community.memberStats.noPhotosDesc'
+  | 'community.lightbox.close'
+  | 'community.lightbox.previous'
+  | 'community.lightbox.next';
 
 // ════════════════════════════════════════════════════════════════
 // English
@@ -3010,6 +3181,178 @@ const en: Record<TranslationKey, string> = {
   'community.create_desc': 'Start a new community for your group.',
   'community.join_title': 'Join Community',
   'community.join_desc': 'Enter an invite code to join.',
+
+  // ── Community: extra EN ────────────────────────────────────
+  'community.private': 'Private',
+  'community.open': 'Open',
+  'community.board': 'Board',
+  'community.createButton': 'Create',
+  'community.leaveButton': 'Leave',
+  'community.deleteButton': 'Delete Community',
+  'community.cancel': 'Cancel',
+  'community.you': 'You',
+  'community.pts': 'pts',
+  'community.fallbackName': 'Community',
+  'community.membersCount': '{n} members',
+  'community.noMembers': 'No Members',
+  'community.noMembersDesc': 'Something went wrong — this community has no members',
+  'community.noGlobalRankings': 'No global rankings yet',
+  'community.globalRankings.title': 'Global Rankings',
+  'community.globalRankings.myCommunities': 'My Communities',
+  'community.time.justNow': 'just now',
+  'community.time.minutesAgo': '{n}m ago',
+  'community.time.hoursAgo': '{n}h ago',
+  'community.time.daysAgo': '{n}d ago',
+  'community.time.todayAt': 'Today at {time}',
+  'community.time.yesterdayAt': 'Yesterday at {time}',
+  'community.time.at': ' at ',
+  'community.time.todayComma': 'Today, {time}',
+  'community.time.yesterdayComma': 'Yesterday, {time}',
+  'community.leaderboard.communityRanks': 'Community Ranks',
+  'community.leaderboard.ranksDesc': 'Score is the average of Workout, Nutrition, Progress & Engagement.',
+  'community.leaderboard.ranksFooter': '11 ranks · Top rank requires ~1 year of consistency',
+  'community.leaderboard.communityScore': 'Community Score',
+  'community.leaderboard.you': 'You',
+  'community.leaderboard.pts': 'pts',
+  'community.leaderboard.activitySignals': 'Activity Signals',
+  'community.rankTier.transcend': 'Transcend',
+  'community.rankTier.legend': 'Legend',
+  'community.rankTier.master': 'Master',
+  'community.rankTier.diamond': 'Diamond',
+  'community.rankTier.platinum': 'Platinum',
+  'community.rankTier.gold': 'Gold',
+  'community.rankTier.silver': 'Silver',
+  'community.rankTier.bronze': 'Bronze',
+  'community.rankTier.steel': 'Steel',
+  'community.rankTier.iron': 'Iron',
+  'community.rankTier.starter': 'Starter',
+  'community.settings.communityInfo': 'Community Info',
+  'community.settings.avatar': 'Avatar',
+  'community.settings.uploading': 'Uploading...',
+  'community.settings.apply': 'Apply',
+  'community.settings.change': 'Change',
+  'community.settings.avatarFormats': 'PNG, JPG, WebP or GIF',
+  'community.settings.saving': 'Saving...',
+  'community.settings.saveChanges': 'Save Changes',
+  'community.settings.inviteCodes': 'Invite Codes',
+  'community.settings.newCode': 'New Code',
+  'community.settings.noInviteCodes': 'No invite codes yet',
+  'community.settings.uses': 'uses',
+  'community.settings.expires': 'Exp:',
+  'community.settings.inactive': 'Inactive',
+  'community.settings.memberManagement': 'Member Management',
+  'community.settings.demote': 'Demote',
+  'community.settings.transfer': 'Transfer',
+  'community.settings.kick': 'Kick',
+  'community.settings.privacyControls': 'Privacy Controls',
+  'community.settings.privacyDesc': 'Choose what stats you share with this community',
+  'community.settings.caloriesMacros': 'Calories & Macros',
+  'community.settings.caloriesMacrosDesc': 'Share your calorie intake and macros',
+  'community.settings.workouts': 'Workouts',
+  'community.settings.workoutsDesc': 'Share your workout details',
+  'community.settings.weight': 'Weight',
+  'community.settings.weightDesc': 'Share your weight and body metrics',
+  'community.settings.personalRecords': 'Personal Records',
+  'community.settings.prsDesc': 'Share your PRs',
+  'community.settings.streak': 'Streak',
+  'community.settings.streakDesc': 'Share your workout streak',
+  'community.settings.goals': 'Goals',
+  'community.settings.goalsDesc': 'Share your goal progress',
+  'community.settings.level': 'Level',
+  'community.settings.levelDesc': 'Share your fitness level',
+  'community.settings.bodyMetrics': 'Body Metrics',
+  'community.settings.bodyMetricsDesc': 'Share your body measurements',
+  'community.settings.myPhotos': 'My Photos',
+  'community.settings.myPhotosDesc': 'Share up to 2 photos visible to other community members',
+  'community.settings.addPhoto': 'Add Photo',
+  'community.settings.dangerZone': 'Danger Zone',
+  'community.settings.deleteCommunity': 'Delete Community',
+  'community.settings.deleteWarning': 'This action cannot be undone. All messages, members, and data will be permanently deleted.',
+  'community.settings.exp': 'Exp',
+  'community.settings.personalRecordsDesc': 'Share your PRs',
+  'community.create.namePlaceholder': 'e.g., Morning Warriors',
+  'community.create.nameTaken': 'This name is already taken',
+  'community.create.nameAvailable': 'This name is available',
+  'community.create.descriptionPlaceholder': 'What\'s your community about?',
+  'community.create.avatarLabel': 'Community Avatar',
+  'community.create.creating': 'Creating…',
+  'community.join.codeHint': 'Enter the 8-character code shared by a community admin',
+  'community.leaveConfirmDesc': 'Are you sure you want to leave "{name}"? You\'ll need a new invite code to rejoin.',
+  'community.deleteWarning': 'This action cannot be undone. All messages, members, and data will be permanently deleted.',
+  'community.deleteConfirmPrompt': 'Type "{name}" to confirm:',
+  'community.deleteConfirmPlaceholder': 'Type community name to confirm',
+  'community.transferOwnership': 'Transfer Ownership',
+  'community.transferDesc': 'This will transfer ownership of "{name}" to {target}. You will be demoted to member. This action cannot be undone.',
+  'community.transferConfirmPrompt': 'Type {name} to confirm',
+  'community.transferButton': 'Transfer Ownership',
+  'community.error.nameMinLength': 'Name must be at least 3 characters',
+  'community.error.nameMaxLength': 'Name must be at most 50 characters',
+  'community.error.descMaxLength': 'Description must be at most 500 characters',
+  'community.error.nameExists': 'A community with this name already exists',
+  'community.error.createFailed': 'Failed to create community',
+  'community.error.inviteCodeLength': 'Invite code must be 8 characters',
+  'community.error.joinFailed': 'Failed to join community',
+  'community.error.invalidCode': 'Invalid invite code',
+  'community.error.codeExpired': 'This invite code has expired',
+  'community.error.communityFull': 'This community is full',
+  'community.error.ownerCannotLeave': 'Owner cannot leave the community. Transfer ownership or delete it instead.',
+  'community.error.promoteFailed': 'Failed to promote',
+  'community.error.demoteFailed': 'Failed to demote',
+  'community.error.removeFailed': 'Failed to remove member',
+  'community.error.transferFailed': 'Failed to transfer ownership',
+  'community.error.settingsFailed': 'Failed to save settings',
+  'community.error.avatarUploadFailed': 'Failed to upload avatar',
+  'community.error.uploadFailed': 'Upload failed',
+  'community.error.photoRemoveFailed': 'Failed to remove photo',
+  'community.toast.codeCopied': 'Invite code copied to clipboard',
+  'community.toast.codeCreated': 'New invite code created',
+  'community.toast.codeRevoked': 'Invite code revoked',
+  'community.toast.promoted': 'Member promoted to admin',
+  'community.toast.demoted': 'Admin demoted to member',
+  'community.toast.memberRemoved': 'Member removed from community',
+  'community.toast.left': 'You left the community',
+  'community.toast.deleted': 'Community deleted',
+  'community.toast.ownershipTransferred': 'Ownership transferred',
+  'community.toast.settingsSaved': 'Settings saved',
+  'community.toast.avatarUpdated': 'Avatar updated',
+  'community.toast.photoUploaded': 'Photo uploaded',
+  'community.toast.uploadFailed': 'Upload failed',
+  'community.toast.photoRemoved': 'Photo removed',
+  'community.memberStats.joined': 'Joined',
+  'community.memberStats.noStats': 'No stats available yet',
+  'community.memberStats.todayNutrition': 'Today\'s Nutrition',
+  'community.memberStats.caloriesConsumed': 'calories consumed',
+  'community.memberStats.protein': 'Protein',
+  'community.memberStats.carbs': 'Carbs',
+  'community.memberStats.fat': 'Fat',
+  'community.memberStats.todayWorkouts': 'Today\'s Workouts',
+  'community.memberStats.noWorkoutsToday': 'No workouts yet today',
+  'community.memberStats.workoutsCompleted': 'workouts completed',
+  'community.memberStats.bodyWeight': 'Body & Weight',
+  'community.memberStats.notSet': 'Not set',
+  'community.memberStats.currentWeight': 'Current weight',
+  'community.memberStats.targetWeight': 'Target weight',
+  'community.memberStats.height': 'Height',
+  'community.memberStats.fitnessGoal': 'Fitness goal',
+  'community.memberStats.activityLevel': 'Activity level',
+  'community.memberStats.fitnessLevel': 'Fitness level',
+  'community.memberStats.consistency': 'Consistency',
+  'community.memberStats.weeklyConsistency': 'Weekly consistency',
+  'community.memberStats.days': 'days',
+  'community.memberStats.streak': 'Streak',
+  'community.memberStats.strengthProgress': 'Strength Progress',
+  'community.memberStats.volumeKg': 'Volume (kg)',
+  'community.memberStats.sets': 'Sets',
+  'community.memberStats.exercises': 'Exercises',
+  'community.memberStats.personalRecords': 'Personal Records',
+  'community.memberStats.recentExercises': 'Recent Exercises',
+  'community.memberStats.last7Days': 'Last 7 days',
+  'community.memberStats.photos': 'Photos',
+  'community.memberStats.noPhotos': 'No photos yet',
+  'community.memberStats.noPhotosDesc': 'Photos can be uploaded from settings',
+  'community.lightbox.close': 'Close',
+  'community.lightbox.previous': 'Previous',
+  'community.lightbox.next': 'Next',
 };
 
 // ════════════════════════════════════════════════════════════════
@@ -4514,6 +4857,178 @@ const fr: Record<TranslationKey, string> = {
   'community.create_desc': 'Démarrez une nouvelle communauté pour votre groupe.',
   'community.join_title': 'Rejoindre une communauté',
   'community.join_desc': 'Entrez un code d\'invitation pour rejoindre.',
+
+  // ── Community: extra FR ────────────────────────────────────
+  'community.private': 'Privé',
+  'community.open': 'Ouvert',
+  'community.board': 'Classement',
+  'community.createButton': 'Créer',
+  'community.leaveButton': 'Quitter',
+  'community.deleteButton': 'Supprimer la communauté',
+  'community.cancel': 'Annuler',
+  'community.you': 'Vous',
+  'community.pts': 'pts',
+  'community.fallbackName': 'Communauté',
+  'community.membersCount': '{n} membres',
+  'community.noMembers': 'Aucun membre',
+  'community.noMembersDesc': 'Un problème est survenu — cette communauté n\'a pas de membres',
+  'community.noGlobalRankings': 'Aucun classement global pour l\'instant',
+  'community.globalRankings.title': 'Classement Global',
+  'community.globalRankings.myCommunities': 'Mes Communautés',
+  'community.time.justNow': 'à l\'instant',
+  'community.time.minutesAgo': 'il y a {n}min',
+  'community.time.hoursAgo': 'il y a {n}h',
+  'community.time.daysAgo': 'il y a {n}j',
+  'community.time.todayAt': 'Aujourd\'hui à {time}',
+  'community.time.yesterdayAt': 'Hier à {time}',
+  'community.time.at': ' à ',
+  'community.time.todayComma': 'Aujourd\'hui, {time}',
+  'community.time.yesterdayComma': 'Hier, {time}',
+  'community.leaderboard.communityRanks': 'Rangs de Communauté',
+  'community.leaderboard.ranksDesc': 'Le score est la moyenne d\'Entraînement, Nutrition, Régularité et Engagement.',
+  'community.leaderboard.ranksFooter': '11 rangs · Le rang le plus élevé nécessite ~1 an de régularité',
+  'community.leaderboard.communityScore': 'Score de la Communauté',
+  'community.leaderboard.you': 'Vous',
+  'community.leaderboard.pts': 'pts',
+  'community.leaderboard.activitySignals': 'Signaux d\'Activité',
+  'community.rankTier.transcend': 'Transcendance',
+  'community.rankTier.legend': 'Légende',
+  'community.rankTier.master': 'Maître',
+  'community.rankTier.diamond': 'Diamant',
+  'community.rankTier.platinum': 'Platine',
+  'community.rankTier.gold': 'Or',
+  'community.rankTier.silver': 'Argent',
+  'community.rankTier.bronze': 'Bronze',
+  'community.rankTier.steel': 'Acier',
+  'community.rankTier.iron': 'Fer',
+  'community.rankTier.starter': 'Débutant',
+  'community.settings.communityInfo': 'Infos de la Communauté',
+  'community.settings.avatar': 'Avatar',
+  'community.settings.uploading': 'Téléchargement…',
+  'community.settings.apply': 'Appliquer',
+  'community.settings.change': 'Changer',
+  'community.settings.avatarFormats': 'PNG, JPG, WebP ou GIF',
+  'community.settings.saving': 'Enregistrement…',
+  'community.settings.saveChanges': 'Enregistrer les modifications',
+  'community.settings.inviteCodes': 'Codes d\'Invitation',
+  'community.settings.newCode': 'Nouveau Code',
+  'community.settings.noInviteCodes': 'Aucun code d\'invitation',
+  'community.settings.uses': 'utilisations',
+  'community.settings.expires': 'Exp :',
+  'community.settings.inactive': 'Inactif',
+  'community.settings.memberManagement': 'Gestion des Membres',
+  'community.settings.demote': 'Rétrograder',
+  'community.settings.transfer': 'Transférer',
+  'community.settings.kick': 'Exclure',
+  'community.settings.privacyControls': 'Contrôles de Confidentialité',
+  'community.settings.privacyDesc': 'Choisissez les statistiques que vous partagez avec cette communauté',
+  'community.settings.caloriesMacros': 'Calories & Macros',
+  'community.settings.caloriesMacrosDesc': 'Partagez vos calories et macros',
+  'community.settings.workouts': 'Entraînements',
+  'community.settings.workoutsDesc': 'Partagez vos détails d\'entraînement',
+  'community.settings.weight': 'Poids',
+  'community.settings.weightDesc': 'Partagez votre poids et métriques corporelles',
+  'community.settings.personalRecords': 'Records Personnels',
+  'community.settings.prsDesc': 'Partagez vos PRs',
+  'community.settings.streak': 'Série',
+  'community.settings.streakDesc': 'Partagez votre série d\'entraînement',
+  'community.settings.goals': 'Objectifs',
+  'community.settings.goalsDesc': 'Partagez la progression de vos objectifs',
+  'community.settings.level': 'Niveau',
+  'community.settings.levelDesc': 'Partagez votre niveau de fitness',
+  'community.settings.bodyMetrics': 'Métriques Corporelles',
+  'community.settings.bodyMetricsDesc': 'Partagez vos mensurations',
+  'community.settings.myPhotos': 'Mes Photos',
+  'community.settings.myPhotosDesc': 'Partagez jusqu\'à 2 photos visibles par les autres membres',
+  'community.settings.addPhoto': 'Ajouter une Photo',
+  'community.settings.dangerZone': 'Zone Dangereuse',
+  'community.settings.deleteCommunity': 'Supprimer la communauté',
+  'community.settings.deleteWarning': 'Cette action est irréversible. Tous les messages, membres et données seront supprimés définitivement.',
+  'community.settings.exp': 'Exp',
+  'community.settings.personalRecordsDesc': 'Partagez vos PRs',
+  'community.create.namePlaceholder': 'p. ex., Morning Warriors',
+  'community.create.nameTaken': 'Ce nom est déjà pris',
+  'community.create.nameAvailable': 'Ce nom est disponible',
+  'community.create.descriptionPlaceholder': 'De quoi parle votre communauté ?',
+  'community.create.avatarLabel': 'Avatar de la Communauté',
+  'community.create.creating': 'Création…',
+  'community.join.codeHint': 'Entrez le code à 8 caractères partagé par un admin',
+  'community.leaveConfirmDesc': 'Êtes-vous sûr de vouloir quitter « {name} » ? Vous aurez besoin d\'un nouveau code pour revenir.',
+  'community.deleteWarning': 'Cette action est irréversible. Tous les messages, membres et données seront supprimés définitivement.',
+  'community.deleteConfirmPrompt': 'Tapez « {name} » pour confirmer :',
+  'community.deleteConfirmPlaceholder': 'Tapez le nom de la communauté pour confirmer',
+  'community.transferOwnership': 'Transférer la Propriété',
+  'community.transferDesc': 'La propriété de « {name} » sera transférée à {target}. Vous serez rétrogradé membre. Cette action est irréversible.',
+  'community.transferConfirmPrompt': 'Tapez {name} pour confirmer',
+  'community.transferButton': 'Transférer la Propriété',
+  'community.error.nameMinLength': 'Le nom doit contenir au moins 3 caractères',
+  'community.error.nameMaxLength': 'Le nom ne doit pas dépasser 50 caractères',
+  'community.error.descMaxLength': 'La description ne doit pas dépasser 500 caractères',
+  'community.error.nameExists': 'Une communauté avec ce nom existe déjà',
+  'community.error.createFailed': 'Échec de la création de la communauté',
+  'community.error.inviteCodeLength': 'Le code d\'invitation doit contenir 8 caractères',
+  'community.error.joinFailed': 'Échec de l\'adhésion',
+  'community.error.invalidCode': 'Code d\'invitation invalide',
+  'community.error.codeExpired': 'Ce code d\'invitation a expiré',
+  'community.error.communityFull': 'Cette communauté est pleine',
+  'community.error.ownerCannotLeave': 'Le propriétaire ne peut pas quitter. Transférez la propriété ou supprimez la communauté.',
+  'community.error.promoteFailed': 'Échec de la promotion',
+  'community.error.demoteFailed': 'Échec de la rétrogradation',
+  'community.error.removeFailed': 'Échec de l\'exclusion du membre',
+  'community.error.transferFailed': 'Échec du transfert de propriété',
+  'community.error.settingsFailed': 'Échec de l\'enregistrement',
+  'community.error.avatarUploadFailed': 'Échec du téléchargement de l\'avatar',
+  'community.error.uploadFailed': 'Échec du téléchargement',
+  'community.error.photoRemoveFailed': 'Échec de la suppression de la photo',
+  'community.toast.codeCopied': 'Code copié dans le presse-papier',
+  'community.toast.codeCreated': 'Nouveau code d\'invitation créé',
+  'community.toast.codeRevoked': 'Code d\'invitation révoqué',
+  'community.toast.promoted': 'Membre promu admin',
+  'community.toast.demoted': 'Admin rétrogradé membre',
+  'community.toast.memberRemoved': 'Membre exclu de la communauté',
+  'community.toast.left': 'Vous avez quitté la communauté',
+  'community.toast.deleted': 'Communauté supprimée',
+  'community.toast.ownershipTransferred': 'Propriété transférée',
+  'community.toast.settingsSaved': 'Paramètres enregistrés',
+  'community.toast.avatarUpdated': 'Avatar mis à jour',
+  'community.toast.photoUploaded': 'Photo téléchargée',
+  'community.toast.uploadFailed': 'Échec du téléchargement',
+  'community.toast.photoRemoved': 'Photo supprimée',
+  'community.memberStats.joined': 'A rejoint',
+  'community.memberStats.noStats': 'Aucune statistique disponible',
+  'community.memberStats.todayNutrition': 'Nutrition du Jour',
+  'community.memberStats.caloriesConsumed': 'calories consommées',
+  'community.memberStats.protein': 'Protéines',
+  'community.memberStats.carbs': 'Glucides',
+  'community.memberStats.fat': 'Lipides',
+  'community.memberStats.todayWorkouts': 'Entraînements du Jour',
+  'community.memberStats.noWorkoutsToday': 'Aucun entraînement aujourd\'hui',
+  'community.memberStats.workoutsCompleted': 'entraînements complétés',
+  'community.memberStats.bodyWeight': 'Corps & Poids',
+  'community.memberStats.notSet': 'Non défini',
+  'community.memberStats.currentWeight': 'Poids actuel',
+  'community.memberStats.targetWeight': 'Poids cible',
+  'community.memberStats.height': 'Taille',
+  'community.memberStats.fitnessGoal': 'Objectif fitness',
+  'community.memberStats.activityLevel': 'Niveau d\'activité',
+  'community.memberStats.fitnessLevel': 'Niveau de fitness',
+  'community.memberStats.consistency': 'Régularité',
+  'community.memberStats.weeklyConsistency': 'Régularité hebdomadaire',
+  'community.memberStats.days': 'jours',
+  'community.memberStats.streak': 'Série',
+  'community.memberStats.strengthProgress': 'Progression Force',
+  'community.memberStats.volumeKg': 'Volume (kg)',
+  'community.memberStats.sets': 'Séries',
+  'community.memberStats.exercises': 'Exercices',
+  'community.memberStats.personalRecords': 'Records Personnels',
+  'community.memberStats.recentExercises': 'Exercices Récents',
+  'community.memberStats.last7Days': '7 derniers jours',
+  'community.memberStats.photos': 'Photos',
+  'community.memberStats.noPhotos': 'Aucune photo',
+  'community.memberStats.noPhotosDesc': 'Les photos peuvent être ajoutées depuis les paramètres',
+  'community.lightbox.close': 'Fermer',
+  'community.lightbox.previous': 'Précédent',
+  'community.lightbox.next': 'Suivant',
 };
 
 // ════════════════════════════════════════════════════════════════
