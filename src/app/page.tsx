@@ -1537,15 +1537,15 @@ function ProgressCompanionHome() {
       
 
       
-      {/* ═══ FLOATING TAB DOCK ═══ */}
+      {/* ═══ FLOATING TAB PILLS ═══ */}
       {/* Hidden during workout tracking or food scanning */}
       {!isWorkoutTracking && !isInsideCommunity && !isFoodScanning && (
         <nav
-          className="fixed bottom-3 left-3 right-3 z-40"
+          className="fixed bottom-3 left-0 right-0 z-40"
           role="navigation"
           aria-label="Main navigation"
         >
-          <div className="flex items-center justify-around gap-1.5 px-2 py-2 bg-white/70 dark:bg-black/60 backdrop-blur-2xl rounded-[1.75rem] shadow-lg shadow-black/5 dark:shadow-black/30 border border-white/40 dark:border-white/10">
+          <div className="flex items-end justify-center gap-2.5 px-4">
             {tabs.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -1556,19 +1556,16 @@ function ProgressCompanionHome() {
                   onPointerEnter={() => prefetchTab(tab.id as any, user?.id)}
                   onTouchStart={() => prefetchTab(tab.id as any, user?.id)}
                   aria-current={isActive ? "page" : undefined}
+                  aria-label={tab.label}
                   tabIndex={isActive ? 0 : -1}
                   className={cn(
-                    "relative flex flex-col items-center justify-center flex-1 py-2.5 rounded-2xl transition-all duration-300 ease-out btn-press",
+                    "flex items-center justify-center w-14 h-14 rounded-2xl transition-all duration-300 ease-out btn-press",
                     isActive
-                      ? "bg-emerald-500/15 text-emerald-500 scale-[1.02]"
-                      : "text-muted-foreground/50 hover:text-muted-foreground/80 active:scale-95"
+                      ? "bg-white/80 dark:bg-white/15 backdrop-blur-2xl text-emerald-500 scale-105 shadow-lg shadow-black/10 dark:shadow-black/40 border border-white/50 dark:border-white/15"
+                      : "bg-white/40 dark:bg-white/8 backdrop-blur-xl text-muted-foreground/50 hover:text-muted-foreground/80 active:scale-92 border border-white/30 dark:border-white/5"
                   )}
                 >
                   <Icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.2 : 1.5} />
-                  <span className={cn(
-                    "text-[10px] mt-1.5 font-medium tracking-wide",
-                    isActive ? "opacity-100" : "opacity-50"
-                  )}>{tab.label}</span>
                 </button>
               );
             })}
