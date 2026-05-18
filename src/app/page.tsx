@@ -1536,8 +1536,8 @@ function ProgressCompanionHome() {
           role="navigation"
           aria-label="Main navigation"
         >
-          <div className="flex justify-center px-2">
-            <div className="flex items-center justify-around w-full max-w-md rounded-[1.75rem] bg-white/70 dark:bg-white/10 backdrop-blur-2xl border border-white/50 dark:border-white/10 shadow-lg shadow-black/[0.06] dark:shadow-black/30 px-1.5 py-1.5">
+          <div className="flex justify-center px-4">
+            <div className="inline-flex items-center gap-1 rounded-[1.75rem] bg-white/70 dark:bg-white/10 backdrop-blur-2xl border border-white/50 dark:border-white/10 shadow-lg shadow-black/[0.06] dark:shadow-black/30 px-1.5 py-1.5">
               {tabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
