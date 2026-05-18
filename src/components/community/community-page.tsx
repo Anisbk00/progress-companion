@@ -62,6 +62,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { useLocale } from '@/hooks/use-locale';
+import type { TranslationKey } from '@/lib/i18n/translations';
 import { useApp } from '@/contexts/app-context';
 import { useCommunity, type GlobalCommunityRanking } from '@/contexts/community-context';
 import { useTheme } from 'next-themes';
@@ -149,7 +150,7 @@ interface InviteCode {
 
 // ─── Helper Functions ────────────────────────────────────────────────────────
 
-function formatTimeAgo(dateStr: string, t: (key: string, vars?: Record<string, string | number>) => string): string {
+function formatTimeAgo(dateStr: string, t: (key: TranslationKey, vars?: Record<string, string | number>) => string): string {
   const now = new Date();
   const date = new Date(dateStr);
   const diffMs = now.getTime() - date.getTime();
@@ -173,7 +174,7 @@ function formatMessageTime(dateStr: string): string {
     date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
-function formatFullTimestamp(dateStr: string, t: (key: string, vars?: Record<string, string | number>) => string): string {
+function formatFullTimestamp(dateStr: string, t: (key: TranslationKey, vars?: Record<string, string | number>) => string): string {
   const date = new Date(dateStr);
   const now = new Date();
   const isToday = date.toDateString() === now.toDateString();
@@ -185,7 +186,7 @@ function formatFullTimestamp(dateStr: string, t: (key: string, vars?: Record<str
   return date.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + t('community.time.at') + ' ' + time;
 }
 
-function formatDividerTime(dateStr: string, t: (key: string, vars?: Record<string, string | number>) => string): string {
+function formatDividerTime(dateStr: string, t: (key: TranslationKey, vars?: Record<string, string | number>) => string): string {
   const date = new Date(dateStr);
   const now = new Date();
   const isToday = date.toDateString() === now.toDateString();
@@ -200,7 +201,7 @@ function formatDividerTime(dateStr: string, t: (key: string, vars?: Record<strin
 
 const TIME_GAP_MS = 5 * 60 * 1000; // 5 minutes
 
-function getRoleBadge(role: string, t: (key: string, vars?: Record<string, string | number>) => string) {
+function getRoleBadge(role: string, t: (key: TranslationKey, vars?: Record<string, string | number>) => string) {
   switch (role) {
     case 'owner':
       return { icon: Crown, label: t('community.role.owner'), className: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400 border-amber-200 dark:border-amber-800' };
@@ -224,7 +225,7 @@ function getRankStyle(rank: number) {
   }
 }
 
-function getRankTierConfig(tier: string, t: (key: string, vars?: Record<string, string | number>) => string) {
+function getRankTierConfig(tier: string, t: (key: TranslationKey, vars?: Record<string, string | number>) => string) {
   switch (tier) {
     case 'transcend':
       return { label: t('community.rankTier.transcend'), color: 'text-amber-400 dark:text-amber-300', bg: 'bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/60 dark:to-orange-950/60', border: 'border-amber-300 dark:border-amber-700', icon: Flame, glow: 'shadow-amber-500/30' };
@@ -746,7 +747,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
   const handleJoinCommunity = useCallback(async () => {
     const code = inviteCode.trim().toUpperCase();
     if (code.length !== 8) {
-      setJoinError(t('community.error.codeLength'));
+      setJoinError(t('community.error.inviteCodeLength'));
       return;
     }
     setJoinError('');
@@ -810,7 +811,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
   const handleCopyInviteCode = useCallback((code: string) => {
     navigator.clipboard.writeText(code).then(() => {
-      toast.success(t('community.toast.inviteCopied'));
+      toast.success(t('community.toast.codeCopied'));
     });
   }, []);
 
@@ -908,7 +909,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
     setActionLoading('transfer');
     try {
       await communityCtx.transferOwnership(selectedCommunityId, transferTarget.userId);
-      toast.success(t('community.toast.transferred'));
+      toast.success(t('community.toast.ownershipTransferred'));
       setTransferDialogOpen(false);
       setTransferTarget(null);
     } catch (err: any) {
@@ -929,7 +930,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
       });
       toast.success(t('community.toast.settingsSaved'));
     } catch (err) {
-      toast.error(t('community.error.saveSettingsFailed'));
+      toast.error(t('community.error.settingsFailed'));
     }
     setSettingsSaving(false);
   }, [settingsName, settingsDescription, settingsMaxMembers, selectedCommunityId, communityCtx]);
@@ -999,7 +1000,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
       });
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        throw new Error(err.error || t('community.error.uploadAvatarFailed'));;
+        throw new Error(err.error || t('community.error.avatarUploadFailed'));;
       }
       const result = await response.json();
       // Update the community in context
@@ -1009,7 +1010,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
       setSettingsAvatarPreview(null);
       toast.success(t('community.toast.avatarUpdated'));
     } catch (err) {
-      toast.error(t('community.error.uploadAvatarFailed'));
+      toast.error(t('community.error.avatarUploadFailed'));
     } finally {
       setAvatarUploading(false);
     }
@@ -1119,10 +1120,10 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
         setCommunityPhotos(prev => prev.filter(p => p.id !== photoId));
         toast.success(t('community.toast.photoRemoved'));
       } else {
-        toast.error(t('community.error.removePhotoFailed'));
+        toast.error(t('community.error.photoRemoveFailed'));
       }
     } catch {
-      toast.error(t('community.error.removePhotoFailed'));
+      toast.error(t('community.error.photoRemoveFailed'));
     } finally {
       setPhotoDeleting(null);
     }
@@ -1492,7 +1493,8 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               <div className="flex items-center gap-2">
                 {userCommunityRanks.map((ucr) => {
                   const tierCfg = getRankTierConfig(
-                    globalRankings?.find(r => r.community_id === ucr.community_id)?.rank_tier ?? 'starter'
+                    globalRankings?.find(r => r.community_id === ucr.community_id)?.rank_tier ?? 'starter',
+                    t
                   );
                   const TierIcon = tierCfg.icon;
                   return (
@@ -2757,6 +2759,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                   {t('community.settings.demote')}
                                 </Button>
                               )}
+                              {isOwner && (
                               <Button
                                   variant="ghost"
                                   size="sm"
@@ -2782,6 +2785,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                                   <Loader2 className="h-3 w-3 mr-1 animate-spin" />
                                 ) : null}
                                 {t('community.settings.kick')}
+                              </Button>
                             </div>
                           </div>
                         );
@@ -3533,7 +3537,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                       {(s as any).strength_stats.total_volume != null && (
                         <div className="text-center p-2 rounded-lg bg-blue-50 dark:bg-blue-950/30">
                           <div className="text-sm font-bold text-blue-600 dark:text-blue-400">{(s as any).strength_stats.total_volume >= 1000 ? `${((s as any).strength_stats.total_volume / 1000).toFixed(1)}k` : (s as any).strength_stats.total_volume}</div>
-                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.volume')}</div>
+                          <div className="text-[10px] text-muted-foreground">{t('community.memberStats.volumeKg')}</div>
                         </div>
                       )}
                       {(s as any).strength_stats.total_sets != null && (
@@ -3650,8 +3654,8 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                     <div className="h-12 w-12 rounded-full bg-muted/60 flex items-center justify-center mb-2">
                       <Camera className="h-5 w-5 text-muted-foreground/50" />
                     </div>
-                    <p className="text-xs text-muted-foreground">{t('community.memberStats.noPhotosYet')}</p>
-                    <p className="text-[10px] text-muted-foreground/60 mt-0.5">{t('community.memberStats.photosDesc')}</p>
+                    <p className="text-xs text-muted-foreground">{t('community.memberStats.noPhotos')}</p>
+                    <p className="text-[10px] text-muted-foreground/60 mt-0.5">{t('community.memberStats.noPhotosDesc')}</p>
                   </div>
                 )}
               </div>

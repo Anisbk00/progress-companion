@@ -1666,6 +1666,7 @@ export type TranslationKey =
   | 'community.memberStats.days'
   | 'community.memberStats.streak'
   | 'community.memberStats.strengthProgress'
+  | 'community.memberStats.rank'
   | 'community.memberStats.volumeKg'
   | 'community.memberStats.sets'
   | 'community.memberStats.exercises'
@@ -3341,6 +3342,7 @@ const en: Record<TranslationKey, string> = {
   'community.memberStats.days': 'days',
   'community.memberStats.streak': 'Streak',
   'community.memberStats.strengthProgress': 'Strength Progress',
+  'community.memberStats.rank': 'Rank',
   'community.memberStats.volumeKg': 'Volume (kg)',
   'community.memberStats.sets': 'Sets',
   'community.memberStats.exercises': 'Exercises',
@@ -5017,6 +5019,7 @@ const fr: Record<TranslationKey, string> = {
   'community.memberStats.days': 'jours',
   'community.memberStats.streak': 'Série',
   'community.memberStats.strengthProgress': 'Progression Force',
+  'community.memberStats.rank': 'Rang',
   'community.memberStats.volumeKg': 'Volume (kg)',
   'community.memberStats.sets': 'Séries',
   'community.memberStats.exercises': 'Exercices',
