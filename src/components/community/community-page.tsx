@@ -1289,7 +1289,15 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
       );
     }
 
-    if (!globalRankings || globalRankings.length === 0) return null;
+    if (!globalRankings || globalRankings.length === 0) {
+      if (globalRankingsLoading) return null; // skeleton already handled above
+      return (
+        <div className="px-4 py-6 text-center">
+          <Trophy className="h-8 w-8 mx-auto text-muted-foreground/30 mb-2" />
+          <p className="text-xs text-muted-foreground/50">No global rankings yet</p>
+        </div>
+      );
+    }
 
     // Find top 3 for podium highlight
     const top3 = globalRankings.slice(0, 3);
@@ -1505,22 +1513,6 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
 
         {/* Scrollable content */}
         <div className="flex-1 overflow-y-auto min-h-0">
-          {/* ═══ Global Rankings ═══ */}
-          {renderGlobalRankings()}
-
-          {/* ═══ Divider ═══ */}
-          {globalRankings && globalRankings.length > 0 && communities.length > 0 && (
-            <div className="px-4 py-3">
-              <div className="flex items-center gap-2">
-                <Separator className="flex-1" />
-                <span className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">
-                  My Communities
-                </span>
-                <Separator className="flex-1" />
-              </div>
-            </div>
-          )}
-
           {/* ═══ Community List ═══ */}
           {communities.length === 0 ? (
             <div className="pb-24">
@@ -1543,7 +1535,7 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
               />
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-4 pb-24">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 px-4">
             <AnimatePresence mode="popLayout">
               {communities.map((community) => {
                 const roleBadge = getRoleBadge(community.role);
@@ -1632,6 +1624,24 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
             </AnimatePresence>
             </div>
           )}
+
+          {/* ═══ Divider ═══ */}
+          {globalRankings && globalRankings.length > 0 && (
+            <div className="px-4 py-3">
+              <div className="flex items-center gap-2">
+                <Separator className="flex-1" />
+                <span className="text-[10px] font-semibold text-muted-foreground/60 uppercase tracking-wider">
+                  Global Rankings
+                </span>
+                <Separator className="flex-1" />
+              </div>
+            </div>
+          )}
+
+          {/* ═══ Global Rankings — at bottom ═══ */}
+          <div className="pb-24">
+            {renderGlobalRankings()}
+          </div>
         </div>
       </div>
     );
