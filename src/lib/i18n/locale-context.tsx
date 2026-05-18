@@ -55,8 +55,8 @@ export interface LocaleContextValue {
   /** BCP-47 language tag (e.g. 'ar-SA') */
   bcp47: string;
 
-  /** Translate a key */
-  t: (key: TranslationKey) => string;
+  /** Translate a key with optional variable interpolation (e.g. {n}, {name}) */
+  t: (key: TranslationKey, vars?: Record<string, string | number>) => string;
 
   // ── Formatters (bound to current locale) ─────────────────
   formatInteger: (value: number) => string;
@@ -102,7 +102,15 @@ export function LocaleProvider({ locale, children }: LocaleProviderProps) {
 
   // Memoised translate function
   const t = useCallback(
-    (key: TranslationKey) => resolveTranslation(key, locale),
+    (key: TranslationKey, vars?: Record<string, string | number>) => {
+      let str = resolveTranslation(key, locale);
+      if (vars) {
+        for (const [k, v] of Object.entries(vars)) {
+          str = str.replace(new RegExp(`\{${k}\}`, 'g'), String(v));
+        }
+      }
+      return str;
+    },
     [locale],
   );
 
@@ -152,7 +160,15 @@ export function useLocale(): LocaleContextValue {
       dir: 'ltr',
       isRTL: false,
       bcp47: 'en-US',
-      t: (key) => resolveTranslation(key, 'en'),
+      t: (key, vars) => {
+        let str = resolveTranslation(key, 'en');
+        if (vars) {
+          for (const [k, v] of Object.entries(vars)) {
+            str = str.replace(new RegExp(`\{${k}\}`, 'g'), String(v));
+          }
+        }
+        return str;
+      },
       formatInteger: (v) => formatInteger(v, 'en'),
       formatDecimal: (v, d) => formatDecimal(v, 'en', d),
       formatPercent: (v) => formatPercent(v, 'en'),
