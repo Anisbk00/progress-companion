@@ -2259,26 +2259,26 @@ export default function CommunityPage({ onDepthChange }: CommunityPageProps) {
                 </div>
 
                 {/* Score breakdown mini-cards */}
-                <div className="grid grid-cols-4 gap-2 mt-3">
-                  <div className="text-center p-2 rounded-lg bg-black/5 dark:bg-white/5">
+                <div className="grid grid-cols-4 gap-1.5 mt-3">
+                  <div className="text-center p-2 rounded-xl bg-black/5 dark:bg-white/5 overflow-hidden">
                     <Dumbbell className="h-3.5 w-3.5 mx-auto mb-0.5 text-blue-500" />
-                    <div className="text-sm font-bold text-foreground">{boardStatsData.avg_workout_score}</div>
-                    <div className="text-[11px] text-muted-foreground uppercase tracking-wider">Workout</div>
+                    <div className="text-sm font-bold text-foreground tabular-nums">{boardStatsData.avg_workout_score}</div>
+                    <div className="text-[10px] text-muted-foreground uppercase truncate">Workout</div>
                   </div>
-                  <div className="text-center p-2 rounded-lg bg-black/5 dark:bg-white/5">
+                  <div className="text-center p-2 rounded-xl bg-black/5 dark:bg-white/5 overflow-hidden">
                     <Utensils className="h-3.5 w-3.5 mx-auto mb-0.5 text-green-500" />
-                    <div className="text-sm font-bold text-foreground">{boardStatsData.avg_nutrition_score}</div>
-                    <div className="text-[11px] text-muted-foreground uppercase tracking-wider">Nutrition</div>
+                    <div className="text-sm font-bold text-foreground tabular-nums">{boardStatsData.avg_nutrition_score}</div>
+                    <div className="text-[10px] text-muted-foreground uppercase truncate">Nutrition</div>
                   </div>
-                  <div className="text-center p-2 rounded-lg bg-black/5 dark:bg-white/5">
+                  <div className="text-center p-2 rounded-xl bg-black/5 dark:bg-white/5 overflow-hidden">
                     <TrendingUp className="h-3.5 w-3.5 mx-auto mb-0.5 text-pink-500" />
-                    <div className="text-sm font-bold text-foreground">{boardStatsData.avg_progress_score}</div>
-                    <div className="text-[11px] text-muted-foreground uppercase tracking-wider">Consistency</div>
+                    <div className="text-sm font-bold text-foreground tabular-nums">{boardStatsData.avg_progress_score}</div>
+                    <div className="text-[10px] text-muted-foreground uppercase truncate">Consistency</div>
                   </div>
-                  <div className="text-center p-2 rounded-lg bg-black/5 dark:bg-white/5">
+                  <div className="text-center p-2 rounded-xl bg-black/5 dark:bg-white/5 overflow-hidden">
                     <Flame className="h-3.5 w-3.5 mx-auto mb-0.5 text-amber-500" />
-                    <div className="text-sm font-bold text-foreground">{boardStatsData.avg_engagement_score}</div>
-                    <div className="text-[11px] text-muted-foreground uppercase tracking-wider">Engagement</div>
+                    <div className="text-sm font-bold text-foreground tabular-nums">{boardStatsData.avg_engagement_score}</div>
+                    <div className="text-[10px] text-muted-foreground uppercase truncate">Engagement</div>
                   </div>
                 </div>
               </div>
