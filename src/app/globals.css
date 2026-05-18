@@ -1533,25 +1533,28 @@ body {
 }
 
 /* ═══ TAB PANEL TRANSITIONS ═══ */
-/* Lightweight CSS-only transitions — no React re-renders, no Framer Motion overhead. */
+/* Apple-style crossfade — opacity-only, NO transform.
+   Transform on .tab-panel breaks position:fixed on descendants
+   (scanner, FAB, modals) during the transition window.
+   Using opacity + filter gives a smooth depth-like feel
+   without the containing-block side effect. */
 .tab-panel {
-  transition: opacity 0.2s ease-out, transform 0.2s ease-out;
-  will-change: opacity, transform;
+  transition: opacity 0.35s cubic-bezier(0.25, 0.1, 0.25, 1),
+              filter 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
+  will-change: opacity;
+  backface-visibility: hidden;
 }
 .tab-panel-inactive {
   opacity: 0;
   pointer-events: none;
   visibility: hidden;
-  transform: translateX(8px);
+  filter: blur(2px);
 }
 .tab-panel-active {
   opacity: 1;
   pointer-events: auto;
   visibility: visible;
-  transform: translateX(0);
-}
-.tab-panel-slide-left.tab-panel-inactive {
-  transform: translateX(-8px);
+  filter: blur(0px);
 }
 
 /* Card hover effect */

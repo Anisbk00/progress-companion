@@ -1048,17 +1048,8 @@ function ProgressCompanionHome() {
     { id: 'profile', label: t('nav.profile'), icon: User },
   ];
 
-  // Tab transition direction tracking
+  // Tab IDs for prefetch (stable reference)
   const tabIds = tabs.map(t => t.id);
-  const prevTabIdxRef = useRef(0);
-  const [tabSlideDir, setTabSlideDir] = useState<'left' | 'right'>('right');
-
-  useEffect(() => {
-    const currIdx = tabIds.indexOf(activeTab);
-    const prevIdx = prevTabIdxRef.current;
-    setTabSlideDir(currIdx < prevIdx ? 'left' : 'right');
-    prevTabIdxRef.current = currIdx;
-  }, [activeTab, tabIds]);
   
   // Pull to refresh with proper error handling and state recovery
   // Uses ref-based lock to prevent race conditions with tab focus refresh
@@ -1356,7 +1347,7 @@ function ProgressCompanionHome() {
           >
             {/* Tab content — all tabs stay mounted, only active is visible (preserves state & scroll) */}
             <div
-              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'home' ? 'tab-panel-active' : cn('tab-panel-inactive', tabSlideDir === 'left' && 'tab-panel-slide-left'), !isWorkoutTracking && 'pb-28')}
+              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'home' ? 'tab-panel-active' : 'tab-panel-inactive', !isWorkoutTracking && 'pb-28')}
               role="region"
               aria-label="Home dashboard"
               aria-hidden={activeTab !== 'home'}
@@ -1453,7 +1444,7 @@ function ProgressCompanionHome() {
             </div>
             
             <div
-              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'foods' ? 'tab-panel-active' : cn('tab-panel-inactive', tabSlideDir === 'left' && 'tab-panel-slide-left'), !isWorkoutTracking && 'pb-28')}
+              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'foods' ? 'tab-panel-active' : 'tab-panel-inactive', !isWorkoutTracking && 'pb-28')}
               role="region"
               aria-label="Foods and nutrition tracking"
               aria-hidden={activeTab !== 'foods'}
@@ -1466,7 +1457,7 @@ function ProgressCompanionHome() {
             </div>
             
             <div
-              className={cn('tab-panel absolute inset-0 overflow-hidden', activeTab === 'community' ? 'tab-panel-active' : cn('tab-panel-inactive', tabSlideDir === 'left' && 'tab-panel-slide-left'))}
+              className={cn('tab-panel absolute inset-0 overflow-hidden', activeTab === 'community' ? 'tab-panel-active' : 'tab-panel-inactive')}
               role="region"
               aria-label="Community"
               aria-hidden={activeTab !== 'community'}
@@ -1479,7 +1470,7 @@ function ProgressCompanionHome() {
             </div>
             
             <div
-              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'workouts' ? 'tab-panel-active' : cn('tab-panel-inactive', tabSlideDir === 'left' && 'tab-panel-slide-left'), !isWorkoutTracking && 'pb-28')}
+              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'workouts' ? 'tab-panel-active' : 'tab-panel-inactive', !isWorkoutTracking && 'pb-28')}
               role="region"
               aria-label="Workouts and activity tracking"
               aria-hidden={activeTab !== 'workouts'}
@@ -1492,7 +1483,7 @@ function ProgressCompanionHome() {
             </div>
             
             <div
-              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'analytics' ? 'tab-panel-active' : cn('tab-panel-inactive', tabSlideDir === 'left' && 'tab-panel-slide-left'), !isWorkoutTracking && 'pb-28')}
+              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'analytics' ? 'tab-panel-active' : 'tab-panel-inactive', !isWorkoutTracking && 'pb-28')}
               role="region"
               aria-label="Analytics and insights"
               aria-hidden={activeTab !== 'analytics'}
@@ -1505,7 +1496,7 @@ function ProgressCompanionHome() {
             </div>
             
             <div
-              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'profile' ? 'tab-panel-active' : cn('tab-panel-inactive', tabSlideDir === 'left' && 'tab-panel-slide-left'), !isWorkoutTracking && 'pb-28')}
+              className={cn('tab-panel absolute inset-0 overflow-y-auto', activeTab === 'profile' ? 'tab-panel-active' : 'tab-panel-inactive', !isWorkoutTracking && 'pb-28')}
               role="region"
               aria-label="User profile and settings"
               aria-hidden={activeTab !== 'profile'}
@@ -1537,7 +1528,7 @@ function ProgressCompanionHome() {
       
 
       
-      {/* ═══ FLOATING TAB PILLS ═══ */}
+      {/* ═══ CONNECTED FLOATING DOCK ═══ */}
       {/* Hidden during workout tracking or food scanning */}
       {!isWorkoutTracking && !isInsideCommunity && !isFoodScanning && (
         <nav
@@ -1545,30 +1536,32 @@ function ProgressCompanionHome() {
           role="navigation"
           aria-label="Main navigation"
         >
-          <div className="flex items-end justify-center gap-2.5 px-4">
-            {tabs.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  onPointerEnter={() => prefetchTab(tab.id as any, user?.id)}
-                  onTouchStart={() => prefetchTab(tab.id as any, user?.id)}
-                  aria-current={isActive ? "page" : undefined}
-                  aria-label={tab.label}
-                  tabIndex={isActive ? 0 : -1}
-                  className={cn(
-                    "flex items-center justify-center w-14 h-14 rounded-2xl transition-all duration-300 ease-out btn-press",
-                    isActive
-                      ? "bg-white/80 dark:bg-white/15 backdrop-blur-2xl text-emerald-500 scale-105 shadow-lg shadow-black/10 dark:shadow-black/40 border border-white/50 dark:border-white/15"
-                      : "bg-white/40 dark:bg-white/8 backdrop-blur-xl text-muted-foreground/50 hover:text-muted-foreground/80 active:scale-92 border border-white/30 dark:border-white/5"
-                  )}
-                >
-                  <Icon className="w-[22px] h-[22px]" strokeWidth={isActive ? 2.2 : 1.5} />
-                </button>
-              );
-            })}
+          <div className="flex justify-center px-4">
+            <div className="inline-flex items-center gap-1 rounded-[1.75rem] bg-white/70 dark:bg-white/10 backdrop-blur-2xl border border-white/50 dark:border-white/10 shadow-lg shadow-black/[0.06] dark:shadow-black/30 px-1.5 py-1.5">
+              {tabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    onPointerEnter={() => prefetchTab(tab.id as any, user?.id)}
+                    onTouchStart={() => prefetchTab(tab.id as any, user?.id)}
+                    aria-current={isActive ? "page" : undefined}
+                    aria-label={tab.label}
+                    tabIndex={isActive ? 0 : -1}
+                    className={cn(
+                      "relative flex items-center justify-center w-12 h-12 rounded-[1.35rem] transition-all duration-300 ease-out btn-press",
+                      isActive
+                        ? "bg-emerald-500/15 dark:bg-emerald-400/15 text-emerald-500 dark:text-emerald-400"
+                        : "text-muted-foreground/40 hover:text-muted-foreground/70 active:scale-92"
+                    )}
+                  >
+                    <Icon className="w-[21px] h-[21px]" strokeWidth={isActive ? 2.2 : 1.5} />
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </nav>
       )}
