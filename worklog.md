@@ -346,3 +346,33 @@ Stage Summary:
 - Transitions: CSS transform-based slide → opacity+blur crossfade (fixes fixed positioning bug, Apple-smooth)
 - Files changed: src/app/page.tsx, src/app/globals.css
 - 2 files changed, 45 insertions(+), 49 deletions(-)
+
+---
+Task ID: global-ranking
+Agent: Main Agent
+Task: Create global community ranking API endpoint and update community context
+
+Work Log:
+- Read existing community-context.tsx, rate-limit.ts, server.ts, mobile-api.ts to understand patterns
+- Analyzed database types for communities, community_members, community_rank_snapshots tables
+- Reviewed CommunityService.computeRankTier and board data logic for tier derivation and score computation
+- Created /src/app/api/communities/global-ranking/route.ts with:
+  - Auth via requireAuth(request)
+  - Rate limiting: 30/min per user via checkRateLimit
+  - Query params: period (weekly/monthly), limit (max 100)
+  - Fetches all active communities with latest composite scores from community_rank_snapshots
+  - Computes community-level scores with participation factor matching board data logic
+  - Joins member counts, community info (name/avatar/description/is_private)
+  - Marks is_member based on user's community_members records
+  - Returns ranked list sorted by composite_score DESC
+  - Includes user_community_ranks for communities the user belongs to
+  - Tier derivation: transcend 90+, legend 82+, master 73+, diamond 63+, platinum 53+, gold 43+, silver 33+, bronze 23+, steel 14+, iron 5+, starter 0+
+- Updated /src/contexts/community-context.tsx with:
+  - Added GlobalCommunityRanking interface export
+  - Added to CommunityContextType: globalRankings, globalRankingsLoading, globalRankingsPeriod, userCommunityRanks, fetchGlobalRankings
+  - Added state: globalRankings, globalRankingsLoading, globalRankingsPeriod, userCommunityRanks
+  - Added fetchGlobalRankings action using apiFetch
+  - Added global rankings fetch on initial auth mount (alongside fetchCommunities)
+  - Reset global rankings state on sign-out
+  - Added new state and action to context value and useMemo deps
+  - No existing functionality changed
