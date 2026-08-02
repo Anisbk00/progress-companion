@@ -2906,7 +2906,7 @@ const en: Record<TranslationKey, string> = {
   'scanner.adjustItems': 'Adjust items',
   'scanner.amount': 'Amount',
   'scanner.itemMacrosRecalc': 'Macros recalculate based on item amounts',
-  'scanner.resetItems': 'Reset'
+  'scanner.resetItems': 'Reset',
   'scanner.lowConfidence': 'Low confidence detection',
   'scanner.lowConfidenceDesc': "This food couldn't be reliably identified. Please retake the photo with better lighting or a clearer angle.",
   'scanner.addToWhichMeal': 'Add to which meal?',
@@ -4598,7 +4598,7 @@ const fr: Record<TranslationKey, string> = {
   'scanner.adjustItems': 'Ajuster les éléments',
   'scanner.amount': 'Quantité',
   'scanner.itemMacrosRecalc': 'Les macros se recalculent selon les quantités',
-  'scanner.resetItems': 'Réinitialiser'
+  'scanner.resetItems': 'Réinitialiser',
   'scanner.lowConfidence': 'Détection à faible confiance',
   'scanner.lowConfidenceDesc': "Cet aliment n'a pas pu être identifié de manière fiable. Veuillez reprendre la photo avec un meilleur éclairage ou un angle plus clair.",
   'scanner.addToWhichMeal': 'Ajouter à quel repas ?',
