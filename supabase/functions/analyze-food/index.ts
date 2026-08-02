@@ -69,8 +69,8 @@ Deno.serve(async (req: Request) => {
   }
 
   // Check Groq API key
-  const geminiApiKey = Deno.env.get("GROQ_API_KEY");
-  if (!geminiApiKey) {
+  const groqApiKey = Deno.env.get("GROQ_API_KEY");
+  if (!groqApiKey) {
     return new Response(
       JSON.stringify({ error: "GROQ_API_KEY not configured in edge function" }),
       { status: 500, headers: { "Content-Type": "application/json" } }
@@ -124,7 +124,7 @@ Deno.serve(async (req: Request) => {
     // Call Groq Vision API with 30s timeout (Groq is typically <3s)
     const dataUrl = `data:${mimeType};base64,${base64Data}`;
 
-    const geminiPayload = {
+    const groqPayload = {
       model: GROQ_VISION_MODEL,
       messages: [
         {
@@ -147,9 +147,9 @@ Deno.serve(async (req: Request) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${geminiApiKey}`,
+          "Authorization": `Bearer ${groqApiKey}`,
         },
-        body: JSON.stringify(geminiPayload),
+        body: JSON.stringify(groqPayload),
         signal: controller.signal,
       });
 
