@@ -130,21 +130,53 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
   const result = await response.json()
   const textContent = result.choices?.[0]?.message?.content
 
-  if (!textContent) throw new Error('AI_EMPTY_RESPONSE')
+  if (!textContent) {
+    // Log the full raw response so we can see what Groq actually returned
+    logger.error('AI_EMPTY_RESPONSE — raw Groq response', {
+      hasChoices: !!result.choices,
+      choicesLength: result.choices?.length ?? 0,
+      finishReason: result.choices?.[0]?.finish_reason,
+      usage: result.usage,
+      rawPreview: JSON.stringify(result).slice(0, 800),
+    })
+    throw new Error('AI_EMPTY_RESPONSE')
+  }
 
   // Parse JSON from response — with safety bounds
   let cleanContent = textContent.trim()
+
+  // Log the raw text content for debugging (truncated)
+  logger.info('AI raw textContent preview', {
+    length: cleanContent.length,
+    preview: cleanContent.slice(0, 500),
+  })
+
   if (cleanContent.length > 10_000) {
     throw new Error('AI_RESPONSE_TOO_LARGE')
   }
+
+  // Strip <think>...</think> reasoning blocks (qwen3.6-27b emits these)
+  cleanContent = cleanContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim()
+
+  // Strip markdown code fences
   if (cleanContent.startsWith('```json')) cleanContent = cleanContent.slice(7)
   else if (cleanContent.startsWith('```')) cleanContent = cleanContent.slice(3)
   if (cleanContent.endsWith('```')) cleanContent = cleanContent.slice(0, -3)
   cleanContent = cleanContent.trim()
+
+  // If still not starting with '{', try to extract the JSON object
   if (!cleanContent.startsWith('{')) {
     const jsonMatch = cleanContent.match(/\{[\s\S]*\}/)
-    if (jsonMatch) cleanContent = jsonMatch[0]
-    else throw new Error('AI_INVALID_JSON')
+    if (jsonMatch) {
+      cleanContent = jsonMatch[0]
+    } else {
+      // Log what we got so we can see why JSON extraction failed
+      logger.error('AI_INVALID_JSON — no JSON object found', {
+        cleanedPreview: cleanContent.slice(0, 500),
+        originalPreview: textContent.slice(0, 500),
+      })
+      throw new Error('AI_INVALID_JSON')
+    }
   }
   cleanContent = cleanContent.replace(/[\r\n]+/g, ' ').trim()
 
@@ -157,7 +189,12 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
   // Safe JSON parse with prototype pollution protection
   try {
     return JSON.parse(sanitized) as Record<string, unknown>
-  } catch {
+  } catch (parseErr) {
+    // Log the exact parse error + what we tried to parse
+    logger.error('AI_INVALID_JSON — JSON.parse failed', {
+      parseError: parseErr instanceof Error ? parseErr.message : String(parseErr),
+      sanitizedPreview: sanitized.slice(0, 500),
+    })
     throw new Error('AI_INVALID_JSON')
   }
 }
@@ -327,7 +364,12 @@ export async function POST(request: NextRequest) {
     // Look up known error codes
     const known = ERROR_STATUS_MAP[msg]
     if (known) {
-      return secureJsonResponse({ error: known.message }, { status: known.status })
+      // For AI_INVALID_JSON / AI_EMPTY_RESPONSE, include the code so the client
+      // can distinguish "Groq returned garbage" from "Groq returned nothing"
+      return secureJsonResponse(
+        { error: known.message, code: msg },
+        { status: known.status }
+      )
     }
 
     // Unknown errors — sanitize for client, log internally
