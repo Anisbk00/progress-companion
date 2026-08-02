@@ -1,8 +1,8 @@
 /**
  * Food Photo Analysis API
  *
- * Uses Google Gemini (gemini-2.0-flash) for vision analysis via its
- * OpenAI-compatible endpoint. Free tier available from Google AI Studio.
+ * Uses Groq (qwen/qwen3.6-27b) for vision analysis.
+ * Qwen 3.6 27B is a multimodal model supporting image + text input.
  *
  * Security: Rate limited, MIME-validated, input-sanitized, error-sanitized.
  *
@@ -71,27 +71,26 @@ Important rules:
 - If multiple foods are visible, estimate combined macros
 - Always return valid JSON with all fields present`
 
-// ─── Internal: Gemini Vision Call ─────────────────────────────
-// Gemini provides top-tier vision via its OpenAI-compatible endpoint.
-// Free tier: Gemini 2.5 Flash, generous daily limits.
-// Endpoint: https://ai.google.dev/gemini-api/docs/openai (OpenAI-compatible)
+// ─── Internal: Groq Vision Call (qwen/qwen3.6-27b) ────────────
+// Qwen 3.6 27B is Groq's multimodal vision model — accepts image_url input.
+// Confirmed working Aug 2026 (llama-4-scout deprecated, gpt-oss-120b is text-only).
 
-async function callGeminiVision(imageBase64: string, mimeType: string): Promise<Record<string, unknown>> {
-  const apiKey = process.env.GEMINI_API_KEY
+async function callGroqVision(imageBase64: string, mimeType: string): Promise<Record<string, unknown>> {
+  const apiKey = process.env.GROQ_API_KEY
   if (!apiKey) {
     throw new Error('NO_API_KEY')
   }
 
   const dataUrl = `data:${mimeType};base64,${imageBase64}`
 
-  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
+  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: 'gemini-2.0-flash',
+      model: 'qwen/qwen3.6-27b',
       messages: [{
         role: 'user',
         content: [
@@ -117,10 +116,10 @@ async function callGeminiVision(imageBase64: string, mimeType: string): Promise<
     } catch { /* response.text() failed — use statusText */ }
 
     // Log full detail server-side (visible in Vercel function logs)
-    logger.error('Gemini vision API error', {
+    logger.error('Groq vision API error', {
       status: response.status,
       detail: groqErrorDetail,
-      model: 'gemini-2.0-flash',
+      model: 'qwen/qwen3.6-27b',
     })
 
     // Throw with status code embedded so the catch block can surface it to the client
@@ -305,8 +304,8 @@ export async function POST(request: NextRequest) {
     // 6. Parse and validate image (MIME, size, format)
     const { base64Data, mimeType } = parseImage(body)
 
-    // 7. Call AI vision model (Gemini)
-    const aiResult = await callGeminiVision(base64Data, mimeType)
+    // 7. Call AI vision model (Groq qwen3.6-27b)
+    const aiResult = await callGroqVision(base64Data, mimeType)
 
     // 8. Build and return structured response
     const response = buildResponse(aiResult)
@@ -320,7 +319,7 @@ export async function POST(request: NextRequest) {
     if (msg.startsWith('AI_SERVICE_ERROR:')) {
       const aiStatus = msg.split(':')[1] || 'unknown'
       return secureJsonResponse(
-        { error: `AI service error (Gemini returned HTTP ${aiStatus})`, code: 'AI_SERVICE_ERROR' },
+        { error: `AI service error (Groq returned HTTP ${aiStatus})`, code: 'AI_SERVICE_ERROR' },
         { status: 502 }
       )
     }

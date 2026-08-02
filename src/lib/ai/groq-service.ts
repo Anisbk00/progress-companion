@@ -3,13 +3,13 @@
  * 
  * Provides AI capabilities:
  * - LLM: Text chat completions (Iron Coach)
- * - VLM: Vision-Language for photo analysis (gemini-2.0-flash via Gemini OpenAI-compatible endpoint)
+ * - VLM: Vision-Language for photo analysis (qwen/qwen3.6-27b via Groq)
  * - Streaming support
  * - Text embeddings: Groq does not offer embeddings — returns zero vectors (RAG gracefully degrades)
  * 
  * Models:
  * - Chat: llama-3.3-70b-versatile (fast, smart)
- * - Vision: gemini-2.0-flash (via Gemini OpenAI-compatible endpoint, free tier)
+ * - Vision: qwen/qwen3.6-27b (Groq multimodal vision model)
  * - Embeddings: Groq does not offer embeddings — returns zero vectors (RAG gracefully degrades)
  * 
  * This module is server-side only.
@@ -20,15 +20,12 @@ import { buildHybridCoachSystemPrompt } from '@/lib/iron-coach/hybrid/prompt-tem
 // ─── Configuration ─────────────────────────────────────────────
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY || '';
-const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
 
 // Model names
 const MODEL_NAME = 'llama-3.3-70b-versatile';
-// Vision model: Gemini 2.5 Flash (top-tier vision, free tier, OpenAI-compatible endpoint)
-// Groq's gpt-oss-120b does NOT support image input (returns 400).
-// Groq's llama-4-scout was deprecated (returns 404). Gemini is the working option.
-const VISION_MODEL = 'gemini-2.0-flash';
-const GEMINI_VISION_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+// Vision model: qwen/qwen3.6-27b — Groq's multimodal vision model (image + text).
+// llama-4-scout was deprecated (404); gpt-oss-120b is text-only (400).
+const VISION_MODEL = 'qwen/qwen3.6-27b';
 // Fallback text models — tried in order if primary is rate-limited/overloaded.
 // Each model has a SEPARATE rate limit pool on Groq, so if one is at daily limit,
 // the others likely still have quota.
@@ -220,44 +217,6 @@ async function callGroqAPI(
 }
 
 // ═══════════════════════════════════════════════════════════════
-// Gemini Vision API Call (OpenAI-compatible endpoint)
-// Used for ALL vision/image analysis. Text chat stays on Groq.
-// ═══════════════════════════════════════════════════════════════
-
-async function callGeminiVisionAPI(
-  messages: GroqMessage[],
-  temperature: number = 0.2,
-  maxTokens: number = 2048,
-): Promise<Response> {
-  const safeTemperature = clampTemperature(temperature);
-  const safeMaxTokens = clampMaxTokens(maxTokens);
-
-  if (!GEMINI_API_KEY) {
-    throw new Error('GEMINI_API_KEY is not set — vision analysis unavailable');
-  }
-
-  const response = await fetch(GEMINI_VISION_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${GEMINI_API_KEY}`,
-    },
-    body: JSON.stringify({
-      model: VISION_MODEL,
-      messages,
-      temperature: safeTemperature,
-      max_tokens: safeMaxTokens,
-    }),
-  });
-
-  if (!response.ok) {
-    const errorText = await response.text();
-    throw new Error(`Gemini vision error (${response.status}): ${errorText.slice(0, 300)}`);
-  }
-
-  return response;
-}
-
 // ─── Iron Coach System Prompt (single source of truth) ──────────
 // Imported from prompt-template to avoid duplication drift
 // Note: import is hoisted by TS/JS module system regardless of position
@@ -488,7 +447,7 @@ export async function analyzePhoto(
       ];
 
       const response = await withTimeout(
-        callGeminiVisionAPI(messages, 0.2, 2048),
+        callGroqAPI(messages, VISION_MODEL, 0.2, 2048),
         AI_TIMEOUT_MS,
         'Photo analysis timed out. Please try again with a smaller image.'
       );
@@ -741,7 +700,7 @@ export async function generateWithImage(prompt: string, imageBase64: string, mim
     ];
 
     const response = await withTimeout(
-      callGeminiVisionAPI(messages, 0.35, 1024),
+      callGroqAPI(messages, VISION_MODEL, 0.35, 1024),
       AI_TIMEOUT_MS,
       'Image analysis timed out. Please try again with a smaller image.'
     );

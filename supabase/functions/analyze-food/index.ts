@@ -1,11 +1,11 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 // Supabase Edge Function: analyze-food
 //
-// Analyzes food photos using Gemini Vision API (gemini-2.0-flash).
+// Analyzes food photos using Groq Vision API (qwen/qwen3.6-27b).
 // Groq provides <3s inference via LPU architecture.
 //
 // Environment Variables (set in Supabase Dashboard → Settings → Edge Functions → Secrets):
-//   GEMINI_API_KEY - Google AI Studio API key (free tier)
+//   GROQ_API_KEY - Groq API key
 //   SUPABASE_SERVICE_ROLE_KEY - For authorization (auto-injected)
 // ═══════════════════════════════════════════════════════════════════════════════
 
@@ -36,7 +36,7 @@ Important:
 - Always return valid JSON with all fields present
 - Serving size should be in grams for solid foods, ml for liquids`;
 
-const GEMINI_VISION_MODEL = "gemini-2.0-flash";
+const GROQ_VISION_MODEL = "qwen/qwen3.6-27b";
 
 Deno.serve(async (req: Request) => {
   // Handle CORS
@@ -69,10 +69,10 @@ Deno.serve(async (req: Request) => {
   }
 
   // Check Groq API key
-  const geminiApiKey = Deno.env.get("GEMINI_API_KEY");
+  const geminiApiKey = Deno.env.get("GROQ_API_KEY");
   if (!geminiApiKey) {
     return new Response(
-      JSON.stringify({ error: "GEMINI_API_KEY not configured in edge function" }),
+      JSON.stringify({ error: "GROQ_API_KEY not configured in edge function" }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }
@@ -125,7 +125,7 @@ Deno.serve(async (req: Request) => {
     const dataUrl = `data:${mimeType};base64,${base64Data}`;
 
     const geminiPayload = {
-      model: GEMINI_VISION_MODEL,
+      model: GROQ_VISION_MODEL,
       messages: [
         {
           role: "user",
@@ -143,7 +143,7 @@ Deno.serve(async (req: Request) => {
     const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout
 
     try {
-      const groqResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+      const groqResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
