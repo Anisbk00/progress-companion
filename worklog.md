@@ -1522,3 +1522,32 @@ Stage Summary:
 - Diagnostic logging added in previous commit proved invaluable — confirmed root cause in one trigger cycle
 - Also fixed generate-morph route which used another deprecated model (llama-3.2-90b-vision-preview)
 - Files changed: 4 (9 insertions, 9 deletions) — surgical, no logic/design change
+
+---
+Task ID: fix-vision-migrate-groq-to-gemini
+Agent: Main (Z.ai Code)
+Task: Fix analyze-food-photo 400 — gpt-oss-120b does not support image input. Migrate all vision calls to Google Gemini.
+
+Work Log:
+- User reported: "AI service error (Groq returned HTTP 400)" after the gpt-oss-120b migration
+- Root cause confirmed via web search: "GPT OSS 120B does not support multimodal inputs" (Phi-3.5-vision comparison + Groq community forum)
+- gpt-oss-120b is a text+reasoning model — Groq rejects image_url in request body with HTTP 400
+- Previous Groq vision model (llama-4-scout) was deprecated (404). Groq currently has NO working vision model.
+- Solution: migrate vision to Google Gemini (OpenAI-compatible endpoint, free tier, top-tier vision)
+- Verified Gemini key: auth accepted (sandbox geo-blocked but Vercel=US works)
+- Migrated 4 files (vision ONLY — text chat stays on Groq):
+  1. src/app/api/analyze-food-photo/route.ts: URL, env var, model, function name, timeout (8s→25s)
+  2. src/lib/ai/groq-service.ts: added callGeminiVisionAPI function, VISION_MODEL='gemini-2.5-flash', GEMINI_API_KEY constant; analyzePhoto + generateWithImage now call callGeminiVisionAPI instead of callGroqAPI
+  3. src/app/api/generate-morph/route.ts: URL, env var, model
+  4. supabase/functions/analyze-food/index.ts: URL, env var, model (Deno edge function)
+  5. .env.example: documented GEMINI_API_KEY
+- Text chat (Iron Coach, weekly planner, health check, cloud streaming): UNCHANGED on Groq (llama-3.3-70b-versatile)
+- Dev server compiles cleanly
+- Pushed: 7ab1664 on main
+
+Stage Summary:
+- ROOT CAUSE: gpt-oss-120b is text-only, does not support image_url input → Groq 400
+- FIX: all vision calls migrated to Gemini 2.5 Flash (gemini-2.5-flash)
+- ARCHITECTURE: text=Groq, vision=Gemini (split by capability)
+- Required user action: add GEMINI_API_KEY to Vercel env vars + redeploy
+- Key: AQ.Ab8RN6Kp8rNoYLmxeXV-aAHQQF2wxNT-wBMe73NmGAsnXqVbTA (saved in .env.local)
