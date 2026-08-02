@@ -1,11 +1,11 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 // Supabase Edge Function: analyze-food
 //
-// Analyzes food photos using Groq Vision API (openai/gpt-oss-120b).
+// Analyzes food photos using Gemini Vision API (gemini-2.5-flash).
 // Groq provides <3s inference via LPU architecture.
 //
 // Environment Variables (set in Supabase Dashboard → Settings → Edge Functions → Secrets):
-//   GROQ_API_KEY - Groq API key
+//   GEMINI_API_KEY - Google AI Studio API key (free tier)
 //   SUPABASE_SERVICE_ROLE_KEY - For authorization (auto-injected)
 // ═══════════════════════════════════════════════════════════════════════════════
 
@@ -36,7 +36,7 @@ Important:
 - Always return valid JSON with all fields present
 - Serving size should be in grams for solid foods, ml for liquids`;
 
-const GROQ_VISION_MODEL = "openai/gpt-oss-120b";
+const GEMINI_VISION_MODEL = "gemini-2.5-flash";
 
 Deno.serve(async (req: Request) => {
   // Handle CORS
@@ -69,10 +69,10 @@ Deno.serve(async (req: Request) => {
   }
 
   // Check Groq API key
-  const groqApiKey = Deno.env.get("GROQ_API_KEY");
-  if (!groqApiKey) {
+  const geminiApiKey = Deno.env.get("GEMINI_API_KEY");
+  if (!geminiApiKey) {
     return new Response(
-      JSON.stringify({ error: "GROQ_API_KEY not configured in edge function" }),
+      JSON.stringify({ error: "GEMINI_API_KEY not configured in edge function" }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }
@@ -124,8 +124,8 @@ Deno.serve(async (req: Request) => {
     // Call Groq Vision API with 30s timeout (Groq is typically <3s)
     const dataUrl = `data:${mimeType};base64,${base64Data}`;
 
-    const groqPayload = {
-      model: GROQ_VISION_MODEL,
+    const geminiPayload = {
+      model: GEMINI_VISION_MODEL,
       messages: [
         {
           role: "user",
@@ -143,13 +143,13 @@ Deno.serve(async (req: Request) => {
     const timeoutId = setTimeout(() => controller.abort(), 30000); // 30s timeout
 
     try {
-      const groqResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      const groqResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${groqApiKey}`,
+          "Authorization": `Bearer ${geminiApiKey}`,
         },
-        body: JSON.stringify(groqPayload),
+        body: JSON.stringify(geminiPayload),
         signal: controller.signal,
       });
 

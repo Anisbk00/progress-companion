@@ -71,24 +71,27 @@ Important rules:
 - If multiple foods are visible, estimate combined macros
 - Always return valid JSON with all fields present`
 
-// ─── Internal: Groq Vision Call ────────────────────────────────
+// ─── Internal: Gemini Vision Call ─────────────────────────────
+// Gemini provides top-tier vision via its OpenAI-compatible endpoint.
+// Free tier: Gemini 2.5 Flash, generous daily limits.
+// Endpoint: https://ai.google.dev/gemini-api/docs/openai (OpenAI-compatible)
 
-async function callGroqVision(imageBase64: string, mimeType: string): Promise<Record<string, unknown>> {
-  const apiKey = process.env.GROQ_API_KEY
+async function callGeminiVision(imageBase64: string, mimeType: string): Promise<Record<string, unknown>> {
+  const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) {
     throw new Error('NO_API_KEY')
   }
 
   const dataUrl = `data:${mimeType};base64,${imageBase64}`
 
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: 'openai/gpt-oss-120b',
+      model: 'gemini-2.5-flash',
       messages: [{
         role: 'user',
         content: [
@@ -99,7 +102,7 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
       temperature: 0.35,
       max_tokens: 2048,
     }),
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(25000),
   })
 
   if (!response.ok) {
@@ -114,10 +117,10 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
     } catch { /* response.text() failed — use statusText */ }
 
     // Log full detail server-side (visible in Vercel function logs)
-    logger.error('Groq vision API error', {
+    logger.error('Gemini vision API error', {
       status: response.status,
       detail: groqErrorDetail,
-      model: 'openai/gpt-oss-120b',
+      model: 'gemini-2.5-flash',
     })
 
     // Throw with status code embedded so the catch block can surface it to the client
@@ -302,8 +305,8 @@ export async function POST(request: NextRequest) {
     // 6. Parse and validate image (MIME, size, format)
     const { base64Data, mimeType } = parseImage(body)
 
-    // 7. Call AI vision model
-    const aiResult = await callGroqVision(base64Data, mimeType)
+    // 7. Call AI vision model (Gemini)
+    const aiResult = await callGeminiVision(base64Data, mimeType)
 
     // 8. Build and return structured response
     const response = buildResponse(aiResult)

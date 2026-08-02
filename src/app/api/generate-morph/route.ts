@@ -22,8 +22,10 @@ import { checkRateLimit, createRateLimitKey, rateLimitExceededResponse } from '@
 // Groq VLM client
 // ═══════════════════════════════════════════════════════════════
 
-const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const GROQ_VISION_MODEL = 'openai/gpt-oss-120b';
+// Gemini VLM client (vision via OpenAI-compatible endpoint)
+// Groq's gpt-oss-120b does not support image input; Gemini 2.5 Flash does.
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
+const GEMINI_VISION_MODEL = 'gemini-2.5-flash';
 
 // ═══════════════════════════════════════════════════════════════
 // POST /api/generate-morph
@@ -80,7 +82,7 @@ export async function POST(request: NextRequest) {
     let changesDescription = 'Analysis unavailable — Groq API not configured.';
     let confidence = 50;
 
-    if (GROQ_API_KEY) {
+    if (GEMINI_API_KEY) {
       try {
         // Fetch the start image and convert to base64
         const fetchImageAsBase64 = async (url: string): Promise<{ base64: string; mimeType: string }> => {
@@ -105,14 +107,14 @@ Then, describe what a person at ${percentage}% of this transformation journey wo
 
 Be objective and detailed. Respond with both the transformation analysis and the intermediate state description.`;
 
-        const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        const groqResponse = await fetch('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${GROQ_API_KEY}`,
+            'Authorization': `Bearer ${GEMINI_API_KEY}`,
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            model: GROQ_VISION_MODEL,
+            model: GEMINI_VISION_MODEL,
             messages: [
               {
                 role: 'user',
@@ -166,7 +168,7 @@ Be objective and detailed. Respond with both the transformation analysis and the
       
       provenance: {
         source: "ai-vlm",
-        modelName: GROQ_VISION_MODEL,
+        modelName: GEMINI_VISION_MODEL,
         timestamp: new Date().toISOString(),
         method: "Groq VLM analysis of progress photos",
         confidence,
