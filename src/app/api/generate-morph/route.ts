@@ -23,7 +23,7 @@ import { checkRateLimit, createRateLimitKey, rateLimitExceededResponse } from '@
 // ═══════════════════════════════════════════════════════════════
 
 const GROQ_API_KEY = process.env.GROQ_API_KEY;
-const GROQ_VISION_MODEL = 'llama-3.2-90b-vision-preview';
+const GROQ_VISION_MODEL = 'openai/gpt-oss-120b';
 
 // ═══════════════════════════════════════════════════════════════
 // POST /api/generate-morph

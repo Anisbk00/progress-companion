@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 // Supabase Edge Function: analyze-food
 //
-// Analyzes food photos using Groq Vision API (meta-llama/llama-4-scout-17b-16e-instruct).
+// Analyzes food photos using Groq Vision API (openai/gpt-oss-120b).
 // Groq provides <3s inference via LPU architecture.
 //
 // Environment Variables (set in Supabase Dashboard → Settings → Edge Functions → Secrets):
@@ -36,7 +36,7 @@ Important:
 - Always return valid JSON with all fields present
 - Serving size should be in grams for solid foods, ml for liquids`;
 
-const GROQ_VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+const GROQ_VISION_MODEL = "openai/gpt-oss-120b";
 
 Deno.serve(async (req: Request) => {
   // Handle CORS

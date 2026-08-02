@@ -88,7 +88,7 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
       'Authorization': `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+      model: 'openai/gpt-oss-120b',
       messages: [{
         role: 'user',
         content: [
@@ -117,7 +117,7 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
     logger.error('Groq vision API error', {
       status: response.status,
       detail: groqErrorDetail,
-      model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+      model: 'openai/gpt-oss-120b',
     })
 
     // Throw with status code embedded so the catch block can surface it to the client

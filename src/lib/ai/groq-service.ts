@@ -3,13 +3,13 @@
  * 
  * Provides AI capabilities:
  * - LLM: Text chat completions (Iron Coach)
- * - VLM: Vision-Language for photo analysis (llama-3.2-11b-vision-preview)
+ * - VLM: Vision-Language for photo analysis (openai/gpt-oss-120b)
  * - Streaming support
- * - Text embeddings (llama-3.2-11b-vision-preview compatible)
+ * - Text embeddings: Groq does not offer embeddings — returns zero vectors (RAG gracefully degrades)
  * 
  * Models:
  * - Chat: llama-3.3-70b-versatile (fast, smart)
- * - Vision: meta-llama/llama-4-scout-17b-16e-instruct
+ * - Vision: openai/gpt-oss-120b
  * - Embeddings: Groq does not offer embeddings — returns zero vectors (RAG gracefully degrades)
  * 
  * This module is server-side only.
@@ -23,7 +23,7 @@ const GROQ_API_KEY = process.env.GROQ_API_KEY || '';
 
 // Model names
 const MODEL_NAME = 'llama-3.3-70b-versatile';
-const VISION_MODEL = 'meta-llama/llama-4-scout-17b-16e-instruct';
+const VISION_MODEL = 'openai/gpt-oss-120b';
 // Fallback text models — tried in order if primary is rate-limited/overloaded.
 // Each model has a SEPARATE rate limit pool on Groq, so if one is at daily limit,
 // the others likely still have quota.
