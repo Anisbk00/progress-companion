@@ -1468,3 +1468,27 @@ Stage Summary:
 - File changed: src/app/api/experiments/generate/route.ts (POST handler implemented, 0 design change)
 - Deploys cleanly; will work on Vercel where Supabase creds are set
 - Note: analyze-food-photo 502 still unresolved — user needs to check Vercel function logs for the actual Groq error
+
+---
+Task ID: fix-analyze-food-photo-502-diagnostic
+Agent: Main (Z.ai Code)
+Task: Fix 502 on /api/analyze-food-photo — user provided Vercel diagnostic showing function completed in 1.27s (NOT timeout), Groq was called, returned non-2xx.
+
+Work Log:
+- Analyzed Vercel diagnostic: function ran 1.27s/10s (no timeout), Groq POST was made, auth passed, result was 502
+- Root cause: Groq returned a non-2xx response (400/404/500), but the route discarded the error body + status — mapped everything to generic AI_SERVICE_ERROR (502) with no logging
+- Previous misdiagnoses: timeout (wrong — 1.27s), model deprecation (unverified), API key (wrong — key works, Groq was reachable)
+- Applied diagnostic fix to src/app/api/analyze-food-photo/route.ts:
+  1. Read Groq response body (truncated 500 chars) on non-ok response
+  2. logger.error with status + detail + model name (visible in Vercel function logs)
+  3. Throw AI_SERVICE_ERROR:NNN with Groq status embedded
+  4. Catch block surfaces the Groq HTTP status to client error message
+- Security: only the HTTP status code (a number) is sent to client; full error body is server-side only
+- Lint: passes (3 pre-existing warnings, 0 new)
+- Pushed: d8da324 on main
+
+Stage Summary:
+- NOT a blind patch — added observability to capture the real Groq error
+- After redeploy: client will show "AI service error (Groq returned HTTP 400/404/etc.)"
+- Vercel function logs will show full Groq error body + model name
+- This gives us the exact root cause in the next trigger cycle
