@@ -36,15 +36,18 @@ const MAX_BASE64_LENGTH = 7_000_000
 const MAX_IMAGE_PIXELS = 4096 * 4096 // 16MP
 
 // ─── AI Prompt ─────────────────────────────────────────────────
+// NOTE: qwen3.6-27b is a reasoning model — it emits <think>...</think>
+// blocks before the answer. The parser strips these. The prompt must
+// demand JSON ONLY after thinking, with no natural-language preamble.
 
 const FOOD_ANALYSIS_PROMPT = `You are a nutrition expert analyzing images. Your FIRST task is to determine if the image contains food or a beverage meant for human consumption.
 
-CRITICAL: Respond ONLY with a valid JSON object (no markdown, no code blocks).
+After your reasoning, your FINAL output must be ONLY a valid JSON object — no markdown, no code fences, no explanatory text before or after the JSON.
 
-If the image does NOT contain food or a beverage (e.g. it shows a person, animal, building, furniture, clothing, electronics, landscape, text document, vehicle, or any non-food object), respond with:
+If the image does NOT contain food or a beverage (e.g. it shows a person, animal, building, furniture, clothing, electronics, landscape, text document, vehicle, or any non-food object), respond with exactly:
 {"isFood": false}
 
-If the image DOES contain food or a beverage, respond with:
+If the image DOES contain food or a beverage, respond with exactly this JSON structure (fill in real values):
 {
   "isFood": true,
   "name": "Brief food name (2-4 words max)",
@@ -69,7 +72,8 @@ Important rules:
 - Raw ingredients, spices, and unprepared items ARE food
 - Be realistic with macro estimates based on typical portion sizes
 - If multiple foods are visible, estimate combined macros
-- Always return valid JSON with all fields present`
+- The JSON must be the LAST thing in your response, after any reasoning
+- Do NOT wrap the JSON in markdown code fences`
 
 // ─── Internal: Groq Vision Call (qwen/qwen3.6-27b) ────────────
 // Qwen 3.6 27B is Groq's multimodal vision model — accepts image_url input.
@@ -100,6 +104,8 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
       }],
       temperature: 0.35,
       max_tokens: 2048,
+      // qwen3.6 is a reasoning model — 'default' lets it think, parser strips <think> blocks
+      reasoning_effort: 'default',
     }),
     signal: AbortSignal.timeout(25000),
   })
