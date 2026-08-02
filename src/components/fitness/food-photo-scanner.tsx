@@ -691,14 +691,14 @@ export function FoodPhotoScanner({
                   style={{ backgroundImage: `url(${capturedImage})` }}
                 >
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent rounded-2xl" />
-                  <div className="absolute bottom-4 left-4 right-4">
-                    <h3 className="text-white text-xl font-bold">{displayFood.name}</h3>
+                  <div className="absolute bottom-4 left-4 right-4 pr-20">
+                    <h3 className="text-white text-xl font-bold leading-tight">{displayFood.name}</h3>
                     <p className="text-white/80 text-sm">{displayFood.description}</p>
                   </div>
-                  {/* Confidence badge */}
-                  <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/50 backdrop-blur-sm">
+                  {/* Confidence badge — z-10 ensures it stays above the name on narrow screens */}
+                  <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/50 backdrop-blur-sm z-10 max-w-[50%]">
                     <span className={cn(
-                      "text-sm font-medium",
+                      "text-sm font-medium truncate inline-block max-w-full",
                       displayFood.confidence >= 0.8 ? "text-emerald-400" :
                       displayFood.confidence >= 0.5 ? "text-amber-400" : "text-rose-400"
                     )}>
