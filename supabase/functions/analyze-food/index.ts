@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════════════════════════════════════════
 // Supabase Edge Function: analyze-food
 //
-// Analyzes food photos using Gemini Vision API (gemini-2.5-flash).
+// Analyzes food photos using Gemini Vision API (gemini-2.0-flash).
 // Groq provides <3s inference via LPU architecture.
 //
 // Environment Variables (set in Supabase Dashboard → Settings → Edge Functions → Secrets):
@@ -36,7 +36,7 @@ Important:
 - Always return valid JSON with all fields present
 - Serving size should be in grams for solid foods, ml for liquids`;
 
-const GEMINI_VISION_MODEL = "gemini-2.5-flash";
+const GEMINI_VISION_MODEL = "gemini-2.0-flash";
 
 Deno.serve(async (req: Request) => {
   // Handle CORS

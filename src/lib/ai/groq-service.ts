@@ -3,13 +3,13 @@
  * 
  * Provides AI capabilities:
  * - LLM: Text chat completions (Iron Coach)
- * - VLM: Vision-Language for photo analysis (gemini-2.5-flash via Gemini OpenAI-compatible endpoint)
+ * - VLM: Vision-Language for photo analysis (gemini-2.0-flash via Gemini OpenAI-compatible endpoint)
  * - Streaming support
  * - Text embeddings: Groq does not offer embeddings — returns zero vectors (RAG gracefully degrades)
  * 
  * Models:
  * - Chat: llama-3.3-70b-versatile (fast, smart)
- * - Vision: gemini-2.5-flash (via Gemini OpenAI-compatible endpoint, free tier)
+ * - Vision: gemini-2.0-flash (via Gemini OpenAI-compatible endpoint, free tier)
  * - Embeddings: Groq does not offer embeddings — returns zero vectors (RAG gracefully degrades)
  * 
  * This module is server-side only.
@@ -27,7 +27,7 @@ const MODEL_NAME = 'llama-3.3-70b-versatile';
 // Vision model: Gemini 2.5 Flash (top-tier vision, free tier, OpenAI-compatible endpoint)
 // Groq's gpt-oss-120b does NOT support image input (returns 400).
 // Groq's llama-4-scout was deprecated (returns 404). Gemini is the working option.
-const VISION_MODEL = 'gemini-2.5-flash';
+const VISION_MODEL = 'gemini-2.0-flash';
 const GEMINI_VISION_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 // Fallback text models — tried in order if primary is rate-limited/overloaded.
 // Each model has a SEPARATE rate limit pool on Groq, so if one is at daily limit,

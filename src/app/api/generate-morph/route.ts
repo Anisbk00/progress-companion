@@ -25,7 +25,7 @@ import { checkRateLimit, createRateLimitKey, rateLimitExceededResponse } from '@
 // Gemini VLM client (vision via OpenAI-compatible endpoint)
 // Groq's gpt-oss-120b does not support image input; Gemini 2.5 Flash does.
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
-const GEMINI_VISION_MODEL = 'gemini-2.5-flash';
+const GEMINI_VISION_MODEL = 'gemini-2.0-flash';
 
 // ═══════════════════════════════════════════════════════════════
 // POST /api/generate-morph

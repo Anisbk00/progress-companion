@@ -1,11 +1,11 @@
 /**
  * Food Photo Analysis API
- * 
- * Uses Groq (llama-4-scout-17b-16e-instruct) for vision analysis.
- * Groq provides <3s inference via LPU architecture.
- * 
+ *
+ * Uses Google Gemini (gemini-2.0-flash) for vision analysis via its
+ * OpenAI-compatible endpoint. Free tier available from Google AI Studio.
+ *
  * Security: Rate limited, MIME-validated, input-sanitized, error-sanitized.
- * 
+ *
  * @module api/analyze-food-photo
  */
 
@@ -91,7 +91,7 @@ async function callGeminiVision(imageBase64: string, mimeType: string): Promise<
       'Authorization': `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: 'gemini-2.5-flash',
+      model: 'gemini-2.0-flash',
       messages: [{
         role: 'user',
         content: [
@@ -120,7 +120,7 @@ async function callGeminiVision(imageBase64: string, mimeType: string): Promise<
     logger.error('Gemini vision API error', {
       status: response.status,
       detail: groqErrorDetail,
-      model: 'gemini-2.5-flash',
+      model: 'gemini-2.0-flash',
     })
 
     // Throw with status code embedded so the catch block can surface it to the client
@@ -315,12 +315,12 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error)
 
-    // Handle AI_SERVICE_ERROR:NNN — surface the Groq status code to the client
+    // Handle AI_SERVICE_ERROR:NNN — surface the AI provider status code to the client
     // (status code is safe to expose; full error detail is logged server-side only)
     if (msg.startsWith('AI_SERVICE_ERROR:')) {
-      const groqStatus = msg.split(':')[1] || 'unknown'
+      const aiStatus = msg.split(':')[1] || 'unknown'
       return secureJsonResponse(
-        { error: `AI service error (Groq returned HTTP ${groqStatus})`, code: 'AI_SERVICE_ERROR' },
+        { error: `AI service error (Gemini returned HTTP ${aiStatus})`, code: 'AI_SERVICE_ERROR' },
         { status: 502 }
       )
     }
