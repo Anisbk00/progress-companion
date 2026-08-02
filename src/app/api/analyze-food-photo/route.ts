@@ -105,8 +105,24 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
   if (!response.ok) {
     if (response.status === 429) throw new Error('RATE_LIMIT')
     if (response.status === 401) throw new Error('API_KEY_INVALID')
-    // Sanitize upstream error — never leak status/text to client
-    throw new Error('AI_SERVICE_ERROR')
+
+    // Capture the actual Groq error for server-side diagnostics
+    let groqErrorDetail = response.statusText || `HTTP ${response.status}`
+    try {
+      const errorBody = await response.text()
+      groqErrorDetail = errorBody.slice(0, 500) || groqErrorDetail
+    } catch { /* response.text() failed — use statusText */ }
+
+    // Log full detail server-side (visible in Vercel function logs)
+    logger.error('Groq vision API error', {
+      status: response.status,
+      detail: groqErrorDetail,
+      model: 'meta-llama/llama-4-scout-17b-16e-instruct',
+    })
+
+    // Throw with status code embedded so the catch block can surface it to the client
+    // (HTTP status code is safe to expose — it's just a number, not sensitive data)
+    throw new Error(`AI_SERVICE_ERROR:${response.status}`)
   }
 
   const result = await response.json()
@@ -295,6 +311,16 @@ export async function POST(request: NextRequest) {
 
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error)
+
+    // Handle AI_SERVICE_ERROR:NNN — surface the Groq status code to the client
+    // (status code is safe to expose; full error detail is logged server-side only)
+    if (msg.startsWith('AI_SERVICE_ERROR:')) {
+      const groqStatus = msg.split(':')[1] || 'unknown'
+      return secureJsonResponse(
+        { error: `AI service error (Groq returned HTTP ${groqStatus})`, code: 'AI_SERVICE_ERROR' },
+        { status: 502 }
+      )
+    }
 
     // Look up known error codes
     const known = ERROR_STATUS_MAP[msg]
