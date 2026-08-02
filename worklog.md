@@ -1492,3 +1492,33 @@ Stage Summary:
 - After redeploy: client will show "AI service error (Groq returned HTTP 400/404/etc.)"
 - Vercel function logs will show full Groq error body + model name
 - This gives us the exact root cause in the next trigger cycle
+
+---
+Task ID: fix-groq-vision-model-404
+Agent: Main (Z.ai Code)
+Task: Fix analyze-food-photo 502 — diagnostic logging revealed "Groq returned HTTP 404". Model endpoint not found = deprecated.
+
+Work Log:
+- Root cause FINALLY confirmed via the diagnostic logging added in commit 58a4b0f
+- User reported: "AI service error (Groq returned HTTP 404)"
+- HTTP 404 from Groq = model endpoint does not exist (deprecated/removed from API)
+- The model meta-llama/llama-4-scout-17b-16e-instruct was deprecated by Groq on March 9, 2026 (confirmed via web search: GitHub issue + Groq changelog)
+- Despite still appearing in Groq docs, the API endpoint returns 404
+- Official Groq recommendation: migrate to openai/gpt-oss-120b
+- Verified openai/gpt-oss-120b supports vision (listed in Groq's current vision docs page)
+- Migrated ALL vision model usages (consistent swap across 4 files):
+  * src/app/api/analyze-food-photo/route.ts (2 refs: API call + logger)
+  * src/lib/ai/groq-service.ts (VISION_MODEL constant + 3 comment lines)
+  * src/app/api/generate-morph/route.ts (was using llama-3.2-90b-vision-preview, also deprecated)
+  * supabase/functions/analyze-food/index.ts (edge function)
+- Verified: zero deprecated model references remain
+- Lint: passes (1 pre-existing error in unrelated file)
+- Dev server: compiles cleanly
+- Pushed: 0171f80 on main
+
+Stage Summary:
+- ROOT CAUSE: Groq deprecated meta-llama/llama-4-scout-17b-16e-instruct (returns 404)
+- FIX: migrated all vision calls to openai/gpt-oss-120b (Groq's official replacement)
+- Diagnostic logging added in previous commit proved invaluable — confirmed root cause in one trigger cycle
+- Also fixed generate-morph route which used another deprecated model (llama-3.2-90b-vision-preview)
+- Files changed: 4 (9 insertions, 9 deletions) — surgical, no logic/design change
