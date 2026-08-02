@@ -55,3 +55,9 @@ download/
 
 # bun
 cls
+tool-results/
+tsconfig.tsbuildinfo
+.zscripts/dev.log
+.zscripts/dev.pid
+.zscripts/mini-service-*.log
+.zscripts/dev-boot.log

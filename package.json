@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
+    "db:push": "echo '[db:push] Supabase-managed database — no local schema push required. Apply migrations via supabase/ instead.'",
     "analyze": "ANALYZE=true next build",
     "cap:init": "npx cap sync",
     "cap:android": "npx cap open android",

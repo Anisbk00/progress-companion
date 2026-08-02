@@ -21,7 +21,137 @@ interface Experiment {
   tipsForSuccess: string[];
 }
 
+export const maxDuration = 30;
+
 export async function POST(request: NextRequest) {
+  try {
+    // 1. Auth (same pattern as sibling /api/experiments route)
+    const { supabase, user } = await getSupabaseUser();
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    // 2. Parse body (client sends { count })
+    let body: { count?: number };
+    try {
+      body = await request.json();
+    } catch {
+      body = {};
+    }
+    const count = Math.max(1, Math.min(4, Number(body.count) || 2));
+
+    // 3. Resolve user locale (for locale-mismatch detection + AI language)
+    const { data: userSettings } = await supabase
+      .from('user_settings')
+      .select('language, preferred_language')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    const locale = userSettings?.language || userSettings?.preferred_language || 'en';
+
+    // 4. Build user context (user_profiles has goal/fitness_level, food_logs has nutrition)
+    // NOTE: goal lives on user_profiles.primary_goal, NOT on profiles (verified via profile route pattern)
+    const { data: userProfile } = await supabase
+      .from('user_profiles')
+      .select('primary_goal, fitness_level')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    const goal = (userProfile as any)?.primary_goal || 'fat_loss';
+    const fitnessLevel = (userProfile as any)?.fitness_level || 'intermediate';
+
+    // Last 7 days of food logs → avg calories + protein
+    // NOTE: food_logs has `protein` (not protein_g), no water_ml column (verified via food-log insert)
+    const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString();
+    const { data: recentFood } = await supabase
+      .from('food_logs')
+      .select('calories, protein')
+      .eq('user_id', user.id)
+      .gte('logged_at', sevenDaysAgo);
+
+    const avgDailyCalories = recentFood && recentFood.length > 0
+      ? Math.round(recentFood.reduce((s: number, r: any) => s + (r.calories || 0), 0) / 7)
+      : 0;
+    const proteinTarget = goal === 'muscle_gain' ? 180 : 140;
+    const avgDailyHydration = 0; // food_logs has no water_ml; hydration tracked elsewhere
+    const waterTarget = 2500;
+
+    const userContext = {
+      profile: {
+        goal,
+        fitnessLevel,
+      },
+      nutrition: { avgDailyCalories, proteinTarget, avgDailyHydration, waterTarget },
+    };
+
+    // 5. Try AI generation (Groq via shared service), fall back to deterministic experiments
+    let experiments: Experiment[] = [];
+    try {
+      const systemPrompt = `You are a fitness coach generating personalized micro-experiments. Respond ONLY with valid JSON: an array of ${count} experiment objects. Each object must have: id (string), title (2-4 words), description (1 sentence), category ("nutrition"|"training"|"habit"), duration (number, days), expectedOutcome (1 sentence), dailyActions (array of 3 strings), whyItWorks (1 sentence), tipsForSuccess (array of 3 strings). Use ${locale === 'fr' ? 'French' : 'English'}. Match the user's goal: ${userContext.profile.goal}.`;
+
+      const userPrompt = `User context: ${JSON.stringify(userContext)}. Generate ${count} experiments tailored to this user. Return ONLY the JSON array, no markdown.`;
+
+      const aiText = await generateText(userPrompt, systemPrompt, 1200);
+      if (aiText) {
+        let cleaned = aiText.trim();
+        if (cleaned.startsWith('```json')) cleaned = cleaned.slice(7);
+        else if (cleaned.startsWith('```')) cleaned = cleaned.slice(3);
+        if (cleaned.endsWith('```')) cleaned = cleaned.slice(0, -3);
+        cleaned = cleaned.trim();
+        // Extract array if wrapped
+        const arrMatch = cleaned.match(/\[[\s\S]*\]/);
+        if (arrMatch) cleaned = arrMatch[0];
+        const parsed = JSON.parse(cleaned);
+        if (Array.isArray(parsed)) {
+          experiments = parsed.slice(0, count).map((e: any, i: number) => ({
+            id: e.id || `ai_exp_${Date.now()}_${i}`,
+            title: String(e.title || 'Experiment').slice(0, 100),
+            description: String(e.description || '').slice(0, 300),
+            category: ['nutrition', 'training', 'habit'].includes(e.category) ? e.category : 'habit',
+            duration: Math.max(3, Math.min(60, Number(e.duration) || 14)),
+            expectedOutcome: String(e.expectedOutcome || '').slice(0, 300),
+            dailyActions: Array.isArray(e.dailyActions) ? e.dailyActions.slice(0, 5).map(String) : [],
+            whyItWorks: String(e.whyItWorks || '').slice(0, 300),
+            tipsForSuccess: Array.isArray(e.tipsForSuccess) ? e.tipsForSuccess.slice(0, 5).map(String) : [],
+          }));
+        }
+      }
+    } catch (aiErr) {
+      // AI failed (Groq error, quota, timeout) — fall through to fallback
+      console.warn('[experiments/generate] AI generation failed, using fallback:', aiErr instanceof Error ? aiErr.message : aiErr);
+    }
+
+    // 6. Fallback if AI returned nothing
+    if (experiments.length === 0) {
+      experiments = generateFallbackExperiments(userContext, locale).slice(0, count);
+    }
+
+    // 7. Persist experiments to ai_insights (same shape as sibling /api/experiments POST)
+    const rowsToInsert = experiments.map((exp) => ({
+      user_id: user.id,
+      insight_type: 'experiment',
+      title: exp.title,
+      content: JSON.stringify({ ...exp, status: 'available', locale }),
+    }));
+
+    if (rowsToInsert.length > 0) {
+      const { error: insertError } = await supabase.from('ai_insights').insert(rowsToInsert);
+      if (insertError) {
+        // Persistence failed — still return experiments to the client so UI works
+        console.error('[experiments/generate] insert failed:', insertError.message);
+      }
+    }
+
+    // 8. Return the response the client expects
+    return NextResponse.json({ experiments });
+
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    if (msg === 'UNAUTHORIZED') {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+    console.error('[experiments/generate] fatal:', msg);
+    return NextResponse.json({ error: 'Failed to generate experiments' }, { status: 500 });
+  }
 }
 
 // Fallback experiments if AI generation fails
