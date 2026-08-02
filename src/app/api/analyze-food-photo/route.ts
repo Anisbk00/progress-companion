@@ -104,8 +104,11 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
       }],
       temperature: 0.35,
       max_tokens: 2048,
-      // qwen3.6 is a reasoning model — 'default' lets it think, parser strips <think> blocks
+      // qwen3.6 is a reasoning model — 'parsed' separates reasoning into message.reasoning
+      // field, so content contains ONLY the JSON answer (no <think> tags to strip).
+      // Options: 'raw' (inline <think>), 'parsed' (separate field), 'hidden' (answer only).
       reasoning_effort: 'default',
+      reasoning_format: 'parsed',
     }),
     signal: AbortSignal.timeout(25000),
   })
@@ -134,7 +137,10 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
   }
 
   const result = await response.json()
-  const textContent = result.choices?.[0]?.message?.content
+  const message = result.choices?.[0]?.message
+  const textContent = message?.content
+  // With reasoning_format: 'parsed', reasoning goes into message.reasoning (separate from content)
+  const reasoning = message?.reasoning
 
   if (!textContent) {
     // Log the full raw response so we can see what Groq actually returned
@@ -142,6 +148,8 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
       hasChoices: !!result.choices,
       choicesLength: result.choices?.length ?? 0,
       finishReason: result.choices?.[0]?.finish_reason,
+      hasReasoning: !!reasoning,
+      reasoningPreview: reasoning ? String(reasoning).slice(0, 300) : null,
       usage: result.usage,
       rawPreview: JSON.stringify(result).slice(0, 800),
     })
