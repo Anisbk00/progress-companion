@@ -850,24 +850,30 @@ export function FoodPhotoScanner({
                             >
                               −
                             </button>
-                            <div className="flex items-center bg-background border border-border rounded-md overflow-hidden">
+                            <div className="flex items-center bg-background border border-border rounded-md overflow-hidden focus-within:ring-2 focus-within:ring-emerald-500/50">
                               <input
                                 type="text"
                                 inputMode="numeric"
-                                value={itemAmounts[idx]?.toString() ?? '0'}
+                                value={itemAmounts[idx] ?? 0}
                                 onChange={(e) => {
-                                  const val = parseInt(e.target.value.replace(/[^0-9]/g, ''), 10);
+                                  // Strip non-digits, allow empty string while typing
+                                  const cleaned = e.target.value.replace(/[^0-9]/g, '');
+                                  const val = cleaned === '' ? 0 : parseInt(cleaned, 10);
                                   setItemAmounts(prev => {
                                     const next = [...prev];
                                     while (next.length <= idx) next.push(0);
-                                    next[idx] = !isNaN(val) && val >= 0 ? val : 0;
+                                    next[idx] = val;
                                     return next;
                                   });
                                 }}
-                                className="w-12 text-center py-1 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500/50"
+                                onFocus={(e) => {
+                                  // Select all text on focus so user can immediately type a new value
+                                  setTimeout(() => e.target.select(), 0);
+                                }}
+                                className="w-16 text-center py-1 text-sm font-medium outline-none bg-transparent"
                                 aria-label={t('scanner.amount')}
                               />
-                              <span className="px-1 text-xs text-muted-foreground border-l border-border">g</span>
+                              <span className="px-2 py-1 text-xs text-muted-foreground border-l border-border">g</span>
                             </div>
                             <button
                               type="button"
