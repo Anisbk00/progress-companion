@@ -103,12 +103,13 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
         ],
       }],
       temperature: 0.35,
-      max_tokens: 2048,
-      // qwen3.6 is a reasoning model — 'parsed' separates reasoning into message.reasoning
-      // field, so content contains ONLY the JSON answer (no <think> tags to strip).
+      max_tokens: 8192,
+      // qwen3.6 is a reasoning model. 'hidden' suppresses reasoning entirely and returns
+      // ONLY the final answer in message.content — no <think> tags, no separate reasoning
+      // field, no token waste on reasoning. This is what we want for structured JSON output.
       // Options: 'raw' (inline <think>), 'parsed' (separate field), 'hidden' (answer only).
-      reasoning_effort: 'default',
-      reasoning_format: 'parsed',
+      reasoning_effort: 'low',
+      reasoning_format: 'hidden',
     }),
     signal: AbortSignal.timeout(25000),
   })
