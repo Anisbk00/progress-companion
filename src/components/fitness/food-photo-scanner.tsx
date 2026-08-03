@@ -404,8 +404,13 @@ export function FoodPhotoScanner({
       } else if (data.success && data.food) {
         setAnalyzedFood(data.food);
         setCustomServing(null);
-        // Initialize per-item amounts to 1.0 each (equal share of original macros)
-        setItemAmounts(data.food.detectedItems.map(() => 1));
+        // Initialize per-item amounts in GRAMS — split the original servingSize
+        // equally across all detected items (e.g., 300g total ÷ 3 items = 100g each)
+        const itemCount = data.food.detectedItems.length;
+        const perItemGrams = itemCount > 0
+          ? Math.round(data.food.servingSize / itemCount)
+          : 0;
+        setItemAmounts(data.food.detectedItems.map(() => perItemGrams));
         setStatus("result");
       } else {
         setError(data.error || "Failed to analyze food");
@@ -441,15 +446,22 @@ export function FoodPhotoScanner({
     ? effectiveServing / analyzedFood.servingSize
     : 1;
 
-  // Per-item amount ratio: each item defaults to 1.0 (equal share).
-  // Total ratio = sum(itemAmounts) / itemCount. If all items stay at 1.0, ratio = 1 (unchanged).
-  // If user doubles one item of 3 → (2+1+1)/3 = 1.33× macros. If user zeros one → (1+1+0)/3 = 0.67×.
+  // Per-item amounts are stored in GRAMS (actual serving weights).
+  // Default: split the original servingSize equally across all detected items.
+  // itemRatio = totalItemGrams / originalServingSize
+  //   - If user keeps defaults → totalItemGrams = servingSize → ratio = 1 (unchanged)
+  //   - If user increases item grams → ratio > 1 (more food → more macros)
+  //   - If user removes an item (sets to 0g) → ratio < 1 (less food → fewer macros)
   const itemCount = analyzedFood?.detectedItems.length ?? 0;
-  const itemRatio = itemCount > 0 && itemAmounts.length === itemCount
-    ? itemAmounts.reduce((sum, a) => sum + Math.max(0, a), 0) / itemCount
+  const originalServing = analyzedFood?.servingSize ?? 0;
+  const totalItemGrams = itemCount > 0 && itemAmounts.length === itemCount
+    ? itemAmounts.reduce((sum, g) => sum + Math.max(0, g), 0)
+    : 0;
+  const itemRatio = originalServing > 0 && totalItemGrams > 0
+    ? totalItemGrams / originalServing
     : 1;
 
-  // Combined ratio = serving size × item amounts
+  // Combined ratio = serving size × item grams
   const combinedRatio = servingRatio * itemRatio;
 
   const displayFood = analyzedFood ? {
@@ -805,14 +817,18 @@ export function FoodPhotoScanner({
                   )}
                 </div>
 
-                {/* Detected items — editable amounts */}
+                {/* Detected items — editable amounts in grams */}
                 {analyzedFood!.detectedItems.length > 0 && (
                   <div className="mb-6">
                     <div className="flex items-center justify-between mb-2">
                       <p className="text-sm text-muted-foreground">{t('scanner.detectedItems')}</p>
                       <button
                         type="button"
-                        onClick={() => setItemAmounts(analyzedFood!.detectedItems.map(() => 1))}
+                        onClick={() => {
+                          const count = analyzedFood!.detectedItems.length;
+                          const perGrams = count > 0 ? Math.round(analyzedFood!.servingSize / count) : 0;
+                          setItemAmounts(analyzedFood!.detectedItems.map(() => perGrams));
+                        }}
                         className="text-xs text-emerald-500 hover:text-emerald-600 font-medium"
                       >
                         {t('scanner.resetItems')}
@@ -828,33 +844,36 @@ export function FoodPhotoScanner({
                           <div className="flex items-center gap-1 shrink-0">
                             <button
                               type="button"
-                              onClick={() => setItemAmounts(prev => prev.map((a, i) => i === idx ? Math.max(0, Math.round((a - 0.5) * 10) / 10) : a))}
+                              onClick={() => setItemAmounts(prev => prev.map((a, i) => i === idx ? Math.max(0, Math.round((a - 10))) : a))}
                               className="w-7 h-7 rounded-md bg-background flex items-center justify-center text-sm font-bold hover:bg-muted active:scale-95 transition-transform"
-                              aria-label="decrease"
+                              aria-label="decrease grams"
                             >
                               −
                             </button>
-                            <input
-                              type="text"
-                              inputMode="decimal"
-                              value={itemAmounts[idx]?.toString() ?? '1'}
-                              onChange={(e) => {
-                                const val = parseFloat(e.target.value);
-                                setItemAmounts(prev => {
-                                  const next = [...prev];
-                                  while (next.length <= idx) next.push(1);
-                                  next[idx] = !isNaN(val) && val >= 0 ? Math.round(val * 100) / 100 : 0;
-                                  return next;
-                                });
-                              }}
-                              className="w-12 text-center bg-background border border-border rounded-md py-1 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500/50"
-                              aria-label={t('scanner.amount')}
-                            />
+                            <div className="flex items-center bg-background border border-border rounded-md overflow-hidden">
+                              <input
+                                type="text"
+                                inputMode="numeric"
+                                value={itemAmounts[idx]?.toString() ?? '0'}
+                                onChange={(e) => {
+                                  const val = parseInt(e.target.value.replace(/[^0-9]/g, ''), 10);
+                                  setItemAmounts(prev => {
+                                    const next = [...prev];
+                                    while (next.length <= idx) next.push(0);
+                                    next[idx] = !isNaN(val) && val >= 0 ? val : 0;
+                                    return next;
+                                  });
+                                }}
+                                className="w-12 text-center py-1 text-sm font-medium outline-none focus:ring-2 focus:ring-emerald-500/50"
+                                aria-label={t('scanner.amount')}
+                              />
+                              <span className="px-1 text-xs text-muted-foreground border-l border-border">g</span>
+                            </div>
                             <button
                               type="button"
-                              onClick={() => setItemAmounts(prev => prev.map((a, i) => i === idx ? Math.round((a + 0.5) * 10) / 10 : a))}
+                              onClick={() => setItemAmounts(prev => prev.map((a, i) => i === idx ? Math.round(a + 10) : a))}
                               className="w-7 h-7 rounded-md bg-background flex items-center justify-center text-sm font-bold hover:bg-muted active:scale-95 transition-transform"
-                              aria-label="increase"
+                              aria-label="increase grams"
                             >
                               +
                             </button>
