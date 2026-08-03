@@ -407,7 +407,7 @@ export function FoodPhotoScanner({
         // Initialize per-item amounts to the AI-estimated gram weight for each item.
         // The API now returns detectedItems as [{name, grams}] — use the actual
         // per-item weights, not an equal split.
-        setItemAmounts(data.food.detectedItems.map(item => Math.round(item.grams) || 0));
+        setItemAmounts(data.food.detectedItems.map((item: { name: string; grams: number }) => Math.round(item.grams) || 0));
         setStatus("result");
       } else {
         setError(data.error || "Failed to analyze food");
