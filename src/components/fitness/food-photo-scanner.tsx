@@ -85,7 +85,7 @@ export interface AnalyzedFood {
   servingSize: number;
   servingUnit: string;
   confidence: number;
-  detectedItems: string[];
+  detectedItems: Array<{ name: string; grams: number }>;
 }
 
 type MealType = "breakfast" | "lunch" | "dinner" | "snack" | "supplements";
@@ -404,13 +404,10 @@ export function FoodPhotoScanner({
       } else if (data.success && data.food) {
         setAnalyzedFood(data.food);
         setCustomServing(null);
-        // Initialize per-item amounts in GRAMS — split the original servingSize
-        // equally across all detected items (e.g., 300g total ÷ 3 items = 100g each)
-        const itemCount = data.food.detectedItems.length;
-        const perItemGrams = itemCount > 0
-          ? Math.round(data.food.servingSize / itemCount)
-          : 0;
-        setItemAmounts(data.food.detectedItems.map(() => perItemGrams));
+        // Initialize per-item amounts to the AI-estimated gram weight for each item.
+        // The API now returns detectedItems as [{name, grams}] — use the actual
+        // per-item weights, not an equal split.
+        setItemAmounts(data.food.detectedItems.map(item => Math.round(item.grams) || 0));
         setStatus("result");
       } else {
         setError(data.error || "Failed to analyze food");
@@ -825,9 +822,8 @@ export function FoodPhotoScanner({
                       <button
                         type="button"
                         onClick={() => {
-                          const count = analyzedFood!.detectedItems.length;
-                          const perGrams = count > 0 ? Math.round(analyzedFood!.servingSize / count) : 0;
-                          setItemAmounts(analyzedFood!.detectedItems.map(() => perGrams));
+                          // Reset to the AI-estimated per-item gram weights
+                          setItemAmounts(analyzedFood!.detectedItems.map(item => Math.round(item.grams) || 0));
                         }}
                         className="text-xs text-emerald-500 hover:text-emerald-600 font-medium"
                       >
@@ -840,7 +836,7 @@ export function FoodPhotoScanner({
                           key={idx}
                           className="flex items-center gap-2 p-2 rounded-lg bg-muted/50"
                         >
-                          <span className="flex-1 text-sm font-medium truncate">{item}</span>
+                          <span className="flex-1 text-sm font-medium truncate">{item.name}</span>
                           <div className="flex items-center gap-1 shrink-0">
                             <button
                               type="button"

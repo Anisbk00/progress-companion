@@ -82,10 +82,14 @@ STEP 3 — OUTPUT: After your reasoning, output ONLY this JSON (no markdown, no 
   "fiber": number (total grams of fiber),
   "sugar": number (total grams of sugar),
   "sodium": number (total milligrams of sodium),
-  "servingSize": number (total estimated weight in grams),
+  "servingSize": number (total estimated weight in grams — MUST equal sum of detectedItems grams),
   "servingUnit": "g" or "ml" or "piece",
   "confidence": number (0.0 to 1.0 — how confident in identification AND macro estimates),
-  "detectedItems": ["each", "individual", "food", "item", "identified"]
+  "detectedItems": [
+    {"name": "grilled chicken breast", "grams": 120},
+    {"name": "white rice", "grams": 150},
+    {"name": "steamed broccoli", "grams": 80}
+  ]
 }
 
 Accuracy guidelines:
@@ -94,7 +98,9 @@ Accuracy guidelines:
 - Restaurant portions are typically 1.5-2x standard serving sizes
 - Use USDA-equivalent nutritional values for common foods
 - Set confidence below 0.7 if portion size is hard to determine or food is partially hidden
-- detectedItems should list each distinct food component (e.g., ["grilled chicken", "white rice", "broccoli"])
+- detectedItems MUST include the estimated gram weight for EACH item
+- servingSize MUST equal the sum of all detectedItems grams (e.g., 120+150+80 = 350)
+- Each detectedItem name should be specific (e.g., "grilled chicken breast" not just "chicken")
 - The JSON must be the LAST thing in your response, after any reasoning
 - Do NOT wrap the JSON in markdown code fences`
 
@@ -308,7 +314,19 @@ function buildResponse(food: Record<string, unknown>) {
         const isUnidentified = /unknown|unidentified|could not identify|not recognizable|cannot determine/i.test(foodName)
         return Math.min(1, Math.max(0, isUnidentified ? 0.2 : rawConf))
       })(),
-      detectedItems: Array.isArray(food.detectedItems) ? food.detectedItems.slice(0, 10).map(String) : [],
+      detectedItems: Array.isArray(food.detectedItems)
+        ? food.detectedItems.slice(0, 10).map((item: any) => {
+            // New format: {name, grams} — preserve both fields
+            if (item && typeof item === 'object' && item.name) {
+              return {
+                name: String(item.name).slice(0, 100),
+                grams: Math.max(0, Math.round(Number(item.grams) || 0)),
+              };
+            }
+            // Old format: plain string — convert with default 0g
+            return { name: String(item).slice(0, 100), grams: 0 };
+          })
+        : [],
     },
     provider: 'ai',
     model: 'AI Vision',
