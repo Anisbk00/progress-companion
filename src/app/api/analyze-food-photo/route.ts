@@ -41,7 +41,7 @@ const MAX_IMAGE_PIXELS = 4096 * 4096 // 16MP
 // the model to reason through portion estimation, cooking methods, and
 // per-item macro calculation BEFORE producing the final JSON.
 
-const FOOD_ANALYSIS_PROMPT = `You are an expert nutritionist and dietitian analyzing food images with precision. Your analysis must be as accurate as possible.
+const FOOD_ANALYSIS_PROMPT = `You are an expert nutritionist and dietitian analyzing food images with precision. Your analysis must be as accurate and reliable as possible.
 
 STEP 1 — CLASSIFY: Is this food or a beverage meant for human consumption?
 - Food = edible/drinkable items consumed as a meal, snack, or beverage
@@ -51,38 +51,108 @@ STEP 1 — CLASSIFY: Is this food or a beverage meant for human consumption?
 - If ANY doubt, respond: {"isFood": false}
 
 STEP 2 — ANALYZE (reason in your thinking block):
-For each food item visible, reason through:
-  a) IDENTIFY: What is it? (e.g., "grilled chicken breast", "white rice", "steamed broccoli")
-  b) PORTION SIZE: Estimate grams using visual cues:
-     - Standard dinner plate ≈ 25cm diameter
-     - Standard bowl ≈ 250ml capacity
-     - Palm-sized meat ≈ 100-150g
-     - Cupped hand of rice/pasta ≈ 150-200g cooked
-     - Fist-sized vegetable portion ≈ 100-150g
-     - Standard glass ≈ 250ml
-  c) COOKING METHOD: Identify how it was prepared (affects calorie density):
-     - Fried/deep-fried: +40-60% calories from oil absorption
-     - Pan-fried/sautéed: +15-25% calories from oil
-     - Grilled/roasted: minimal added fat
+For each food item visible, reason through these steps carefully:
+
+  a) IDENTIFY: What is it specifically? (e.g., "grilled chicken breast", "white rice", "steamed broccoli")
+
+  b) PORTION SIZE — Estimate grams using MULTIPLE visual references:
+     - Standard dinner plate ≈ 26cm diameter (fill ratio matters: ¼ plate protein, ¼ starch, ½ vegetables)
+     - Standard bowl ≈ 250ml capacity (rice/pasta fills ~150-200g cooked when ¾ full)
+     - Palm-sized meat portion (no fingers) ≈ 100g, full hand ≈ 150g, both hands ≈ 250g
+     - Cupped hand of rice/pasta ≈ 150g cooked, two cupped hands ≈ 300g
+     - Fist-sized vegetable portion ≈ 100g, two fists ≈ 200g
+     - Deck of cards ≈ 85g meat (USDA reference)
+     - Tennis ball ≈ 150g fruit/vegetable
+     - Standard glass ≈ 250ml, large glass ≈ 350ml
+     - Restaurant portions are typically 1.5-2x home portions
+
+  c) COOKING METHOD — Identify preparation (affects calorie density significantly):
+     - Deep-fried: +50-70% calories from oil absorption (~15-20g oil absorbed)
+     - Pan-fried/sautéed: +15-25% calories (~8-12g oil used, 60-80% absorbed)
+     - Grilled/roasted: minimal added fat (~1-2g if oiled lightly)
      - Steamed/boiled: no added fat
      - Raw: no added fat
-  d) SAUCES & CONDIMENTS: Check for hidden calories (oil, mayo, cheese, dressing)
-  e) MACROS PER ITEM: Calculate calories, protein, carbs, fat for each item
-  f) SUM: Add all items for total macros
+     - Oil-based sauce/dressing: ~10g oil per tablespoon (~90 cal)
+
+  d) LOOKUP MACRO DENSITY — Use these USDA reference values (per 100g):
+     MEATS (cooked, no bone):
+       Chicken breast (grilled): 165 cal, 31g protein, 0g carbs, 3.6g fat
+       Chicken thigh (grilled): 209 cal, 26g protein, 0g carbs, 11g fat
+       Chicken (fried): 298 cal, 25g protein, 9g carbs, 19g fat
+       Beef steak (grilled): 271 cal, 25g protein, 0g carbs, 19g fat
+       Beef (ground, cooked): 250 cal, 26g protein, 0g carbs, 15g fat
+       Pork (grilled): 242 cal, 27g protein, 0g carbs, 14g fat
+       Salmon (baked): 208 cal, 20g protein, 0g carbs, 13g fat
+       Tuna (canned in water): 116 cal, 26g protein, 0g carbs, 1g fat
+     CARBS (cooked):
+       White rice: 130 cal, 2.7g protein, 28g carbs, 0.3g fat
+       Brown rice: 123 cal, 2.7g protein, 26g carbs, 1g fat
+       Pasta (cooked): 131 cal, 5g protein, 25g carbs, 1.1g fat
+       Bread (white): 265 cal, 9g protein, 49g carbs, 3.2g fat
+       Potato (baked): 93 cal, 2g protein, 21g carbs, 0.1g fat
+       French fries: 312 cal, 3.4g protein, 41g carbs, 15g fat
+       Sweet potato (baked): 90 cal, 2g protein, 21g carbs, 0.1g fat
+     VEGETABLES (cooked):
+       Broccoli (steamed): 35 cal, 2.4g protein, 7g carbs, 0.4g fat
+       Carrots (cooked): 35 cal, 0.8g protein, 8g carbs, 0.2g fat
+       Spinach (cooked): 23 cal, 3g protein, 3.8g carbs, 0.4g fat
+       Green beans: 35 cal, 1.9g protein, 8g carbs, 0.3g fat
+       Mixed salad (raw): 20 cal, 1.5g protein, 3g carbs, 0.2g fat
+     DAIRY & EGGS:
+       Egg (whole, cooked): 155 cal, 13g protein, 1.1g carbs, 11g fat (per 100g; 1 egg ≈ 50g)
+       Cheese (cheddar): 403 cal, 25g protein, 1.3g carbs, 33g fat
+       Yogurt (plain): 59 cal, 10g protein, 3.6g carbs, 0.4g fat
+       Milk (whole): 61 cal, 3.2g protein, 4.8g carbs, 3.3g fat
+     LEGUMES & NUTS:
+       Black beans (cooked): 132 cal, 8.9g protein, 24g carbs, 0.5g fat
+       Chickpeas (cooked): 164 cal, 9g protein, 27g carbs, 2.6g fat
+       Lentils (cooked): 116 cal, 9g protein, 20g carbs, 0.4g fat
+       Almonds: 579 cal, 21g protein, 22g carbs, 50g fat (per 30g serving ≈ 174 cal)
+     FRUITS:
+       Banana: 89 cal, 1.1g protein, 23g carbs, 0.3g fat (1 medium ≈ 118g)
+       Apple: 52 cal, 0.3g protein, 14g carbs, 0.2g fat (1 medium ≈ 182g)
+       Orange: 47 cal, 0.9g protein, 12g carbs, 0.1g fat
+     BEVERAGES:
+       Orange juice: 45 cal, 0.7g protein, 10g carbs, 0.2g fat (per 250ml ≈ 113 cal)
+       Soda (cola): 42 cal, 0g protein, 10.6g carbs, 0g fat (per 330ml can ≈ 139 cal)
+       Coffee (black): 1 cal, 0.1g protein, 0g carbs, 0g fat
+       Latte (with milk): 56 cal, 3g protein, 5g carbs, 3g fat (per 250ml)
+     FATS & SAUCES:
+       Olive oil: 884 cal, 0g protein, 0g carbs, 100g fat (per tablespoon ≈ 120 cal)
+       Mayonnaise: 680 cal, 1g protein, 0.6g carbs, 75g fat (per tablespoon ≈ 94 cal)
+       Tomato sauce: 29 cal, 1.6g protein, 6g carbs, 0.2g fat
+       Ketchup: 112 cal, 1.7g protein, 26g carbs, 0.4g fat (per tablespoon ≈ 20 cal)
+
+  e) CALCULATE PER ITEM: For each item, multiply its estimated grams × (density/100)
+     Example: 150g grilled chicken breast = 150 × (165/100) = 248 cal, 46.5g protein, etc.
+
+  f) VERIFY MATH (critical — do this before outputting JSON):
+     - Sum of all detectedItems grams = servingSize? (if not, fix it)
+     - Sum of all item calories ≈ total calories? (within ±5 cal)
+     - Sum of all item protein ≈ total protein? (within ±0.5g)
+     - Sum of all item carbs ≈ total carbs? (within ±0.5g)
+     - Sum of all item fat ≈ total fat? (within ±0.5g)
+     - If any mismatch, recalculate until consistent
+
+  g) SAUCES & CONDIMENTS: Check for hidden calories:
+     - Oil sheen on food ≈ 1-2 tablespoons (120-240 cal)
+     - Creamy dressing visible ≈ 2 tablespoons (94 cal per tbsp mayo)
+     - Cheese on top ≈ 30g per tablespoon (121 cal)
+     - Gravy ≈ 2 tablespoons (31 cal)
 
 STEP 3 — OUTPUT: After your reasoning, output ONLY this JSON (no markdown, no text before/after):
 {
   "isFood": true,
   "name": "Brief food name (2-4 words max)",
   "description": "Brief description of the food visible (1 sentence)",
-  "calories": number (total calories, sum of all items),
-  "protein": number (total grams of protein),
-  "carbs": number (total grams of carbohydrates),
-  "fat": number (total grams of fat),
+  "calories": number (total calories, MUST equal sum of item calories),
+  "protein": number (total grams of protein, MUST equal sum of item protein),
+  "carbs": number (total grams of carbohydrates, MUST equal sum of item carbs),
+  "fat": number (total grams of fat, MUST equal sum of item fat),
   "fiber": number (total grams of fiber),
   "sugar": number (total grams of sugar),
   "sodium": number (total milligrams of sodium),
-  "servingSize": number (total estimated weight in grams — MUST equal sum of detectedItems grams),
+  "servingSize": number (MUST equal sum of detectedItems grams),
   "servingUnit": "g" or "ml" or "piece",
   "confidence": number (0.0 to 1.0 — how confident in identification AND macro estimates),
   "detectedItems": [
@@ -92,15 +162,16 @@ STEP 3 — OUTPUT: After your reasoning, output ONLY this JSON (no markdown, no 
   ]
 }
 
-Accuracy guidelines:
+CRITICAL ACCURACY RULES:
+- ALWAYS calculate macros from the density table above, not from memory guesses
+- servingSize MUST EXACTLY equal the sum of all detectedItems grams (verify before output)
+- Total calories/protein/carbs/fat MUST equal the sum of each item's calculated values
+- If the food is not in the density table, use the closest match (e.g., "turkey" → use chicken values)
+- For mixed dishes (stew, curry, casserole): identify the main components and estimate each
+- For fried foods: ADD 15-20g oil weight to the item's grams AND add ~150 extra calories
 - Be CONSERVATIVE: if unsure about portion, estimate on the lower side
-- Consider cooking oil: pan-fried foods absorb 10-15g oil (~90-135 extra calories)
-- Restaurant portions are typically 1.5-2x standard serving sizes
-- Use USDA-equivalent nutritional values for common foods
 - Set confidence below 0.7 if portion size is hard to determine or food is partially hidden
 - detectedItems MUST include the estimated gram weight for EACH item
-- servingSize MUST equal the sum of all detectedItems grams (e.g., 120+150+80 = 350)
-- Each detectedItem name should be specific (e.g., "grilled chicken breast" not just "chicken")
 - The JSON must be the LAST thing in your response, after any reasoning
 - Do NOT wrap the JSON in markdown code fences`
 
@@ -131,10 +202,10 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
           { type: 'image_url', image_url: { url: dataUrl } },
         ],
       }],
-      temperature: 0.4,
+      temperature: 0.2,
       // NOTE: reasoning models use max_completion_tokens, NOT max_tokens.
-      // 4096 gives room for thorough reasoning + JSON output (2048 was too tight).
-      max_completion_tokens: 4096,
+      // 8192 gives room for the detailed density-table reasoning + JSON output.
+      max_completion_tokens: 8192,
       top_p: 0.95,
       // reasoning_effort: 'default' lets the model think (emits <think>...</think> inline).
       // The parser strips <think> blocks and extracts the JSON answer.
