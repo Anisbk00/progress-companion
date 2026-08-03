@@ -37,41 +37,64 @@ const MAX_IMAGE_PIXELS = 4096 * 4096 // 16MP
 
 // ─── AI Prompt ─────────────────────────────────────────────────
 // NOTE: qwen3.6-27b is a reasoning model — it emits <think>...</think>
-// blocks before the answer. The parser strips these. The prompt must
-// demand JSON ONLY after thinking, with no natural-language preamble.
+// blocks before the answer. The parser strips these. The prompt guides
+// the model to reason through portion estimation, cooking methods, and
+// per-item macro calculation BEFORE producing the final JSON.
 
-const FOOD_ANALYSIS_PROMPT = `You are a nutrition expert analyzing images. Your FIRST task is to determine if the image contains food or a beverage meant for human consumption.
+const FOOD_ANALYSIS_PROMPT = `You are an expert nutritionist and dietitian analyzing food images with precision. Your analysis must be as accurate as possible.
 
-After your reasoning, your FINAL output must be ONLY a valid JSON object — no markdown, no code fences, no explanatory text before or after the JSON.
+STEP 1 — CLASSIFY: Is this food or a beverage meant for human consumption?
+- Food = edible/drinkable items consumed as a meal, snack, or beverage
+- NOT food: people, animals, buildings, furniture, electronics, landscapes, documents, vehicles
+- Plates, utensils, packaging = NOT food (but the food ON them IS)
+- Raw ingredients, spices, unprepared items = ARE food
+- If ANY doubt, respond: {"isFood": false}
 
-If the image does NOT contain food or a beverage (e.g. it shows a person, animal, building, furniture, clothing, electronics, landscape, text document, vehicle, or any non-food object), respond with exactly:
-{"isFood": false}
+STEP 2 — ANALYZE (reason in your thinking block):
+For each food item visible, reason through:
+  a) IDENTIFY: What is it? (e.g., "grilled chicken breast", "white rice", "steamed broccoli")
+  b) PORTION SIZE: Estimate grams using visual cues:
+     - Standard dinner plate ≈ 25cm diameter
+     - Standard bowl ≈ 250ml capacity
+     - Palm-sized meat ≈ 100-150g
+     - Cupped hand of rice/pasta ≈ 150-200g cooked
+     - Fist-sized vegetable portion ≈ 100-150g
+     - Standard glass ≈ 250ml
+  c) COOKING METHOD: Identify how it was prepared (affects calorie density):
+     - Fried/deep-fried: +40-60% calories from oil absorption
+     - Pan-fried/sautéed: +15-25% calories from oil
+     - Grilled/roasted: minimal added fat
+     - Steamed/boiled: no added fat
+     - Raw: no added fat
+  d) SAUCES & CONDIMENTS: Check for hidden calories (oil, mayo, cheese, dressing)
+  e) MACROS PER ITEM: Calculate calories, protein, carbs, fat for each item
+  f) SUM: Add all items for total macros
 
-If the image DOES contain food or a beverage, respond with exactly this JSON structure (fill in real values):
+STEP 3 — OUTPUT: After your reasoning, output ONLY this JSON (no markdown, no text before/after):
 {
   "isFood": true,
   "name": "Brief food name (2-4 words max)",
   "description": "Brief description of the food visible (1 sentence)",
-  "calories": number (total calories estimated),
-  "protein": number (grams of protein),
-  "carbs": number (grams of carbohydrates),
-  "fat": number (grams of fat),
-  "fiber": number (grams of fiber),
-  "sugar": number (grams of sugar),
-  "sodium": number (milligrams of sodium),
-  "servingSize": number (estimated serving size in grams),
+  "calories": number (total calories, sum of all items),
+  "protein": number (total grams of protein),
+  "carbs": number (total grams of carbohydrates),
+  "fat": number (total grams of fat),
+  "fiber": number (total grams of fiber),
+  "sugar": number (total grams of sugar),
+  "sodium": number (total milligrams of sodium),
+  "servingSize": number (total estimated weight in grams),
   "servingUnit": "g" or "ml" or "piece",
-  "confidence": number (0.0 to 1.0 - how confident in the analysis),
-  "detectedItems": ["list", "of", "individual", "food", "items", "visible"]
+  "confidence": number (0.0 to 1.0 — how confident in identification AND macro estimates),
+  "detectedItems": ["each", "individual", "food", "item", "identified"]
 }
 
-Important rules:
-- If there is ANY doubt whether the image contains food, set isFood to false
-- Food means something edible or drinkable that a person would consume as a meal, snack, or beverage
-- Plates, utensils, packaging, and cooking tools are NOT food
-- Raw ingredients, spices, and unprepared items ARE food
-- Be realistic with macro estimates based on typical portion sizes
-- If multiple foods are visible, estimate combined macros
+Accuracy guidelines:
+- Be CONSERVATIVE: if unsure about portion, estimate on the lower side
+- Consider cooking oil: pan-fried foods absorb 10-15g oil (~90-135 extra calories)
+- Restaurant portions are typically 1.5-2x standard serving sizes
+- Use USDA-equivalent nutritional values for common foods
+- Set confidence below 0.7 if portion size is hard to determine or food is partially hidden
+- detectedItems should list each distinct food component (e.g., ["grilled chicken", "white rice", "broccoli"])
 - The JSON must be the LAST thing in your response, after any reasoning
 - Do NOT wrap the JSON in markdown code fences`
 
@@ -102,10 +125,10 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
           { type: 'image_url', image_url: { url: dataUrl } },
         ],
       }],
-      temperature: 0.6,
+      temperature: 0.4,
       // NOTE: reasoning models use max_completion_tokens, NOT max_tokens.
-      // max_tokens causes silent issues or 400 errors with qwen3.6.
-      max_completion_tokens: 2048,
+      // 4096 gives room for thorough reasoning + JSON output (2048 was too tight).
+      max_completion_tokens: 4096,
       top_p: 0.95,
       // reasoning_effort: 'default' lets the model think (emits <think>...</think> inline).
       // The parser strips <think> blocks and extracts the JSON answer.
