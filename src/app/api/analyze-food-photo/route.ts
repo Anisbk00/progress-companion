@@ -295,6 +295,14 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
   // Strip <think>...</think> reasoning blocks (qwen3.6-27b emits these)
   cleanContent = cleanContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim()
 
+  // Also strip unclosed <think> blocks (happens when output is truncated mid-reasoning)
+  const thinkOpenIdx = cleanContent.indexOf('<think>')
+  const thinkCloseIdx = cleanContent.indexOf('</think>')
+  if (thinkOpenIdx >= 0 && thinkCloseIdx < 0) {
+    // <think> opened but never closed — remove everything from <think> onward
+    cleanContent = cleanContent.slice(0, thinkOpenIdx).trim()
+  }
+
   // Strip markdown code fences
   if (cleanContent.startsWith('```json')) cleanContent = cleanContent.slice(7)
   else if (cleanContent.startsWith('```')) cleanContent = cleanContent.slice(3)
@@ -307,6 +315,32 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
     if (jsonMatch) {
       cleanContent = jsonMatch[0]
     } else {
+      // No closing } found — JSON might be truncated. Try to extract from { to end
+      // and auto-close it.
+      const startIdx = cleanContent.indexOf('{')
+      if (startIdx >= 0) {
+        let partial = cleanContent.slice(startIdx).trim()
+        // Count unmatched braces
+        let opens = 0
+        for (const ch of partial) {
+          if (ch === '{') opens++
+          else if (ch === '}') opens--
+        }
+        // Auto-close missing braces
+        if (opens > 0) {
+          partial += '}'.repeat(opens)
+          logger.warn('AI response was truncated — auto-closed JSON braces', {
+            bracesAdded: opens,
+            preview: partial.slice(0, 300),
+          })
+        }
+        try {
+          return JSON.parse(partial) as Record<string, unknown>
+        } catch {
+          // Fall through to error below
+        }
+      }
+
       // Log what we got so we can see why JSON extraction failed
       logger.error('AI_INVALID_JSON — no JSON object found', {
         cleanedPreview: cleanContent.slice(0, 500),
