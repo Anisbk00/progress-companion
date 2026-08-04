@@ -15,6 +15,7 @@ import { checkRateLimit, createRateLimitKey, getClientIp, RATE_LIMITS, getRateLi
 import { validateContentType, sanitizeErrorForClient, secureJsonResponse } from '@/lib/api-security'
 import { validateAiOutput } from '@/lib/ai-security'
 import { logger } from '@/lib/logger'
+import sharp from 'sharp'
 
 export const maxDuration = 10
 
@@ -138,6 +139,30 @@ CRITICAL ACCURACY RULES:
 - The JSON must be the LAST thing in your response, after any reasoning
 - Do NOT wrap the JSON in markdown code fences`
 
+// ─── Internal: Server-side image resize (guarantees Groq size compliance) ────
+// Even if client compression fails or is cached old, the server resizes
+// the image to 512px JPEG quality 0.5 before sending to Groq.
+// This guarantees base64 < 200KB, well under Groq's 4MB limit.
+
+async function resizeImageForGroq(imageBase64: string, mimeType: string): Promise<{ base64: string; mimeType: string }> {
+  try {
+    const buffer = Buffer.from(imageBase64, 'base64')
+    const resized = await sharp(buffer)
+      .resize(512, 512, { fit: 'inside', withoutEnlargement: true })
+      .jpeg({ quality: 50 })
+      .toBuffer()
+
+    return {
+      base64: resized.toString('base64'),
+      mimeType: 'image/jpeg',
+    }
+  } catch (err) {
+    // If sharp fails (corrupt image), return original — server-side size check will catch it
+    logger.warn('Server-side image resize failed, using original', { error: err instanceof Error ? err.message : String(err) })
+    return { base64: imageBase64, mimeType }
+  }
+}
+
 // ─── Internal: Groq Vision Call (qwen/qwen3.6-27b) ────────────
 // Qwen 3.6 27B is Groq's multimodal vision model — accepts image_url input.
 // Confirmed working Aug 2026 (llama-4-scout deprecated, gpt-oss-120b is text-only).
@@ -148,7 +173,11 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
     throw new Error('NO_API_KEY')
   }
 
-  const dataUrl = `data:${mimeType};base64,${imageBase64}`
+  // Server-side resize: guarantees the base64 image is small enough for Groq
+  // (512px JPEG @ 0.5 quality ≈ 30-80KB, well under the 4MB limit)
+  const { base64: resizedBase64, mimeType: resizedMime } = await resizeImageForGroq(imageBase64, mimeType)
+
+  const dataUrl = `data:${resizedMime};base64,${resizedBase64}`
 
   const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
     method: 'POST',
