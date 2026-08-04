@@ -214,9 +214,9 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
       // 4096 is enough for reasoning + JSON answer.
       max_completion_tokens: 4096,
       top_p: 0.95,
-      // 'low' reasoning effort: faster response, less token consumption.
-      // The model still thinks but more concisely — prevents Vercel 10s timeout.
-      reasoning_effort: 'low',
+      // qwen3.6-27b only accepts 'none' or 'default' (NOT 'low' — causes 400 error).
+      // 'default' lets the model think; the parser strips <think> blocks.
+      reasoning_effort: 'default',
     })
 
   // Log the total request body size being sent to Groq
