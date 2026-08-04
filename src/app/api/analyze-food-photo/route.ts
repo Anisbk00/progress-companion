@@ -75,56 +75,18 @@ For each food item visible, reason through these steps carefully:
      - Oil-based sauce/dressing: ~10g oil per tablespoon (~90 cal)
 
   d) LOOKUP MACRO DENSITY — Use these USDA reference values (per 100g):
-     MEATS (cooked, no bone):
-       Chicken breast (grilled): 165 cal, 31g protein, 0g carbs, 3.6g fat
-       Chicken thigh (grilled): 209 cal, 26g protein, 0g carbs, 11g fat
-       Chicken (fried): 298 cal, 25g protein, 9g carbs, 19g fat
-       Beef steak (grilled): 271 cal, 25g protein, 0g carbs, 19g fat
-       Beef (ground, cooked): 250 cal, 26g protein, 0g carbs, 15g fat
-       Pork (grilled): 242 cal, 27g protein, 0g carbs, 14g fat
-       Salmon (baked): 208 cal, 20g protein, 0g carbs, 13g fat
-       Tuna (canned in water): 116 cal, 26g protein, 0g carbs, 1g fat
-     CARBS (cooked):
-       White rice: 130 cal, 2.7g protein, 28g carbs, 0.3g fat
-       Brown rice: 123 cal, 2.7g protein, 26g carbs, 1g fat
-       Pasta (cooked): 131 cal, 5g protein, 25g carbs, 1.1g fat
-       Bread (white): 265 cal, 9g protein, 49g carbs, 3.2g fat
-       Potato (baked): 93 cal, 2g protein, 21g carbs, 0.1g fat
-       French fries: 312 cal, 3.4g protein, 41g carbs, 15g fat
-       Sweet potato (baked): 90 cal, 2g protein, 21g carbs, 0.1g fat
-     VEGETABLES (cooked):
-       Broccoli (steamed): 35 cal, 2.4g protein, 7g carbs, 0.4g fat
-       Carrots (cooked): 35 cal, 0.8g protein, 8g carbs, 0.2g fat
-       Spinach (cooked): 23 cal, 3g protein, 3.8g carbs, 0.4g fat
-       Green beans: 35 cal, 1.9g protein, 8g carbs, 0.3g fat
-       Mixed salad (raw): 20 cal, 1.5g protein, 3g carbs, 0.2g fat
-     DAIRY & EGGS:
-       Egg (whole, cooked): 155 cal, 13g protein, 1.1g carbs, 11g fat (per 100g; 1 egg ≈ 50g)
-       Cheese (cheddar): 403 cal, 25g protein, 1.3g carbs, 33g fat
-       Yogurt (plain): 59 cal, 10g protein, 3.6g carbs, 0.4g fat
-       Milk (whole): 61 cal, 3.2g protein, 4.8g carbs, 3.3g fat
-     LEGUMES & NUTS:
-       Black beans (cooked): 132 cal, 8.9g protein, 24g carbs, 0.5g fat
-       Chickpeas (cooked): 164 cal, 9g protein, 27g carbs, 2.6g fat
-       Lentils (cooked): 116 cal, 9g protein, 20g carbs, 0.4g fat
-       Almonds: 579 cal, 21g protein, 22g carbs, 50g fat (per 30g serving ≈ 174 cal)
-     FRUITS:
-       Banana: 89 cal, 1.1g protein, 23g carbs, 0.3g fat (1 medium ≈ 118g)
-       Apple: 52 cal, 0.3g protein, 14g carbs, 0.2g fat (1 medium ≈ 182g)
-       Orange: 47 cal, 0.9g protein, 12g carbs, 0.1g fat
-     BEVERAGES:
-       Orange juice: 45 cal, 0.7g protein, 10g carbs, 0.2g fat (per 250ml ≈ 113 cal)
-       Soda (cola): 42 cal, 0g protein, 10.6g carbs, 0g fat (per 330ml can ≈ 139 cal)
-       Coffee (black): 1 cal, 0.1g protein, 0g carbs, 0g fat
-       Latte (with milk): 56 cal, 3g protein, 5g carbs, 3g fat (per 250ml)
-     FATS & SAUCES:
-       Olive oil: 884 cal, 0g protein, 0g carbs, 100g fat (per tablespoon ≈ 120 cal)
-       Mayonnaise: 680 cal, 1g protein, 0.6g carbs, 75g fat (per tablespoon ≈ 94 cal)
-       Tomato sauce: 29 cal, 1.6g protein, 6g carbs, 0.2g fat
-       Ketchup: 112 cal, 1.7g protein, 26g carbs, 0.4g fat (per tablespoon ≈ 20 cal)
+     Format: food:cal,P,C,F (calories, protein, carbs, fat in grams per 100g)
+     MEATS: chicken-breast-grilled:165,31,0,3.6 | chicken-thigh:209,26,0,11 | chicken-fried:298,25,9,19 | beef-steak:271,25,0,19 | beef-ground:250,26,0,15 | pork:242,27,0,14 | salmon:208,20,0,13 | tuna-canned:116,26,0,1
+     CARBS: white-rice:130,2.7,28,0.3 | brown-rice:123,2.7,26,1 | pasta:131,5,25,1.1 | bread:265,9,49,3.2 | potato-baked:93,2,21,0.1 | fries:312,3.4,41,15 | sweet-potato:90,2,21,0.1
+     VEG: broccoli:35,2.4,7,0.4 | carrots:35,0.8,8,0.2 | spinach:23,3,3.8,0.4 | green-beans:35,1.9,8,0.3 | salad-raw:20,1.5,3,0.2
+     DAIRY: egg:155,13,1.1,11(1egg≈50g) | cheese:403,25,1.3,33 | yogurt:59,10,3.6,0.4 | milk:61,3.2,4.8,3.3
+     LEGUMES: black-beans:132,8.9,24,0.5 | chickpeas:164,9,27,2.6 | lentils:116,9,20,0.4 | almonds:579,21,22,50(30g≈174cal)
+     FRUIT: banana:89,1.1,23,0.3(1med≈118g) | apple:52,0.3,14,0.2(1med≈182g) | orange:47,0.9,12,0.1
+     DRINKS: oj:45,0.7,10,0.2(250ml≈113cal) | soda:42,0,10.6,0(330ml≈139cal) | coffee:1,0.1,0,0 | latte:56,3,5,3(250ml)
+     FATS: olive-oil:884,0,0,100(1tbsp≈120cal) | mayo:680,1,0.6,75(1tbsp≈94cal) | tomato-sauce:29,1.6,6,0.2 | ketchup:112,1.7,26,0.4(1tbsp≈20cal)
 
-  e) CALCULATE PER ITEM: For each item, multiply its estimated grams × (density/100)
-     Example: 150g grilled chicken breast = 150 × (165/100) = 248 cal, 46.5g protein, etc.
+  e) CALCULATE PER ITEM: grams × (density/100)
+     Example: 150g grilled chicken = 150 × 165/100 = 248 cal, 46.5g protein, 0g carbs, 5.4g fat
 
   f) VERIFY MATH (critical — do this before outputting JSON):
      - Sum of all detectedItems grams = servingSize? (if not, fix it)
