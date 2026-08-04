@@ -209,10 +209,10 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
         ],
       }],
       temperature: 0.2,
-      // Groq TPM limit is 8000 for this org. Requested was 8688 with max_completion_tokens=4096.
-      // Reducing to 2048 brings total under 8000 TPM limit.
-      // 2048 is enough for concise reasoning + JSON output (the <think> block is stripped).
-      max_completion_tokens: 2048,
+      // Reduced from 8192 → 4096: the reasoning model was generating 6-8K char
+      // <think> blocks that consumed all tokens AND took >10s (Vercel timeout).
+      // 4096 is enough for reasoning + JSON answer.
+      max_completion_tokens: 4096,
       top_p: 0.95,
       // qwen3.6-27b only accepts 'none' or 'default' (NOT 'low' — causes 400 error).
       // 'default' lets the model think; the parser strips <think> blocks.
