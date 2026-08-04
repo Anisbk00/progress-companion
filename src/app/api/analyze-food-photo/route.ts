@@ -213,8 +213,11 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
       // max_completion_tokens must be ≤ 2048 to stay under 8000 total.
       max_completion_tokens: 2048,
       top_p: 0.95,
-      // qwen3.6-27b only accepts 'none' or 'default' (NOT 'low' — causes 400 error).
-      reasoning_effort: 'default',
+      // 'none' disables the <think> reasoning block entirely.
+      // With 'default', reasoning consumed 1500+ tokens → JSON got cut off → AI_INVALID_JSON.
+      // With 'none', all 2048 tokens go to the JSON answer. No <think> to strip.
+      // The density table in the prompt still guides accurate macro calculation.
+      reasoning_effort: 'none',
     })
 
   // Log the total request body size being sent to Groq
