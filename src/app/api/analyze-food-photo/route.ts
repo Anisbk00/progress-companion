@@ -17,7 +17,7 @@ import { validateAiOutput } from '@/lib/ai-security'
 import { logger } from '@/lib/logger'
 import sharp from 'sharp'
 
-export const maxDuration = 10
+export const maxDuration = 60
 
 // ─── Security Constants ────────────────────────────────────────
 
@@ -209,14 +209,14 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
         ],
       }],
       temperature: 0.2,
-      // NOTE: reasoning models use max_completion_tokens, NOT max_tokens.
-      // 8192 gives room for the detailed density-table reasoning + JSON output.
-      max_completion_tokens: 8192,
+      // Reduced from 8192 → 4096: the reasoning model was generating 6-8K char
+      // <think> blocks that consumed all tokens AND took >10s (Vercel timeout).
+      // 4096 is enough for reasoning + JSON answer.
+      max_completion_tokens: 4096,
       top_p: 0.95,
-      // reasoning_effort: 'default' lets the model think (emits <think>...</think> inline).
-      // The parser strips <think> blocks and extracts the JSON answer.
-      // DO NOT set reasoning_format — it causes 400 errors with this model.
-      reasoning_effort: 'default',
+      // 'low' reasoning effort: faster response, less token consumption.
+      // The model still thinks but more concisely — prevents Vercel 10s timeout.
+      reasoning_effort: 'low',
     })
 
   // Log the total request body size being sent to Groq
@@ -235,7 +235,7 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
       'Authorization': `Bearer ${apiKey}`,
     },
     body: requestBody,
-    signal: AbortSignal.timeout(25000),
+    signal: AbortSignal.timeout(55000), // 55s — under Vercel's 60s maxDuration
   })
 
   if (!response.ok) {
