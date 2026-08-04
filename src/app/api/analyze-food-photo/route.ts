@@ -145,6 +145,14 @@ CRITICAL ACCURACY RULES:
 // This guarantees base64 < 200KB, well under Groq's 4MB limit.
 
 async function resizeImageForGroq(imageBase64: string, mimeType: string): Promise<{ base64: string; mimeType: string }> {
+  const originalBytes = Buffer.byteLength(imageBase64, 'base64')
+  logger.info('resizeImageForGroq input', {
+    originalBase64Length: imageBase64.length,
+    originalBytes,
+    originalKB: Math.round(originalBytes / 1024),
+    mimeType,
+  })
+
   try {
     const buffer = Buffer.from(imageBase64, 'base64')
     const resized = await sharp(buffer)
@@ -152,13 +160,25 @@ async function resizeImageForGroq(imageBase64: string, mimeType: string): Promis
       .jpeg({ quality: 50 })
       .toBuffer()
 
+    const resizedBase64 = resized.toString('base64')
+    const resizedBytes = Buffer.byteLength(resizedBase64, 'base64')
+    logger.info('resizeImageForGroq output', {
+      resizedBase64Length: resizedBase64.length,
+      resizedBytes,
+      resizedKB: Math.round(resizedBytes / 1024),
+      reductionPercent: Math.round((1 - resizedBytes / originalBytes) * 100),
+    })
+
     return {
-      base64: resized.toString('base64'),
+      base64: resizedBase64,
       mimeType: 'image/jpeg',
     }
   } catch (err) {
-    // If sharp fails (corrupt image), return original — server-side size check will catch it
-    logger.warn('Server-side image resize failed, using original', { error: err instanceof Error ? err.message : String(err) })
+    logger.error('resizeImageForGroq FAILED — sharp error', {
+      error: err instanceof Error ? err.message : String(err),
+      errorStack: err instanceof Error ? err.stack?.slice(0, 500) : null,
+      originalBytes,
+    })
     return { base64: imageBase64, mimeType }
   }
 }
@@ -179,13 +199,7 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
 
   const dataUrl = `data:${resizedMime};base64,${resizedBase64}`
 
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify({
+  const requestBody = JSON.stringify({
       model: 'qwen/qwen3.6-27b',
       messages: [{
         role: 'user',
@@ -203,7 +217,24 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
       // The parser strips <think> blocks and extracts the JSON answer.
       // DO NOT set reasoning_format — it causes 400 errors with this model.
       reasoning_effort: 'default',
-    }),
+    })
+
+  // Log the total request body size being sent to Groq
+  logger.info('Groq request body size', {
+    bodyBytes: Buffer.byteLength(requestBody, 'utf8'),
+    bodyKB: Math.round(Buffer.byteLength(requestBody, 'utf8') / 1024),
+    promptBytes: Buffer.byteLength(FOOD_ANALYSIS_PROMPT, 'utf8'),
+    imageBase64Bytes: Buffer.byteLength(resizedBase64, 'base64'),
+    dataUrlBytes: Buffer.byteLength(dataUrl, 'utf8'),
+  })
+
+  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`,
+    },
+    body: requestBody,
     signal: AbortSignal.timeout(25000),
   })
 
