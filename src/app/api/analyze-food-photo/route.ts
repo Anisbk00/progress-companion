@@ -256,9 +256,9 @@ async function callGroqVision(imageBase64: string, mimeType: string): Promise<Re
       model: 'qwen/qwen3.6-27b',
     })
 
-    // Throw with status code embedded so the catch block can surface it to the client
-    // (HTTP status code is safe to expose — it's just a number, not sensitive data)
-    throw new Error(`AI_SERVICE_ERROR:${response.status}`)
+    // Throw with status code AND detail so the catch block can surface BOTH to the client
+    // (the detail helps diagnose the exact Groq rejection reason — 400 body explains why)
+    throw new Error(`AI_SERVICE_ERROR:${response.status}:${groqErrorDetail.slice(0, 300)}`)
   }
 
   const result = await response.json()
@@ -502,12 +502,17 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error)
 
-    // Handle AI_SERVICE_ERROR:NNN — surface the AI provider status code to the client
-    // (status code is safe to expose; full error detail is logged server-side only)
+    // Handle AI_SERVICE_ERROR:NNN:detail — surface status + detail to client for debugging
     if (msg.startsWith('AI_SERVICE_ERROR:')) {
-      const aiStatus = msg.split(':')[1] || 'unknown'
+      const parts = msg.split(':')
+      const aiStatus = parts[1] || 'unknown'
+      const aiDetail = parts.slice(2).join(':') || ''
       return secureJsonResponse(
-        { error: `AI service error (Groq returned HTTP ${aiStatus})`, code: 'AI_SERVICE_ERROR' },
+        {
+          error: `AI service error (Groq returned HTTP ${aiStatus})`,
+          detail: aiDetail,
+          code: 'AI_SERVICE_ERROR',
+        },
         { status: 502 }
       )
     }

@@ -422,7 +422,10 @@ export function FoodPhotoScanner({
         setItemAmounts(data.food.detectedItems.map((item: { name: string; grams: number }) => Math.round(item.grams) || 0));
         setStatus("result");
       } else {
-        setError(data.error || "Failed to analyze food");
+        // Include the detail field (if present) so the exact Groq error shows in the UI
+        const errorDetail = data.detail ? `${data.error} — ${data.detail}` : (data.error || "Failed to analyze food");
+        console.error('[Food Scanner] API error:', { status: response.status, error: data.error, detail: data.detail, code: data.code });
+        setError(errorDetail);
         setStatus("error");
       }
     } catch (err) {
