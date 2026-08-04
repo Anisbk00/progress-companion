@@ -38,8 +38,11 @@ import { Button } from "@/components/ui/button";
 // Reduces camera photos from 5-20MB to ~200KB for fast upload
 // ═══════════════════════════════════════════════════════════════
 
-const MAX_IMAGE_DIMENSION = 800;
-const JPEG_QUALITY = 0.6;
+// Compress to stay under Groq's 4MB base64 limit.
+// 640px @ 0.5 quality ≈ 50-150KB — well under the limit, good enough for food ID.
+const MAX_IMAGE_DIMENSION = 640;
+const JPEG_QUALITY = 0.5;
+const MAX_COMPRESSED_BYTES = 3_500_000; // 3.5MB safety margin under Groq's 4MB base64 limit
 
 function compressImage(sourceCanvas: HTMLCanvasElement): string | null {
   let { width, height } = sourceCanvas;
@@ -61,7 +64,16 @@ function compressImage(sourceCanvas: HTMLCanvasElement): string | null {
   if (!ctx) return null;
   ctx.drawImage(sourceCanvas, 0, 0, width, height);
 
-  const dataUrl = tempCanvas.toDataURL('image/jpeg', JPEG_QUALITY);
+  // Try requested quality first; if still too large, progressively reduce
+  let quality = JPEG_QUALITY;
+  let dataUrl = tempCanvas.toDataURL('image/jpeg', quality);
+
+  // If the base64 data URL exceeds our budget, reduce quality until it fits
+  while (dataUrl.length > MAX_COMPRESSED_BYTES && quality > 0.2) {
+    quality -= 0.1;
+    dataUrl = tempCanvas.toDataURL('image/jpeg', quality);
+  }
+
   // Release the pixel buffer immediately to free GPU memory on mobile
   tempCanvas.width = 0;
   tempCanvas.height = 0;

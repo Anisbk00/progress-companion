@@ -29,8 +29,9 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/heif',
 ])
 
-/** Maximum base64 payload size (~5MB decoded ≈ 6.7MB base64) */
-const MAX_BASE64_LENGTH = 7_000_000
+/** Maximum base64 payload size — Groq's base64 image limit is 4MB.
+ *  We enforce 3.8MB to leave room for the text prompt in the request body. */
+const MAX_BASE64_LENGTH = 3_800_000
 
 /** Maximum image dimensions to prevent memory bomb */
 const MAX_IMAGE_PIXELS = 4096 * 4096 // 16MP
