@@ -61,3 +61,7 @@ tsconfig.tsbuildinfo
 .zscripts/dev.pid
 .zscripts/mini-service-*.log
 .zscripts/dev-boot.log
+
+# Local configuration and platform-specific build files
+.env*
+.zscripts/
