@@ -138,9 +138,9 @@ export async function POST(request: NextRequest) {
     const allowed = await allowCoachTopic(message, request.signal, async () => {
       if (!aiConversationId || typeof aiConversationId !== 'string') return
       const { data } = await sb.from('ai_messages').select('content')
-        .eq('user_id', user.id).eq('conversation_id', aiConversationId).eq('role', 'user')
-        .order('created_at', { ascending: false }).limit(1)
-      return typeof data?.[0]?.content === 'string' ? data[0].content : undefined
+        .eq('user_id', user.id).eq('conversation_id', aiConversationId).in('role', ['user', 'assistant'])
+        .order('created_at', { ascending: false }).limit(2)
+      return data?.map((row: {content: unknown}) => String(row.content ?? '').slice(0, 195)).reverse().join(' / ') || undefined
     })
     if (!allowed) return redirectStream(topicRedirect(locale), 'ndjson')
 
