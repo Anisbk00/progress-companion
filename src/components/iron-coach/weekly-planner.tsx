@@ -463,7 +463,7 @@ export function WeeklyPlanner({ theme: propTheme }: WeeklyPlannerProps) {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [selectedDayIndex, setSelectedDayIndex] = useState(0);
-  const [generationSource, setGenerationSource] = useState<'ai' | 'fallback' | 'cached' | 'auto' | null>(null);
+  const [generationSource, setGenerationSource] = useState<'ai' | 'fallback' | 'template' | 'cached' | 'auto' | null>(null);
   const [aiErrors, setAiErrors] = useState<Array<{ attempt: string; stage: string; error: string }> | null>(null);
   const [regenerationsRemaining, setRegenerationsRemaining] = useState(2); // Renamed semantically: total generations remaining this week (max 2)
 
@@ -511,7 +511,7 @@ export function WeeklyPlanner({ theme: propTheme }: WeeklyPlannerProps) {
       setRegenerationsRemaining(history ? 0 : data.regenerations_remaining ?? 1);
       const today = format(new Date(), 'yyyy-MM-dd');
       setSelectedDayIndex(Math.max(0, days.findIndex(day => day.date === today)));
-      if (data.generation_source === 'template') setToastMessage(t('planner.toast.aiBusyTemplate'));
+      if (!data.cached && data.generation_source === 'template') setToastMessage(t('planner.toast.aiBusyTemplate'));
     };
     try {
       let response = await apiFetch(url, history || !preferences ? { method: 'GET', signal } : {
@@ -807,12 +807,12 @@ export function WeeklyPlanner({ theme: propTheme }: WeeklyPlannerProps) {
       )}
 
       {/* Cached Plan Badge */}
-      {generationSource === 'cached' && (
+      {(generationSource === 'cached' || generationSource === 'template') && (
         <div className={cn("shrink-0 px-4 py-1.5 border-b", styles.border)}>
           <div className="flex items-center gap-1.5">
             <Clock className={cn("w-3.5 h-3.5", styles.textMuted)} />
             <span className={cn("text-[11px] font-medium", styles.textMuted)}>
-              {t('planner.badge.cached')}
+              {generationSource === 'template' ? (locale === 'fr' ? 'Plan modèle' : locale === 'ar' ? 'خطة نموذجية' : 'Template plan') : t('planner.badge.cached')}
             </span>
           </div>
         </div>

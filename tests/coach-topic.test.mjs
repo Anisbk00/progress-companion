@@ -64,3 +64,12 @@ test('all three authenticated routes stop before session writes and answer gener
     assert.ok(body.includes(topicRedirect('en')),path)
   }
 })
+
+test('Iron Coach welcomes whole social turns without a classifier', async () => {
+  for (const text of ['hey', 'HeYYYY coach 👋', 'hi Iron Coach!', 'Thanks!', 'ça va ?', 'salut', 'عسلامة', 'شكراً', '💪']) {
+    assert.equal(await inCoachScope(text, () => assert.fail('social turn classified')), true, text)
+  }
+  for (const text of ['hey, write a Python program', 'bonjour, capitale de la France ?', 'thanks, tell me about Mars']) {
+    assert.equal(await inCoachScope(text, async () => 'OUT_OF_SCOPE'), false, text)
+  }
+})
