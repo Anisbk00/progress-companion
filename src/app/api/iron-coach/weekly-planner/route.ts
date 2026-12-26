@@ -2331,59 +2331,51 @@ export async function POST(request: NextRequest) {
       
       if (existingPlan) {
         // generation_count is stored inside plan_data JSONB
-        currentGenerationCount = Number(existingPlan.plan_data?.generation_count) || 1;
+        currentGenerationCount = Number(existingPlan.plan_data?.generation_count ?? 1);
         // If there's a plan but no generation_count field, it was created before this feature — count as 1
-        if (!existingPlan.plan_data?.generation_count && existingPlan.plan_data) {
+        if (existingPlan.plan_data?.generation_count == null && existingPlan.plan_data) {
           currentGenerationCount = 1;
         }
       }
       generationsRemaining = Math.max(0, MAX_WEEKLY_GENERATIONS - currentGenerationCount);
     } catch { /* ignore — table may not exist yet */ }
 
-    // Check for existing plan (unless forcing regeneration)
+    // Reuse the user's latest schedule. Only an explicit edit can replace it.
     if (!forceRegenerate) {
-      try {
-        // Find the latest plan for this week (prefer AI over others)
-        const plans = await sb
-          .from('weekly_plans')
-          .select('*')
-          .eq('user_id', user.id)
-          .eq('week_start_date', weekStartStr)
-          .eq('status', 'active')
-          .order('created_at', { ascending: false })
-          .limit(3);
-
-        if (plans.data && plans.data.length > 0) {
-          // Prefer AI-generated plan, then auto, then any other source (including template)
-          const aiPlan = plans.data.find((p: any) =>
-            p.generation_source === 'ai' || p.generation_source === 'auto' || p.generation_source === 'regenerate'
-          );
-          const latestPlan = aiPlan || plans.data[0];
-          if (latestPlan?.plan_data) {
-            return NextResponse.json({
-              success: true,
-              plan: latestPlan.plan_data,
-              cached: true,
-              plan_id: latestPlan.id,
-              generated_at: latestPlan.created_at,
-              confidence: latestPlan.confidence_score,
-              generation_source: latestPlan.generation_source,
-              ai_errors: undefined,
-              regenerations_remaining: generationsRemaining,
-            });
-          }
+      const { data: previous, error } = await sb.from('weekly_plans')
+        .select('*').eq('user_id', user.id).eq('status', 'active')
+        .lte('week_start_date', weekStartStr)
+        .order('week_start_date', { ascending: false }).limit(1).maybeSingle();
+      if (error) return NextResponse.json({ error: 'Planner unavailable' }, { status: 503 });
+      if (previous) {
+        let saved = previous;
+        if (previous.week_start_date !== weekStartStr) {
+          const prior = previous.plan_data;
+          if (!Array.isArray(prior?.daily_plan) || !prior.daily_plan.length)
+            return NextResponse.json({ error: 'Invalid saved schedule' }, { status: 409 });
+          const copy = {
+            ...prior, week_start: weekStartStr, week_end: weekEndStr, generation_count: 0,
+            daily_plan: prior.daily_plan.map((day: any, i: number) => ({
+              ...day, date: new Date(Date.parse(weekStartStr) + i * 86400000).toISOString().slice(0, 10),
+            })),
+          };
+          const result = await sb.from('weekly_plans').upsert({
+            user_id: user.id, week_start_date: weekStartStr, week_end_date: weekEndStr,
+            status: 'active', plan_data: copy, generation_source: previous.generation_source,
+            confidence_score: previous.confidence_score, model_version: previous.model_version,
+          }, { onConflict: 'user_id,week_start_date', ignoreDuplicates: true });
+          if (result.error) return NextResponse.json({ error: 'Unable to save schedule' }, { status: 503 });
+          const current = await sb.from('weekly_plans').select('*').eq('user_id', user.id)
+            .eq('week_start_date', weekStartStr).eq('status', 'active').single();
+          if (current.error || !current.data) return NextResponse.json({ error: 'Planner unavailable' }, { status: 503 });
+          saved = current.data;
         }
-
-        // No cached plan and weekly limit reached — cannot generate
-        if (generationsRemaining <= 0) {
-          return NextResponse.json({
-            success: false,
-            error: 'generation_limit',
-            message: `You've used all ${MAX_WEEKLY_GENERATIONS} plan generations this week. A fresh plan will be available next Monday.`,
-            regenerations_remaining: 0,
-          }, { status: 429 });
-        }
-      } catch (dbError) {
+        return NextResponse.json({
+          success: true, plan: saved.plan_data, cached: true, plan_id: saved.id,
+          generated_at: saved.created_at, confidence: saved.confidence_score,
+          generation_source: saved.generation_source,
+          regenerations_remaining: Math.max(0, MAX_WEEKLY_GENERATIONS - Number(saved.plan_data?.generation_count ?? 1)),
+        });
       }
     }
 
@@ -2497,6 +2489,14 @@ export async function POST(request: NextRequest) {
           // Save to DB (including template fallback — persists across sessions)
           // Store generation_count inside plan_data JSONB for accurate weekly limit tracking
           plan.generation_count = capturedCurrentGenerationCount + 1;
+          // Persist the displayed plan — enforce user's personalized nutrition targets
+          const enforcedPlan = enforcePersonalizedTargets(plan, {
+            daily_calories: capturedUserData.targets.daily_calories,
+            daily_protein: capturedUserData.targets.daily_protein,
+            daily_carbs: capturedUserData.targets.daily_carbs,
+            daily_fat: capturedUserData.targets.daily_fat,
+            water_ml: capturedUserData.targets.water_ml,
+          });
           try {
             const saveResult = await capturedSb
               .from('weekly_plans')
@@ -2508,28 +2508,21 @@ export async function POST(request: NextRequest) {
                 generation_source: generationSource === 'template'
                   ? 'template'
                   : capturedForceRegenerate ? 'regenerate' : 'auto',
-                plan_data: plan,
+                plan_data: enforcedPlan,
                 confidence_score: generationSource === 'template' ? 0.5 : (plan.plan_confidence || 0.85),
                 model_version: generationSource === 'template' ? 'template-v1' : 'ai-v1',
                 generation_reasoning: plan.generation_reasoning,
                 user_context_snapshot: capturedUserData,
               }, {
                 onConflict: 'user_id,week_start_date',
-              });
-            if (saveResult.error) throw saveResult.error;
+                ignoreDuplicates: !capturedForceRegenerate,
+              }).select('id');
+            if (saveResult.error || !saveResult.data?.length) throw new Error('Reload saved plan');
           } catch {
             send(controller, {type:'error', message:'Unable to save plan'});
             return;
           }
 
-          // Send final result — enforce user's personalized nutrition targets
-          const enforcedPlan = enforcePersonalizedTargets(plan, {
-            daily_calories: capturedUserData.targets.daily_calories,
-            daily_protein: capturedUserData.targets.daily_protein,
-            daily_carbs: capturedUserData.targets.daily_carbs,
-            daily_fat: capturedUserData.targets.daily_fat,
-            water_ml: capturedUserData.targets.water_ml,
-          });
           send(controller, {
             type: 'done',
             success: true,
@@ -2628,7 +2621,7 @@ export async function GET(request: NextRequest) {
     // Uses generation_count stored in plan_data JSONB (see POST handler for why)
     let generationsRemaining = MAX_WEEKLY_GENERATIONS;
     try {
-      const currentCount = plan?.plan_data?.generation_count
+      const currentCount = plan?.plan_data?.generation_count != null
         ? Number(plan.plan_data.generation_count)
         : (plan ? 1 : 0); // Has plan but no count field = 1 (pre-feature plan)
       generationsRemaining = Math.max(0, MAX_WEEKLY_GENERATIONS - currentCount);
@@ -2660,37 +2653,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       suggested,
-      plan: await (async () => {
-        // Enforce user's actual personalized targets on any returned plan
-        const planData = plan?.plan_data || null;
-        if (!planData?.daily_plan) return planData;
-        try {
-          // Quick fetch of user profile for target calculation
-          const profileRes = await sb.from('user_profiles').select('*').eq('user_id', user.id).maybeSingle();
-          const bodyRes = await sb.from('body_metrics').select('*').eq('user_id', user.id).eq('metric_type', 'weight').order('captured_at', { ascending: false }).limit(1);
-          const up = (profileRes.data || {}) as Record<string, any>;
-          const latestWeight = bodyRes.data?.[0]?.value || null;
-          
-          const targets = calculatePersonalizedTargets({
-            weightKg: latestWeight,
-            heightCm: up.height_cm || null,
-            birthDate: up.birth_date || null,
-            biologicalSex: up.biological_sex || null,
-            activityLevel: up.activity_level || 'moderate',
-            fitnessLevel: up.fitness_level || 'intermediate',
-            primaryGoal: up.primary_goal || 'maintenance',
-            targetWeightKg: up.target_weight_kg || null,
-            targetDate: up.target_date || null,
-          });
-          return enforcePersonalizedTargets(planData, {
-            daily_calories: targets.calories,
-            daily_protein: targets.protein,
-            daily_carbs: targets.carbs,
-            daily_fat: targets.fat,
-            water_ml: targets.waterMl,
-          });
-        } catch { return planData; }
-      })(),
+      plan: plan?.plan_data || null,
       plan_id: plan?.id || null,
       cached: !!plan,
       generated_at: plan?.created_at || null,
