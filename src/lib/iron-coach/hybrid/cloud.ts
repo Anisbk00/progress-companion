@@ -37,7 +37,7 @@ function extractUserQuestion(prompt: string): string {
  * Get the default system prompt for Iron Coach
  * Uses the shared prompt template system with tone support
  */
-function getDefaultSystemPrompt(locale = 'en', tone: CoachingTone = 'aggressive'): string {
+function getDefaultSystemPrompt(locale = 'en', tone: CoachingTone = 'balanced'): string {
   return buildHybridCoachSystemPrompt(locale, tone);
 }
 
@@ -48,7 +48,7 @@ export async function completeCloudPrompt(
   prompt: string, 
   systemPrompt?: string, 
   locale = 'en',
-  tone: CoachingTone = 'aggressive'
+  tone: CoachingTone = 'balanced'
 ): Promise<string> {
   // Determine full prompt
   const fullPrompt = systemPrompt 
@@ -95,12 +95,12 @@ export async function streamCloudPrompt(options: CloudStreamOptions & { locale?:
         effectiveUserPrompt = promptStr;
       }
     } else {
-      effectiveSystemPrompt = getDefaultSystemPrompt(locale, 'aggressive');
-      effectiveUserPrompt = `USER QUESTION: ${actualQuestion}\n\nRespond as Iron Coach. Be aggressive, helpful, and brief. Answer the specific question directly.`;
+      effectiveSystemPrompt = getDefaultSystemPrompt(locale, options.tone);
+      effectiveUserPrompt = `USER QUESTION: ${actualQuestion}\n\nRespond as Iron Coach. Be encouraging, helpful and brief. Answer the specific question directly.`;
     }
   }
 
-  const scope = options.userId && !hasRichContext ? MODEL_NAME + ':' + options.userId : null;
+  const scope = options.userId && !hasRichContext ? MODEL_NAME + ':friendly-v2:' + options.userId : null;
   const cached = scope ? getCachedPromptResult(scope, effectiveUserPrompt, locale) : null;
   if (cached) {
     for (const ch of cached) onToken(ch);
