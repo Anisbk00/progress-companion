@@ -514,10 +514,28 @@ export function WeeklyPlanner({ theme: propTheme }: WeeklyPlannerProps) {
       if (data.generation_source === 'template') setToastMessage(t('planner.toast.aiBusyTemplate'));
     };
     try {
-      const response = await apiFetch(url, history || !preferences ? { method: 'GET', signal } : {
+      let response = await apiFetch(url, history || !preferences ? { method: 'GET', signal } : {
         method: 'POST', signal, body: JSON.stringify({ force_regenerate: forceRegenerate, timeZone: zone, preferences }),
       });
       if (signal.aborted) return;
+      // Never generate on a failed read or while browsing past/future weeks.
+      if (!history && !preferences && response.ok) {
+        const saved = await response.json();
+        if (signal.aborted) return;
+        if (!saved?.success) throw new Error('Planner unavailable');
+        const defaults = parseOptions(saved.suggested) || suggestPlan();
+        setSuggested(defaults);
+        if (saved.plan) {
+          apply(saved);
+          return;
+        }
+        preferences = defaults;
+        response = await apiFetch('/api/iron-coach/weekly-planner?week_start=' + week, {
+          method: 'POST', signal,
+          body: JSON.stringify({ force_regenerate: false, timeZone: zone, preferences }),
+        });
+        if (signal.aborted) return;
+      }
       if (!response.ok) {
         const data = await response.json().catch(() => null);
         if (signal.aborted) return;
@@ -533,14 +551,6 @@ export function WeeklyPlanner({ theme: propTheme }: WeeklyPlannerProps) {
       if (type.includes('application/json')) {
         const data = await response.json();
         if (signal.aborted) return;
-        if (!history && !preferences && data.success) {
-          setSuggested(parseOptions(data.suggested) || suggestPlan());
-          if (!data.plan) {
-            setRegenerationsRemaining(data.regenerations_remaining ?? 2);
-            setEditing(true);
-            return;
-          }
-        }
         if (history && data.success && !data.plan) {
           setError('no_history');
           return;
@@ -589,8 +599,7 @@ export function WeeklyPlanner({ theme: propTheme }: WeeklyPlannerProps) {
         } catch { /* Show retry below. */ }
       }
       if (!signal.aborted) {
-        if (preferences) setErrorMessage(t('planner.toast.somethingWrong'));
-        else setError('ai_unavailable');
+        setError('ai_unavailable');
       }
     } finally {
       if (!signal.aborted) {

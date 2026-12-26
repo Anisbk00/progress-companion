@@ -81,13 +81,29 @@ test('progress filters by local week boundaries across New Year and DST', () => 
   }
 })
 
-test('opening a new week only reads suggestions until confirmed',async()=>{
+test('first opening creates a default once and subsequent openings read it',async()=>{
   const suggested = suggestPlan('strength',4,60)
-  const p = planner(monday,()=>Response.json({success:true,plan:null,suggested,regenerations_remaining:2}))
+  let body
+  const p = planner(monday,(opts,n)=>{
+    if(opts.method==='POST') body=JSON.parse(opts.body)
+    return Response.json({success:true,plan:n===1?null:plan,suggested,regenerations_remaining:2})
+  })
+  await p.run()
+  assert.deepEqual(p.calls,['GET','POST'])
+  assert.deepEqual(body.preferences,suggested)
+  assert.equal(body.force_regenerate,false)
+  assert.equal(p.state.Editing,false)
+  assert.deepEqual(p.state.Plan,plan)
+  await p.run()
+  assert.deepEqual(p.calls,['GET','POST','GET'])
+  assert.deepEqual(p.state.Plan,plan)
+})
+
+test('failed reads never trigger automatic creation',async()=>{
+  const p=planner(monday,()=>Response.json({error:'offline'},{status:503}))
   await p.run()
   assert.deepEqual(p.calls,['GET'])
-  assert.equal(p.state.Editing,true)
-  assert.deepEqual(p.state.Suggested,suggested)
+  assert.equal(p.state.Error,'ai_unavailable')
 })
 
 test('regeneration sends selected preferences and preserves the plan after an error',async()=>{
@@ -104,4 +120,26 @@ test('regeneration sends selected preferences and preserves the plan after an er
   assert.equal(body.force_regenerate,true)
   assert.deepEqual(p.state.Plan,plan)
   assert.ok(p.state.ErrorMessage)
+})
+
+test('week rollover keeps the selected schedule without using a generation', async () => {
+  const src = readFileSync(new URL('../src/app/api/iron-coach/weekly-planner/route.ts',import.meta.url),'utf8')
+  const js = ts.transpile('async function carry(){'+src.slice(src.indexOf('// Reuse the user'),src.indexOf('// Fetch comprehensive user data',src.indexOf('// Reuse the user')))+'}',{target:ts.ScriptTarget.ES2022})
+  const run = Function('sb','user','NextResponse','weekStartStr','weekEndStr','MAX_WEEKLY_GENERATIONS','forceRegenerate',''+js+';return carry()')
+  const previous = { week_start_date:'2026-12-28', plan_data:{ generation_count:2, preferences:{diet:'vegan'},
+    daily_plan:Array.from({length:7},(_,i)=>({workout:'day '+i})) } }
+  let saved
+  const sb = new Proxy({}, {get:(_,key)=>(...args)=>{
+    if(key==='maybeSingle') return {data:previous}
+    if(key==='single') return {data:saved}
+    if(key==='upsert') { assert.equal(args[1].ignoreDuplicates,true); saved=args[0]; return {} }
+    return sb
+  }})
+  const result = await run(sb,{id:'owner'},{json:x=>x},'2027-01-04','2027-01-10',2,false)
+  assert.equal(saved.user_id,'owner')
+  assert.equal(result.plan.daily_plan[6].date,'2027-01-10')
+  assert.equal(result.plan.daily_plan[6].workout,'day 6')
+  assert.deepEqual(result.plan.preferences,previous.plan_data.preferences)
+  assert.equal(result.regenerations_remaining,2)
+  assert.equal(previous.plan_data.generation_count,2)
 })
