@@ -381,7 +381,8 @@ export function useGPSTracking(
         setSession(prev => {
           if (!prev) return prev;
 
-          const replaceStart = !resumed && fused.segmentStart && prev.points.length === 1;
+          const replaceStart = !resumed && fused.segmentStart && prev.points.length === 1 &&
+            point.timestamp - prev.points[0].timestamp <= 15000;
           const newPoints = replaceStart ? [point] : [...prev.points, point];
           point.distance = totalDistance;
 
@@ -649,9 +650,15 @@ export function useGPSTracking(
   useEffect(() => {
     if (!isTracking) return;
     const save = () => { void persistSession(); };
-    const timer = setInterval(save, 30000);
+    const onVisibility = () => {
+      if (document.hidden) save();
+    };
+    save();
+    const timer = setInterval(save, 15000);
+    document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('pagehide', save);
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
       clearInterval(timer);
       window.removeEventListener('pagehide', save);
       save();
@@ -841,6 +848,8 @@ export function useGPSTracking(
     let cancelled = false;
     let nativeId: string | null = null;
     let webId: number | null = null;
+    let generation = 0;
+    let suspended = false;
     const receive = (position: GPSPosition) => {
       if (!cancelled && !stopping.current) handlePosition(position);
     };
@@ -873,14 +882,42 @@ export function useGPSTracking(
         setGpsError('Geolocation not supported. Timer-only mode.');
         return;
       }
-      webId = navigator.geolocation.watchPosition(receive, error => {
-        if (!cancelled) handleError(error);
+      // iOS may leave the old browser watch registered but silent after suspension.
+      const current = ++generation;
+      if (webId !== null) navigator.geolocation.clearWatch(webId);
+      webId = navigator.geolocation.watchPosition(position => {
+        if (generation === current) receive(position);
+      }, error => {
+        if (!cancelled && generation === current) handleError(error);
       }, options);
     };
+    const subscribe = () => {
+      void connect().catch(() => { if (!cancelled) setGpsError('Cannot start location tracking.'); });
+    };
+    const away = () => { suspended = true; };
+    const back = () => {
+      if (cancelled || document.hidden || !suspended) return;
+      const active = sessionRef.current;
+      if (stopping.current || isPausedRef.current || active?.status !== 'active') return;
+      suspended = false;
+      // Preserve the workout and fusion history. The engine validates gaps over 15s.
+      setSession({ ...active, totalDuration: activeSeconds(active) });
+      subscribe();
+    };
+    const visibility = () => { if (document.hidden) away(); else back(); };
+    if (!isNative) {
+      suspended = document.hidden;
+      document.addEventListener('visibilitychange', visibility);
+      window.addEventListener('pagehide', away);
+      window.addEventListener('pageshow', back);
+    }
     startIMUListeners();
-    void connect().catch(() => { if (!cancelled) setGpsError('Cannot start location tracking.'); });
+    subscribe();
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('pagehide', away);
+      window.removeEventListener('pageshow', back);
       stopIMUListeners();
       if (webId !== null) navigator.geolocation.clearWatch(webId);
       const id = nativeId;
@@ -890,7 +927,7 @@ export function useGPSTracking(
           Geolocation.clearWatch({ id })).catch(() => {});
       }
     };
-  }, [isTracking, isPaused, session?.id, handlePosition, handleError, startIMUListeners, stopIMUListeners]);
+  }, [isTracking, isPaused, session?.id, handlePosition, handleError, startIMUListeners, stopIMUListeners, setSession]);
 
   const pauseTracking = useCallback(() => {
     const active = sessionRef.current;
