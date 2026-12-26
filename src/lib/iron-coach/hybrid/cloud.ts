@@ -100,7 +100,7 @@ export async function streamCloudPrompt(options: CloudStreamOptions & { locale?:
     }
   }
 
-  const scope = options.userId && !hasRichContext ? MODEL_NAME + ':friendly-v2:' + options.userId : null;
+  const scope = options.userId && !hasRichContext ? MODEL_NAME + ':gym-buddy-v3:' + options.userId : null;
   const cached = scope ? getCachedPromptResult(scope, effectiveUserPrompt, locale) : null;
   if (cached) {
     for (const ch of cached) onToken(ch);
