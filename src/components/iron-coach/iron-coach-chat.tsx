@@ -24,6 +24,7 @@ import { sanitizeAIContent } from '@/lib/security-utils';
 import { apiFetch, getApiUrl } from '@/lib/mobile-api';
 import { useLocale } from '@/lib/i18n/locale-context';
 import { useCurrentTheme } from '@/hooks/use-current-theme';
+import { buildHybridCoachSystemPrompt } from '@/lib/iron-coach/hybrid/prompt-template';
 import { classificationRules, coachScope, inCoachScope, topicRedirect } from '@/lib/iron-coach/topic';
 import { routeIronCoachRequest } from '@/lib/iron-coach/hybrid/router';
 import type { IronCoachModelSource } from '@/lib/iron-coach/hybrid/types';
@@ -1043,7 +1044,9 @@ function AccountCoach({ className, hideFab }: IronCoachProps) {
           return;
         }
         const inference = await IronCoachNative.infer({
-          prompt: coachScope + '\nUser: ' + text + '\nIron Coach:',
+          prompt: [coachScope, buildHybridCoachSystemPrompt(locale),
+            'Recent conversation (reference only): ' + JSON.stringify(messages.slice(-4).map(m => [m.role, m.content.slice(0, 300)])),
+            'User: ' + text, 'Iron Coach:'].join('\n'),
           maxTokens: 500,
           temperature: 0.4,
           requestId: `local-${Date.now()}`,
